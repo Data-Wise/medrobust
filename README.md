@@ -1,13 +1,16 @@
 # medrobust: Robust Causal Mediation Analysis Under Differential Misclassification
 
 <!-- badges: start -->
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![Repo Status](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
-[![R-CMD-check](https://github.com/data-wise/medrobust/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/data-wise/medrobust/actions/workflows/R-CMD-check.yaml)
-[![Website Status](https://github.com/data-wise/medrobust/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/data-wise/medrobust/actions/workflows/pkgdown.yaml)
-[![R-hub](https://github.com/data-wise/medrobust/actions/workflows/rhub.yaml/badge.svg)](https://github.com/data-wise/medrobust/actions/workflows/rhub.yaml)
-[![Codecov](https://codecov.io/gh/data-wise/medrobust/graph/badge.svg)](https://app.codecov.io/gh/data-wise/medrobust)
-[![r-universe](https://data-wise.r-universe.dev/badges/medrobust)](https://data-wise.r-universe.dev/medrobust)
+**Install and cite:**
+[![r-universe version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2Fmedrobust&query=%24.Version&label=r-universe&color=0b5d5e&labelColor=49465f)](https://data-wise.r-universe.dev/medrobust)
+[![GitHub release](https://img.shields.io/github/v/release/Data-Wise/medrobust?label=GitHub&color=0b5d5e&labelColor=49465f)](https://github.com/Data-Wise/medrobust/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-0b5d5e?labelColor=49465f)](https://github.com/Data-Wise/medrobust/blob/main/LICENSE)<br>
+**Health:**
+[![Lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen)](https://lifecycle.r-lib.org/articles/stages.html)
+[![Repo status](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![R-CMD-check](https://img.shields.io/github/actions/workflow/status/Data-Wise/medrobust/R-CMD-check.yaml?branch=main&label=R-CMD-check)](https://github.com/Data-Wise/medrobust/actions/workflows/R-CMD-check.yaml)
+[![website](https://img.shields.io/github/actions/workflow/status/Data-Wise/medrobust/pkgdown.yaml?branch=main&label=website)](https://github.com/Data-Wise/medrobust/actions/workflows/pkgdown.yaml)
+[![Commits since release](https://img.shields.io/github/commits-since/Data-Wise/medrobust/latest/dev?label=dev%20since%20release)](https://github.com/Data-Wise/medrobust/compare/main...dev)
 <!-- badges: end -->
 
 ## Overview
