@@ -43,36 +43,43 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../index.html" aria-label="Home"><span class="fa fas fa-home fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-start" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Start</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-start">
+<li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
+    <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds">
+<li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+    <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
+    <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
+    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-vignettes" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Vignettes</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-vignettes">
-<li><a class="dropdown-item" href="../articles/introduction.html">Getting Started</a></li>
-    <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Worked Example: Gestational Hypertension</a></li>
-    <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Worked Example: Physical Inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Methods &amp; Theory</h6></li>
-    <li><a class="dropdown-item" href="../articles/identification-math.html">Identification Mathematics</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
+<li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
     <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS Data</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Computational</h6></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Advanced Grid Search Algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 Class System</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
+    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">Ecosystem</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-status" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-chart-line"></span> Status</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-status">
-<li><a class="external-link dropdown-item" href="https://github.com/data-wise/medrobust/blob/main/.STATUS">📊 Package Status (.STATUS)</a></li>
-    <li><a class="dropdown-item" href="../news/index.html">📝 Changelog</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-project">
+<li><a class="dropdown-item" href="../news/index.html">Changelog</a></li>
     <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/Data-Wise/mediation-planning/blob/main/PROJECT-HUB.md">🧭 Planning Hub</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/Data-Wise/mediation-planning/blob/main/docs/ECOSYSTEM-COORDINATION.md">📋 Ecosystem Coordination</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">mediationverse</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -98,7 +105,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Advanced Grid Search Algorithms</h1>
       <p class="subtitle">How bound_ne() searches the sensitivity region, and what each method costs</p>
       <p class="author">medrobust package</p>
-      <p class="date">2026-12-18</p>
+      <p class="date">2026-12-19</p>
 
       <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/vignettes/articles/grid-search-algorithms.qmd" class="external-link"><code>vignettes/articles/grid-search-algorithms.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -316,7 +323,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10000</td>
 <td style="text-align: right;">6390</td>
-<td style="text-align: right;">51.9</td>
+<td style="text-align: right;">50.3</td>
 <td style="text-align: left;">[1.050, 1.098]</td>
 <td style="text-align: left;">[0.776, 4.977]</td>
 </tr>
@@ -325,7 +332,7 @@
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">50625</td>
 <td style="text-align: right;">32185</td>
-<td style="text-align: right;">259.1</td>
+<td style="text-align: right;">253.8</td>
 <td style="text-align: left;">[1.050, 1.105]</td>
 <td style="text-align: left;">[0.779, 5.781]</td>
 </tr>
@@ -343,7 +350,7 @@
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">2500</td>
 <td style="text-align: right;">1686</td>
-<td style="text-align: right;">13.3</td>
+<td style="text-align: right;">13.0</td>
 <td style="text-align: left;">[1.050, 1.099]</td>
 <td style="text-align: left;">[0.870, 4.518]</td>
 </tr>
@@ -361,7 +368,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10065</td>
 <td style="text-align: right;">6423</td>
-<td style="text-align: right;">53.2</td>
+<td style="text-align: right;">53.4</td>
 <td style="text-align: left;">[1.050, 1.098]</td>
 <td style="text-align: left;">[0.776, 4.977]</td>
 </tr>
@@ -370,7 +377,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10016</td>
 <td style="text-align: right;">5888</td>
-<td style="text-align: right;">49.6</td>
+<td style="text-align: right;">48.9</td>
 <td style="text-align: left;">[1.050, 1.100]</td>
 <td style="text-align: left;">[0.811, 5.032]</td>
 </tr>
@@ -379,7 +386,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10065</td>
 <td style="text-align: right;">6423</td>
-<td style="text-align: right;">52.7</td>
+<td style="text-align: right;">52.4</td>
 <td style="text-align: left;">[1.050, 1.098]</td>
 <td style="text-align: left;">[0.776, 4.977]</td>
 </tr>
