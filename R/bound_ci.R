@@ -264,6 +264,7 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders,
     return(out)
   }
 
+  data <- binary_as_numeric(data, c(exposure, mediator, outcome))
   primitive <- if (misclassified_variable == "exposure")
     function(d, psi) .effect_at_psi_exposure(d, exposure, mediator, outcome, confounders,
                                              psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)

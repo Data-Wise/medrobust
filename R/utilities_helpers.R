@@ -54,7 +54,7 @@ validate_inputs <- function(data, exposure, mediator, outcome, confounders,
   # Check variables are binary (for now)
   check_binary <- function(var_name) {
     vals <- unique(data[[var_name]])
-    vals <- vals[!is.na(vals)]
+    vals <- vals[!is_missing(vals)]
     if (!all(vals %in% c(0, 1))) {
       stop("Variable '", var_name, "' must be binary (0/1). Found values: ",
            paste(vals, collapse = ", "))
@@ -67,7 +67,7 @@ validate_inputs <- function(data, exposure, mediator, outcome, confounders,
 
   # Check for missing values
   check_missing <- function(var_name) {
-    if (any(is.na(data[[var_name]]))) {
+    if (any(is_missing(data[[var_name]]))) {
       warning("Variable '", var_name, "' contains missing values. ",
               "These observations will be removed.")
     }
@@ -204,15 +204,38 @@ prepare_data <- function(data, exposure, mediator, outcome,
   keep_vars <- c(exposure, mediator, outcome, confounders, stratify_by)
   data <- data[, keep_vars, drop = FALSE]
 
+  # Ensure binary variables are 0/1. This comes first, so that a missing value
+  # stored as a factor level is removed too.
+  data <- binary_as_numeric(data, c(exposure, mediator, outcome))
+
   # Remove missing values
-  data <- na.omit(data)
+  na.omit(data)
+}
 
-  # Ensure binary variables are 0/1
-  data[[exposure]] <- as.numeric(data[[exposure]])
-  data[[mediator]] <- as.numeric(data[[mediator]])
-  data[[outcome]] <- as.numeric(data[[outcome]])
+#' Missing Values, Including NaN and a Missing Factor Level
+#' @keywords internal
+#' @noRd
+is_missing <- function(x) is.na(x) | is.na(as.character(x))
 
-  return(data)
+
+#' Store Binary Variables as the Numbers 0 and 1
+#'
+#' Accepts numeric, logical, character and factor variables. A factor is read by
+#' its labels: `as.numeric()` alone would give the level codes 1 and 2.
+#'
+#' @keywords internal
+#' @noRd
+binary_as_numeric <- function(data, vars) {
+  for (v in vars) {
+    x <- data[[v]]
+    if (is.factor(x)) x <- as.character(x)
+    if (!all(is.na(x) | x %in% c(0, 1))) {
+      stop("Variable '", v, "' must be binary (0/1). Found values: ",
+           paste(unique(x), collapse = ", "), call. = FALSE)
+    }
+    data[[v]] <- as.numeric(x)
+  }
+  data
 }
 
 #' Get Data Summary
