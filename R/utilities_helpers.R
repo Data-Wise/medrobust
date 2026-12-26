@@ -327,6 +327,21 @@ compute_naive_effects <- function(data, exposure, mediator, outcome,
 }
 
 
+#' Naive Estimates That Can Stand Next to the Bounds
+#'
+#' On the RD scale `compute_naive_effects()` returns log-odds, which must not be shown beside risk differences.
+#'
+#' @return `list(nie =, nde =)`, or `NULL` when there is nothing to show.
+#' @keywords internal
+#' @noRd
+.naive_to_show <- function(bounds) {
+  if (identical(bounds@effect_scale, "RD") || length(bounds@naive_estimates) == 0) {
+    return(NULL)
+  }
+  bounds@naive_estimates
+}
+
+
 #' =============================================================================
 #' Effect Computation Functions
 #' =============================================================================

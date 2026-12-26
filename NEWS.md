@@ -8,6 +8,10 @@
   `bound_ne()` result prints them (#66). Both looked them up under the wrong
   names, so the lines and the numbers were left out without a message. The
   estimates and the bounds are unchanged.
+* On the RD scale the stored naive estimates are log-odds, so `summary()`,
+  `sensitivity_plot()` and `plot()` no longer show them beside risk
+  differences; `plot()` did before. On the RR scale `summary()` says that they
+  are odds ratios.
 
 ## Documentation
 
