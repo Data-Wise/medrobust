@@ -144,7 +144,7 @@
 #' Confidence intervals for partial-identification bounds (Imbens-Manski)
 #'
 #' Computes a confidence interval for the partial-identification set returned by
-#' \code{\link{bound_ne}()}. The raw estimated bound \eqn{[\hat L, \hat U]} is consistent but
+#' \code{\link{bound_ne}()}. The raw estimated bound [L, U] is consistent but
 #' is \emph{not} a confidence set: when the identified set is narrow relative to the
 #' sampling uncertainty of its endpoints, it under-covers the true effect at small
 #' samples. \code{bound_ci()} widens the endpoints by their standard errors using the

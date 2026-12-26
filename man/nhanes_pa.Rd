@@ -72,7 +72,7 @@ outcome-dependent reporting error, \strong{not} case-control recall bias---there
 is no retrospective recall of past exposure conditional on diagnosis. With no
 validation data, an analyst can posit plausible accuracy (e.g., baseline
 sensitivity and specificity each in [0.80, 0.95]) and sweep a
-differential-sensitivity odds ratio (\eqn{\psi_{Sn}}) at or above 1 to probe
+differential-sensitivity odds ratio (\code{psi_sn}) at or above 1 to probe
 robustness.
 }
 \examples{

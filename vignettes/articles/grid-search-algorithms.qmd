@@ -2,7 +2,8 @@
 title: "Advanced Grid Search Algorithms"
 subtitle: "How bound_ne() searches the sensitivity region, and what each method costs"
 author: "medrobust package"
-date: today
+date: "2026-12-26"
+description: "How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds have settled."
 format:
   html:
     toc: true

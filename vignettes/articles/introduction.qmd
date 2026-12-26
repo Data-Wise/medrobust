@@ -1,7 +1,8 @@
 ---
 title: "Getting Started with medrobust"
 author: "Davood Tofighi, Ph.D."
-date: today
+date: "2026-12-26"
+description: "First steps with medrobust: simulate data, choose a sensitivity region, compute bounds on the natural effects, and read and plot the results."
 format:
   html:
     toc: true
@@ -67,8 +68,11 @@ Instead of point estimation under strong assumptions, `medrobust` uses **partial
 ```{r}
 #| label: install-chunk
 #| eval: false
-# Install from GitHub
-devtools::install_github("data-wise/medrobust")
+# The released version, from r-universe
+install.packages(
+  "medrobust",
+  repos = c("https://data-wise.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
 ```{r}
@@ -131,7 +135,6 @@ Let's analyze a scenario where the exposure is differentially misclassified.
 
 ```{r}
 #| label: data-generation
-#| tbl-cap: "Simulated data with differential exposure misclassification"
 #| echo: true
 #| message: false
 # Set parameters for data generation
@@ -186,8 +189,7 @@ head(sim_data@observed)
 We specify plausible ranges for the misclassification parameters:
 
 ```{r}
-#| label: tbl-sensitivity-region
-#| tbl-cap: "Defined sensitivity region for exposure misclassification"
+#| label: sensitivity-region
 #| echo: true
 #| message: false
 
@@ -205,8 +207,7 @@ print(sens_region)
 ### Step 3: Compute Bounds
 
 ```{r}
-#| label: tbl-compute-bounds
-#| tbl-cap: "Computed bounds on NIE and NDE under differential exposure misclassification"
+#| label: compute-bounds
 #| echo: true
 #| message: false
 
@@ -245,8 +246,7 @@ The output shows:
 - **Sensitivity analysis summary**: How many parameter sets are compatible vs. falsified
 
 ```{r}
-#| label: tbl-bounds-summary
-#| tbl-cap: "Detailed summary of bounds and falsification results"
+#| label: bounds-summary
 #| message: false
 
 # Get more detailed summary
@@ -257,6 +257,7 @@ summary(bounds)
 
 ```{r}
 #| label: fig-bounds-plot
+#| fig-alt: "Error bars of the bounds on the odds ratio scale. The NIE runs from about 1.01 to 1.02 and the NDE from about 1.17 to 1.88; both lie above 1. The naive NIE is just below 1, outside its bounds."
 #| fig-cap: "Partial identification bounds for NIE and NDE"
 #| fig-width: 7
 #| fig-height: 5
@@ -280,8 +281,7 @@ This plot shows:
 We can test whether specific misclassification parameters are compatible with the data:
 
 ```{r}
-#| label: tbl-compatibility-test
-#| tbl-cap: "Compatibility test results for specified misclassification parameters"
+#| label: compatibility-test
 #| message: false
 
 # Test specific misclassification parameters
@@ -315,7 +315,6 @@ We therefore draw a larger sample ($n = 5000$) from the same data-generating pro
 
 ```{r}
 #| label: bootstrap-bounds
-#| tbl-cap: "Computed bounds with bootstrap confidence intervals"
 #| message: false
 
 # Same true effects and misclassification as sim_data, larger n
@@ -388,6 +387,7 @@ The package provides standard S7 generic methods for all result objects:
 
 ```{r}
 #| label: generic-methods
+#| fig-alt: "The same error bars as the previous bounds plot: the NIE from about 1.01 to 1.02 and the NDE from about 1.17 to 1.88."
 #| message: false
 
 # Summary method provides detailed statistics
@@ -411,6 +411,7 @@ Create customized sensitivity plots to visualize how bounds vary across differen
 
 ```{r}
 #| label: fig-sensitivity-params
+#| fig-alt: "Bounds in three steps along the sensitivity odds ratio. The NDE band falls from about 1.43 to 1.88 at low values to about 1.17 to 1.53 at high values. The NIE band stays narrow, just above 1."
 #| fig-cap: "Bounds vs. sensitivity parameter (psi_sn)"
 #| fig-width: 8
 #| fig-height: 5
@@ -428,6 +429,7 @@ sensitivity_plot(
 
 ```{r}
 #| label: fig-sensitivity-baseline
+#| fig-alt: "NIE bounds in three steps along the sensitivity for Y = 0. The band stays between about 1.01 and 1.02, above 1; the naive estimate is below 1."
 #| fig-cap: "Bounds vs. baseline sensitivity (sn0)"
 #| fig-width: 8
 #| fig-height: 5
@@ -455,7 +457,6 @@ samples whose bounds exclude 1.
 
 ```{r}
 #| label: power-analysis-basic
-#| tbl-cap: "Simulated bounds for different sample sizes"
 #| message: false
 
 # Simulate the bounds at each sample size
@@ -502,6 +503,7 @@ print(power_df)
 
 ```{r}
 #| label: fig-power-curve
+#| fig-alt: "Three panels for sample sizes 500, 1000 and 2000. The share of samples whose bounds exclude 1 is 84 to 90 percent, the median NIE width falls from about 0.026 to 0.015, and the share that contains the true effect is 12 to 18 percent."
 #| fig-cap: "Simulated behavior of the bounds by sample size"
 #| fig-width: 8
 #| fig-height: 6
@@ -526,8 +528,7 @@ rows, or falsified the whole sensitivity region.
 Now let's consider mediator misclassification instead:
 
 ```{r}
-#| label: tbl-mediator-misclass
-#| tbl-cap: "Computed bounds on NIE and NDE under differential mediator misclassification"
+#| label: mediator-misclass
 #| message: false
 
 # Generate data with mediator misclassification
@@ -570,8 +571,7 @@ print(bounds_med)
 As a special case, we can handle non-differential misclassification by setting `psi_sn = 1.0` and `psi_sp = 1.0`:
 
 ```{r}
-#| label: tbl-nondiff-misclass
-#| tbl-cap: "Computed bounds on NIE and NDE under non-differential exposure misclassification"
+#| label: nondiff-misclass
 #| echo: true
 #| message: false
 
@@ -683,8 +683,8 @@ print(comparison)
 ### Falsification Summary
 
 ```{r}
-#| label: tbl-falsification-summary
-#| tbl-cap: "Falsification summary for the sensitivity analysis"
+#| label: falsification-summary
+#| fig-alt: "Three panels. Overall, 22 percent of the parameter sets are falsified. By parameter, falsification is concentrated at specificity below about 0.84. The joint panel of the sensitivity odds ratio and baseline sensitivity shows no clear pattern."
 #| message: false
 
 # Get detailed falsification summary

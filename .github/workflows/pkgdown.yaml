@@ -7,8 +7,6 @@ on:
     branches: [main, dev]
   pull_request:
     branches: [main, dev]
-  release:
-    types: [published]
   workflow_dispatch:
 
 name: pkgdown
@@ -18,11 +16,15 @@ permissions: read-all
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
-    # Only restrict concurrency for non-PR jobs
+    # One publication at a time for each branch; the newest waiting one runs next
     concurrency:
-      group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
+      group: pkgdown-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
     permissions:
       contents: write
+    env:
+      # main is published at the site root, dev under /dev/. A pull request builds
+      # the site of its base branch.
+      DESTINATION: ${{ (github.base_ref || github.ref_name) == 'main' && 'root' || 'dev' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,17 +58,28 @@ jobs:
             -print -delete
 
       - name: Build site
-        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
-        shell: Rscript {0}
+        run: Rscript scripts/build-site.R "$DESTINATION"
 
-      - name: Deploy to GitHub pages 🚀
-        if: github.event_name != 'pull_request'
-        uses: JamesIves/github-pages-deploy-action@v4.5.0
+      # Both deploys mirror their build (clean), so pages whose source is gone
+      # disappear. Each leaves the other site alone. force: false makes a deploy
+      # that meets another one rebase and try again instead of overwriting it.
+      - name: Deploy the released site to the root
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
-          # Mirror the build exactly: remove pages whose source is gone (deleted
-          # help topics, renamed articles). Safe only with development mode
-          # `release` in _pkgdown.yml; mode auto would build dev versions into
-          # docs/dev/ alone and this would wipe the released site at the root.
-          clean: true
           branch: gh-pages
           folder: docs
+          clean: true
+          # Anchored: only the top-level dev/ is kept
+          clean-exclude: /dev/
+          force: false
+
+      - name: Deploy the development site to dev/
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
+        with:
+          branch: gh-pages
+          folder: docs/dev
+          target-folder: dev
+          clean: true
+          force: false

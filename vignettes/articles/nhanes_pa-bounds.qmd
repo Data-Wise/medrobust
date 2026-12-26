@@ -1,7 +1,8 @@
 ---
 title: "Worked example: bounds for a differentially misclassified exposure (physical inactivity)"
 author: "Davood Tofighi, Ph.D."
-date: today
+date: "2026-09-26"
+description: "Worked example: bounds on direct and indirect effects when the exposure, self-reported physical inactivity in NHANES, is misclassified."
 format:
   html:
     toc: true
@@ -74,7 +75,7 @@ CVD may report activity differently). We sweep the differential ceiling
 $\psi_{Sn} \in \{1, 1.5, 2, 3\}$ --- non-differential through moderate differential
 reporting.
 
-## Partial-identification bounds as $\psi_{Sn}$ grows
+## Partial-identification bounds as psi_sn grows
 
 ```{r bounds}
 # The Imbens-Manski interval uses a bootstrap for the endpoint standard errors;
