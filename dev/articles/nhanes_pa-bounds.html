@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Worked example: bounds for a differentially misclassified exposure (physical inactivity) • medrobust</title>
-<meta name="description" content="Worked example: bounds on direct and indirect effects when the exposure, self-reported physical inactivity in NHANES, is misclassified.">
-<meta property="og:description" content="Worked example: bounds on direct and indirect effects when the exposure, self-reported physical inactivity in NHANES, is misclassified.">
+<title>Worked Example: A Misclassified Exposure (Physical Inactivity) • medrobust</title>
+<meta name="description" content="Bounds on direct and indirect associations of self-reported inactivity with cardiovascular disease in NHANES, for increasing dependence of the reporting error on the outcome.">
+<meta property="og:description" content="Bounds on direct and indirect associations of self-reported inactivity with cardiovascular disease in NHANES, for increasing dependence of the reporting error on the outcome.">
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -21,8 +21,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="nhanes_pa-bounds_files/libs/quarto-html/popper.min.js"></script><script src="nhanes_pa-bounds_files/libs/quarto-html/tippy.umd.min.js"></script><link href="nhanes_pa-bounds_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="nhanes_pa-bounds_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="nhanes_pa-bounds_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
-<script src="nhanes_pa-bounds_files/libs/pagedtable-1.1/js/pagedtable.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Worked example: bounds for a differentially misclassified exposure (physical inactivity)">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Worked Example: A Misclassified Exposure (Physical Inactivity)">
 <meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@dtofighi">
@@ -56,12 +55,15 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-start">
 <li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bounds">
-<li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+<li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
     <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
@@ -110,10 +112,10 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Worked example: bounds for a differentially misclassified exposure (physical inactivity)</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Worked Example: A Misclassified Exposure (Physical Inactivity)</h1>
 
       <p class="author">Davood Tofighi, Ph.D.</p>
-      <p class="date">2026-09-26</p>
+      <p class="date">2026-12-26</p>
 
       <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/vignettes/articles/nhanes_pa-bounds.qmd" class="external-link"><code>vignettes/articles/nhanes_pa-bounds.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -126,129 +128,189 @@
 
     <section class="level2"><h2 id="the-question">The question<a class="anchor" aria-label="anchor" href="#the-question"></a>
 </h2>
-<p>Does <strong>systemic inflammation</strong> mediate the association between <strong>physical inactivity</strong> and <strong>prevalent cardiovascular disease (CVD)</strong>? Here the <em>exposure</em> is the problem variable: self-reported physical inactivity has no biomarker, relies on participant report, and its reporting accuracy plausibly depends on health status — a <em>differentially misclassified</em> binary exposure. The mediator (laboratory hs-CRP) is, by contrast, measured without error. With no validation data, the natural direct (NDE) and indirect (NIE) effects are not point-identified — but <code>medrobust</code> returns a <strong>range of compatible effects</strong> over a transparent sensitivity region, plus an Imbens–Manski confidence interval.</p>
-<p>This is the exposure-side mirror of the <a href="gesthtn-bounds.html">gesthtn article</a>, which instead misclassifies the <em>mediator</em>. The only structural change to the estimator call is <code>misclassified_variable = "exposure"</code>.</p>
+<p>Is <strong>inflammation</strong> part of the link between <strong>physical inactivity</strong> and <strong>cardiovascular disease</strong>? Activity is self-reported, and people with heart disease may report it differently. That is <em>differential misclassification of the exposure</em>. Inflammation is measured in the laboratory (hs-CRP) and treated as correct.</p>
+<p>We do not know how strongly reporting depends on disease. So we repeat the analysis while allowing more and more dependence, and see when the conclusion changes.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/data-wise/medrobust" class="external-link">medrobust</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"nhanes_pa"</span><span class="op">)</span></span>
-<span><span class="co"># A_star: self-reported inactivity (misclassified) | M: hs-CRP &gt;= 3 mg/L (lab, error-free)</span></span>
-<span><span class="co"># Y: prevalent CVD                                  | C1/C2/C3: age&gt;=50, female, obese</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>A_star <span class="op">=</span> <span class="va">nhanes_pa</span><span class="op">$</span><span class="va">A_star</span>, Y <span class="op">=</span> <span class="va">nhanes_pa</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>      Y
-A_star    0    1
-     0 3146  204
-     1 5737  819</code></pre>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"nhanes_pa"</span><span class="op">)</span></span></code></pre></div>
 </div>
-</div>
-</section><section class="level2"><h2 id="a-naive-analysis-treats-the-surrogate-as-truth">A naive analysis (treats the surrogate as truth)<a class="anchor" aria-label="anchor" href="#a-naive-analysis-treats-the-surrogate-as-truth"></a>
-</h2>
-<p>We compute the OR-scale natural effects from a no-interaction logistic specification, treating self-reported inactivity <code>A_star</code> as if it were the true exposure (the VanderWeele closed form, evaluated across the three confounders).</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Variable</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>A_star</code></td>
+<td>less than 150 minutes of leisure-time activity a week, <strong>by self-report</strong>
+</td>
+</tr>
+<tr class="even">
+<td><code>M</code></td>
+<td>hs-CRP of 3 mg/L or more</td>
+</tr>
+<tr class="odd">
+<td><code>Y</code></td>
+<td>ever told of coronary heart disease, angina, heart attack or stroke</td>
+</tr>
+<tr class="even">
+<td>
+<code>C1</code>, <code>C2</code>, <code>C3</code>
+</td>
+<td>aged 50 or older, female, obese</td>
+</tr>
+</tbody>
+</table>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">Cnames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span></span>
-<span><span class="va">fM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/delete.response.html" class="external-link">reformulate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A_star"</span>, <span class="va">Cnames</span><span class="op">)</span>, <span class="st">"M"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">nhanes_pa</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fY</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/delete.response.html" class="external-link">reformulate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A_star"</span>, <span class="st">"M"</span>, <span class="va">Cnames</span><span class="op">)</span>, <span class="st">"Y"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">nhanes_pa</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fM</span><span class="op">)</span><span class="op">[[</span><span class="st">"A_star"</span><span class="op">]</span><span class="op">]</span>; <span class="va">b0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fM</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">tA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fY</span><span class="op">)</span><span class="op">[[</span><span class="st">"A_star"</span><span class="op">]</span><span class="op">]</span>; <span class="va">tM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fY</span><span class="op">)</span><span class="op">[[</span><span class="st">"M"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">base</span> <span class="op">&lt;-</span> <span class="va">b0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fM</span><span class="op">)</span><span class="op">[</span><span class="va">Cnames</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">nhanes_pa</span><span class="op">[</span><span class="va">Cnames</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>   <span class="co"># b0 + bC . Cbar</span></span>
-<span><span class="va">lin</span>  <span class="op">&lt;-</span> <span class="va">base</span> <span class="op">+</span> <span class="va">bA</span></span>
-<span><span class="va">naive_NDE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tA</span><span class="op">)</span></span>
-<span><span class="va">naive_NIE</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">base</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tM</span> <span class="op">+</span> <span class="va">lin</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
-<span>             <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lin</span><span class="op">)</span><span class="op">)</span>  <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tM</span> <span class="op">+</span> <span class="va">base</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>naive_NDE_OR <span class="op">=</span> <span class="va">naive_NDE</span>, naive_NIE_OR <span class="op">=</span> <span class="va">naive_NIE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">A_star</span> <span class="op">~</span> <span class="va">M</span> <span class="op">+</span> <span class="va">Y</span> <span class="op">+</span> <span class="va">C1</span> <span class="op">+</span> <span class="va">C2</span> <span class="op">+</span> <span class="va">C3</span>, <span class="va">nhanes_pa</span>,</span>
+<span>                   <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, inactive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cells</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">A_star</span><span class="op">[</span>, <span class="st">"n"</span><span class="op">]</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>  <span class="co"># smallest cells</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>naive_NDE_OR naive_NIE_OR
-       1.629        1.014 </code></pre>
+<pre><code>   M Y C1 C2 C3 A_star.n A_star.inactive
+12 1 1  0  1  0        6               5
+4  1 1  0  0  0        7               6
+27 0 1  0  1  1        9               6</code></pre>
 </div>
 </div>
 </section><section class="level2"><h2 id="the-sensitivity-region">The sensitivity region<a class="anchor" aria-label="anchor" href="#the-sensitivity-region"></a>
 </h2>
-<p>With no validation data we posit <em>plausible</em> accuracy for self-reported inactivity: sensitivity and specificity each in <code>[0.80, 0.95]</code>. The differential parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} &gt; 1</annotation></semantics></math> allows reporting accuracy to depend on the outcome (respondents with CVD may report activity differently). We sweep the differential ceiling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>1.5</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\psi_{Sn} \in \{1, 1.5, 2, 3\}</annotation></semantics></math> — non-differential through moderate differential reporting.</p>
-</section><section class="level2"><h2 id="partial-identification-bounds-as-psi_sn-grows">Partial-identification bounds as psi_sn grows<a class="anchor" aria-label="anchor" href="#partial-identification-bounds-as-psi_sn-grows"></a>
+<p>We assume sensitivity and specificity of 0.80 to 0.95 among people without the disease. These values are an assumption for illustration, not taken from a validation study. The first region has no dependence on disease (<code>psi_sn</code> = 1). In the next two, people with the disease report inactivity more accurately, with <code>psi_sn</code> up to 2 and 3. The last also allows the opposite, down to 1/3. Specificity does not depend on disease in any of them; that is another assumption.</p>
+</section><section class="level2"><h2 id="the-bounds">The bounds<a class="anchor" aria-label="anchor" href="#the-bounds"></a>
 </h2>
+<p>For each region we combine the default search with one that covers the edges:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The Imbens-Manski interval uses a bootstrap for the endpoint standard errors;</span></span>
-<span><span class="co"># seed it so the table (and the reading below) is reproducible.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
-<span><span class="va">fmt</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f"</span>, <span class="va">x</span><span class="op">)</span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">psi</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>    sn0_range    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
-<span>    sp0_range    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
-<span>    psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="va">psi</span><span class="op">)</span>,</span>
-<span>    psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">b</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>    data <span class="op">=</span> <span class="va">nhanes_pa</span>, exposure <span class="op">=</span> <span class="st">"A_star"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>    confounders <span class="op">=</span> <span class="va">Cnames</span>, misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>    sensitivity_region <span class="op">=</span> <span class="va">region</span>, n_grid <span class="op">=</span> <span class="fl">50</span>, effect_scale <span class="op">=</span> <span class="st">"OR"</span>,</span>
-<span>    confidence_level <span class="op">=</span> <span class="fl">0.95</span>, ci_method <span class="op">=</span> <span class="st">"analytic"</span>,</span>
-<span>    verbose <span class="op">=</span> <span class="cn">FALSE</span>, use_adaptive_grid <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span>  <span class="op">)</span>, error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"psi "</span>, <span class="va">psi</span>, <span class="st">" failed: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span>; <span class="cn">NULL</span> <span class="op">}</span><span class="op">)</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span> <span class="kw">next</span></span>
-<span>  <span class="va">ci</span>  <span class="op">&lt;-</span> <span class="va">b</span><span class="op">@</span><span class="va">analytic_ci</span></span>
-<span>  <span class="va">cig</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">eff</span>, <span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">v</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="va">ci</span><span class="op">[[</span><span class="va">eff</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="cn">NA_real_</span><span class="op">)</span></span>
-<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">||</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="op">)</span> <span class="cn">NA_real_</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">v</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span>  <span class="co"># for the resampling behind the confidence intervals</span></span>
+<span><span class="va">confounders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span></span>
+<span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">psi</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">run</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
+<span>      data <span class="op">=</span> <span class="va">nhanes_pa</span>, exposure <span class="op">=</span> <span class="st">"A_star"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
+<span>      confounders <span class="op">=</span> <span class="va">confounders</span>, misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
+<span>      sensitivity_region <span class="op">=</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
+<span>        sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.95</span><span class="op">)</span>, sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>        psi_sn_range <span class="op">=</span> <span class="va">psi</span>, psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>      verbose <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span></span>
+<span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">rows</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    psi_sn <span class="op">=</span> <span class="va">psi</span>,</span>
-<span>    NDE_L <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NDE_lower</span>, NDE_U <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NDE_upper</span>,</span>
-<span>    NDE_ciL <span class="op">=</span> <span class="fu">cig</span><span class="op">(</span><span class="st">"NDE"</span>, <span class="st">"ci_lower"</span><span class="op">)</span>, NDE_ciU <span class="op">=</span> <span class="fu">cig</span><span class="op">(</span><span class="st">"NDE"</span>, <span class="st">"ci_upper"</span><span class="op">)</span>,</span>
-<span>    NIE_L <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NIE_lower</span>, NIE_U <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NIE_upper</span>,</span>
-<span>    NIE_ciL <span class="op">=</span> <span class="fu">cig</span><span class="op">(</span><span class="st">"NIE"</span>, <span class="st">"ci_lower"</span><span class="op">)</span>, NIE_ciU <span class="op">=</span> <span class="fu">cig</span><span class="op">(</span><span class="st">"NIE"</span>, <span class="st">"ci_upper"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>psi <span class="op">=</span> <span class="va">psi</span>, default <span class="op">=</span> <span class="fu">run</span><span class="op">(</span>ci_method <span class="op">=</span> <span class="st">"analytic"</span><span class="op">)</span>,</span>
+<span>       edges <span class="op">=</span> <span class="fu">run</span><span class="op">(</span>grid_method <span class="op">=</span> <span class="st">"regular"</span>, n_grid <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    psi_sn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">psi</span>, <span class="fl">2</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" to "</span><span class="op">)</span>,</span>
+<span>    NDE_lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">NDE_lower</span>, <span class="va">f</span><span class="op">$</span><span class="va">edges</span><span class="op">@</span><span class="va">NDE_lower</span><span class="op">)</span>,</span>
+<span>    NDE_upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">NDE_upper</span>, <span class="va">f</span><span class="op">$</span><span class="va">edges</span><span class="op">@</span><span class="va">NDE_upper</span><span class="op">)</span>,</span>
+<span>    NIE_lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">NIE_lower</span>, <span class="va">f</span><span class="op">$</span><span class="va">edges</span><span class="op">@</span><span class="va">NIE_lower</span><span class="op">)</span>,</span>
+<span>    NIE_upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">NIE_upper</span>, <span class="va">f</span><span class="op">$</span><span class="va">edges</span><span class="op">@</span><span class="va">NIE_upper</span><span class="op">)</span>,</span>
+<span>    falsified <span class="op">=</span> <span class="va">f</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">falsified_proportion</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
-they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 200: NIE lower 42, NIE upper 9, NDE lower 26, NDE upper 11. The
-intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Each region contains the one before, so its limits are at least as wide</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE_lower"</span>, <span class="st">"NIE_lower"</span><span class="op">)</span><span class="op">)</span> <span class="va">bounds</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cummin</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE_upper"</span>, <span class="st">"NIE_upper"</span><span class="op">)</span><span class="op">)</span> <span class="va">bounds</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cummax</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">naive</span> <span class="op">&lt;-</span> <span class="va">fits</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">naive_estimates</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     psi_sn NDE_lower NDE_upper NIE_lower NIE_upper falsified
+1    1 to 1     1.673     1.935     1.015     1.018     0.728
+2    1 to 2     1.001     1.935     1.015     1.023     0.482
+3    1 to 3     0.823     1.935     1.015     1.023     0.385
+4 0.33 to 3     0.823     2.322     1.015     1.023     0.513</code></pre>
 </div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
-they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 200: NIE lower 32, NIE upper 13, NDE lower 9, NDE upper 13. The
-intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>naive_NDE <span class="op">=</span> <span class="va">naive</span><span class="op">$</span><span class="va">nde</span>, naive_NIE <span class="op">=</span> <span class="va">naive</span><span class="op">$</span><span class="va">nie</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>naive_NDE naive_NIE
+    1.577     1.011 </code></pre>
 </div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
-they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 200: NIE lower 32, NIE upper 8, NDE lower 11, NDE upper 9. The
-intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
 </div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
-they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 200: NIE lower 45, NIE upper 8, NDE lower 11, NDE upper 13. The
-intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+<p>All effects are odds ratios. <code>falsified</code> is the share of parameter sets the data contradict.</p>
+<p><strong>One very small cell drives that share:</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cells</span><span class="op">$</span><span class="va">share</span> <span class="op">&lt;-</span> <span class="va">cells</span><span class="op">$</span><span class="va">A_star</span><span class="op">[</span>, <span class="st">"inactive"</span><span class="op">]</span> <span class="op">/</span> <span class="va">cells</span><span class="op">$</span><span class="va">A_star</span><span class="op">[</span>, <span class="st">"n"</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cells</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">cells</span><span class="op">$</span><span class="va">share</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>  <span class="co"># highest shares reporting inactivity</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   M Y C1 C2 C3 A_star.n A_star.inactive     share
+3  0 1  0  0  0       11              10 0.9090909
+16 1 1  1  1  0       60              54 0.9000000</code></pre>
 </div>
+</div>
+<p>Of the 11 people with the disease who are under 50, male, not obese and have low hs-CRP, 10 report inactivity. That rate, 0.91, cannot exceed the sensitivity, so without dependence on disease every sensitivity below 0.91 is ruled out. The check ignores sampling error, and one person more or less would change it. The bounds may therefore be too narrow, most of all in the first region.</p>
+<div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">rows</span><span class="op">)</span></span>
-<span><span class="va">res</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sensitivity_plot.html">sensitivity_plot</a></span><span class="op">(</span><span class="va">fits</span><span class="op">[[</span><span class="fl">4</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">default</span>, param <span class="op">=</span> <span class="st">"psi_sn"</span>, effect <span class="op">=</span> <span class="st">"NDE"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div data-pagedtable="false">
-  <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["psi_sn"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["NDE_L"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["NDE_U"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["NDE_ciL"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["NDE_ciU"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["NIE_L"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["NIE_U"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["NIE_ciL"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["NIE_ciU"],"name":[9],"type":["dbl"],"align":["right"]}],"data":[{"1":"1.0","2":"1.6784086","3":"1.934963","4":"1.3831783","5":"2.255845","6":"1.015510","7":"1.018215","8":"0.9998715","9":"1.037459"},{"1":"1.5","2":"1.4379649","3":"1.909667","4":"1.1507761","5":"2.527606","6":"1.015381","7":"1.020203","8":"0.9988207","9":"1.053692"},{"1":"2.0","2":"1.0012902","3":"1.881616","4":"0.5774802","5":"2.162710","6":"1.015299","7":"1.023259","8":"1.0025226","9":"1.039935"},{"1":"3.0","2":"0.8229165","3":"1.867128","4":"0.6499421","5":"2.285922","6":"1.015212","7":"1.023229","8":"0.9978466","9":"1.040963"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
-  </script>
+<div id="fig-sensitivity" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds of the direct effect along psi_sn. Below 1 the band runs from 1.72 to 2.32. It falls as psi_sn grows, to about 0.82 to 1.42 at 3, and its lower limit reaches 1 near 2. The naive estimate, 1.58, lies below the band for psi_sn under 1 and above it from about 1.5.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="nhanes_pa-bounds_files/figure-html/fig-sensitivity-1.png" alt="Bounds of the direct effect along psi_sn. Below 1 the band runs from 1.72 to 2.32. It falls as psi_sn grows, to about 0.82 to 1.42 at 3, and its lower limit reaches 1 near 2. The naive estimate, 1.58, lies below the band for psi_sn under 1 and above it from about 1.5." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Direct effect for psi_sn from 1/3 to 3 (default search)
+</figcaption></figure>
 </div>
 </div>
 </div>
+</section><section class="level2"><h2 id="can-we-trust-the-confidence-intervals">Can we trust the confidence intervals?<a class="anchor" aria-label="anchor" href="#can-we-trust-the-confidence-intervals"></a>
+</h2>
+<p>Here we cannot. They rest on resampled data, and most resamples contradict the parameter sets that give the bounds:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">used</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ci</span> <span class="op">&lt;-</span> <span class="va">f</span><span class="op">$</span><span class="va">default</span><span class="op">@</span><span class="va">analytic_ci</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    psi_sn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">psi</span>, <span class="fl">2</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" to "</span><span class="op">)</span>,</span>
+<span>    NDE_lower <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[[</span><span class="st">"n_used_lower"</span><span class="op">]</span><span class="op">]</span>, NDE_upper <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[[</span><span class="st">"n_used_upper"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    NIE_lower <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[[</span><span class="st">"n_used_lower"</span><span class="op">]</span><span class="op">]</span>, NIE_upper <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[[</span><span class="st">"n_used_upper"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">used</span>  <span class="co"># resamples used, of 200</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     psi_sn NDE_lower NDE_upper NIE_lower NIE_upper
+1    1 to 1        26        11        42         9
+2    1 to 2         6        14        32         3
+3    1 to 3        24         9        32         7
+4 0.33 to 3        11        13        45         9</code></pre>
+</div>
+</div>
+<p>At most 45 of 200 were usable, and in one case only 3. Intervals from so few resamples are probably too narrow and change with the seed, so we do not report them. The bounds say what misclassification can do; how much chance adds is not settled by this analysis.</p>
 </section><section class="level2"><h2 id="reading-the-result">Reading the result<a class="anchor" aria-label="anchor" href="#reading-the-result"></a>
 </h2>
-<p>Read down the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">\psi_{Sn}</annotation></semantics></math> column, first the identified sets, then the intervals.</p>
-<p><strong>Direct effect.</strong> At <strong>non-differential to mild</strong> reporting error (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>≤</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} \le 1.5</annotation></semantics></math>) the NDE identified set lies well above 1 (lower bound about 1.44 or higher): the direct effect of inactivity on CVD is <strong>robust</strong> to that much misclassification. As the differential ceiling rises, the lower bound falls fast — to about 1.00 at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} = 2</annotation></semantics></math> and below 1 at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} = 3</annotation></semantics></math> — so once reporting accuracy may depend strongly on the outcome, the data can no longer rule out a null direct effect. The Imbens–Manski interval adds sampling uncertainty: it excludes 1 at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} = 1</annotation></semantics></math>, its lower limit sits near 1 at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} = 1.5</annotation></semantics></math> (above 1 in this run, but close enough that another bootstrap seed can move it below), and it covers 1 from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} = 2</annotation></semantics></math> on.</p>
-<p><strong>Indirect effect.</strong> The NIE (mediated through hs-CRP) is <strong>small</strong>: its identified set stays just above 1 at every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">\psi_{Sn}</annotation></semantics></math> (OR about 1.015 to 1.023), so misclassification of the exposure barely moves it. Its Imbens–Manski interval, however, has a lower limit of about 1.00 throughout, so sampling uncertainty cannot rule out a null indirect effect — inflammation carries little of the total association in this cross-section.</p>
-<p>The lesson mirrors <code>gesthtn</code> from the other side: a naive point estimate that treats the self-report as truth overstates certainty, while the bounds make the robustness-to-misclassification claim explicit and falsifiable.</p>
-<blockquote>
-<p>Note: <code>nhanes_pa</code> ships the full pooled complete-case sample (no random subsampling), regenerate it from <code>system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")</code>. Widen <code>sn0_range</code>/<code>sp0_range</code> to probe less certainty about the reporting mechanism.</p>
-</blockquote>
-</section><script id="quarto-html-after-body" type="application/javascript">
+<p><strong>If reporting does not depend on disease</strong>, the bounds for the direct effect lie <em>above</em> the naive estimate of 1.58: here ignoring the misclassification makes the association look too small.</p>
+<p><strong>As the dependence grows, the direct effect becomes uncertain.</strong> Its lower limit falls from 1.67 to 1.00 when the odds of reporting inactivity correctly may be twice as high in people with the disease, and to 0.82 when they may be three times as high. At that point a higher rate of reported inactivity among people with heart disease could be a matter of reporting alone.</p>
+<p><strong>If people with the disease report inactivity less accurately</strong>, the direct effect could also be larger than any of this suggests: the upper limit rises to 2.32.</p>
+<p><strong>The indirect effect is very small in all four regions</strong>: between 1.015 and 1.023. Misclassification of this kind barely moves it.</p>
+</section><section class="level2"><h2 id="what-the-bounds-do-not-cover">What the bounds do not cover<a class="anchor" aria-label="anchor" href="#what-the-bounds-do-not-cover"></a>
+</h2>
+<ul>
+<li>
+<strong>Time order.</strong> Everything was measured at one time. Heart disease can cause inactivity and raise hs-CRP, so these are associations, not effects of inactivity.</li>
+<li>
+<strong>Confounding.</strong> We adjust for three yes/no variables only. Obesity may also be a result of inactivity.</li>
+<li>
+<strong>Survey design.</strong> The analysis does not use the NHANES weights, so it describes this sample, not the United States population.</li>
+<li>
+<strong>Other error.</strong> The disease is also self-reported, and the method assumes it is correct.</li>
+</ul>
+<p>The data are all complete cases from NHANES 2015 to 2018; <code>system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")</code> shows how they were made.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Centers for Disease Control and Prevention. <em>National Health and Nutrition Examination Survey</em>, 2015–2016 and 2017–2018. <a href="https://www.cdc.gov/nchs/nhanes/" class="external-link uri">https://www.cdc.gov/nchs/nhanes/</a>
+</li>
+<li>Imbens, G. W., &amp; Manski, C. F. (2004). Confidence intervals for partially identified parameters. <em>Econometrica</em>, 72(6), 1845–1857. <a href="https://doi.org/10.1111/j.1468-0262.2004.00555.x" class="external-link uri">https://doi.org/10.1111/j.1468-0262.2004.00555.x</a>
+</li>
+</ul></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);

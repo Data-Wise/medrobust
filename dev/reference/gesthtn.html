@@ -36,10 +36,13 @@ closest prior point-identification method (Hochstedler Webb and Wells, 2025)."><
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-start" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Start</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-start"><li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
     <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
@@ -143,10 +146,10 @@ NBER mirror. Variables were derived as above from <code>mager</code>, <code>rf_g
 
 
 <p>Validation of the 2003 revised birth certificate against the medical record
-(Dietz et al., 2015) found the gestational-hypertension item to have <em>poor</em>
-sensitivity (&lt; 70%) and <em>excellent</em> specificity (&gt; 90%); differential
+(Dietz et al., 2015) found, for the gestational-hypertension item, <em>poor</em>
+sensitivity (33.5% and 62.5% at two sites) and <em>excellent</em> specificity (&gt; 90%); differential
 (outcome-dependent) sensitivity is plausible. These motivate a sensitivity
-region with baseline sensitivity in roughly [0.50, 0.70], specificity in
+region with baseline sensitivity in roughly [0.30, 0.70], specificity in
 [0.90, 0.99], and a differential-sensitivity odds ratio at or above 1.</p>
     </div>
 
@@ -163,7 +166,7 @@ region with baseline sensitivity in roughly [0.50, 0.70], specificity in
 <span class="r-in"><span><span class="co"># see ?bound_ne and the article</span></span></span>
 <span class="r-in"><span><span class="co"># https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html</span></span></span>
 <span class="r-in"><span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.70</span><span class="op">)</span>, sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.99</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.30</span>, <span class="fl">0.70</span><span class="op">)</span>, sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.99</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">3.0</span><span class="op">)</span>, psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

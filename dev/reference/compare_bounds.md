@@ -104,7 +104,7 @@ bounds1 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 1.61 seconds
+#> Time elapsed: 2.3 seconds
 #> Compatible parameter sets: 84 / 100 (84.0%)
 #> 
 #> NIE Bounds (OR scale): [1.156, 1.295]
@@ -173,7 +173,7 @@ bounds2 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 1.58 seconds
+#> Time elapsed: 2.22 seconds
 #> Compatible parameter sets: 77 / 100 (77.0%)
 #> 
 #> NIE Bounds (OR scale): [1.143, 1.315]
