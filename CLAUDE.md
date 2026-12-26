@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > ⏸ **CRAN submission ON HOLD** until the associated manuscript is submitted (see `.STATUS` `blocked:`).
 
 `main` = tag `v0.4.4` (2026-09-25) until the 0.5.0 release PR is merged. 0.5.0 changes results: see "Results that
-change" and "Known limitations" at the top of `NEWS.md`. Code fixes: #74, #75; website, help and articles: #76 to #79.
+change" and "Known limitations" at the top of `NEWS.md`. Pull requests: #59, #68, #69, #71 and #73 to #79.
 The pre-submit checks in `cran-comments.md` (local tarball, win-builder ×3, r-hub) must be run again on the `v0.5.0`
 tag before `devtools::submit_cran()`. After the release, give `dev` the version 0.5.0.9000, which the `/dev/` site needs.
 Acceptance unblocks **medsim**.

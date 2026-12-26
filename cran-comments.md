@@ -22,8 +22,7 @@ apply to it.
 
 To be filled in from the runs above. For 0.4.4 the only NOTE was the new submission. On
 win-builder it also listed "possibly misspelled words" in DESCRIPTION: *BCa*, *Imbens*, *Manski*,
-*NDE*, *NIE* and *Tofighi*. All are spelled correctly: *Imbens*, *Manski* and *Tofighi* are author
-surnames, *BCa* is the bias-corrected and accelerated bootstrap, and *NDE*/*NIE* are the natural
+*NDE* and *NIE*. All are spelled correctly: *Imbens* and *Manski* are author surnames, *BCa* is the bias-corrected and accelerated bootstrap, and *NDE*/*NIE* are the natural
 direct/indirect effects, spelled out in the Description.
 
 ```

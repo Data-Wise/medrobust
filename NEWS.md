@@ -9,18 +9,22 @@ Rerun an analysis made with 0.4.4 or earlier if it used any of these:
 | `bound_ci()` on a mediator fit without `misclassified_variable` | The interval came from the exposure method |
 | `bound_ci()` or `ci_method = "analytic"` on data with missing confounder values | The interval was `NA` or too narrow |
 | `bound_ci()` with logical variables and a misclassified exposure | The interval was no wider than the bounds |
-| `check_compatibility()` with a factor as the exposure | Compatible parameter values were rejected |
+| `check_compatibility()` with a factor as the exposure, mediator or outcome | Cells were left untested, and the verdict could be wrong |
 | A confounder with many values or small groups | The region was reported as falsified, or parameter values as compatible, without a test |
 | The naive estimates | They did not measure the same effects as the bounds |
 | `grid_method = "sobol"`, or `"auto"` when it chose that search | Large parts of the region were never searched |
 | `power_analysis()` | Its "power" was not power |
-| A model variable called `s`, `a`, `n` or `stratum_id` | The result could be wrong |
+| A model variable called `s`, `a`, `m`, `y`, `n`, `prob` or `stratum_id` | The result could be wrong |
 | `stratify_by` with a variable that has missing values | Those rows were left out |
 
 In all other cases, bounds that 0.4.4 gave are unchanged.
 
-Code may need a change too: `check_compatibility()` can return `NA`, and the column `power` of
-`power_analysis()` is now `excludes_null`.
+Code may need a change too:
+
+* `check_compatibility()` can return `NA`.
+* In the result of `power_analysis()`, the column `power` is now `excludes_null`, and
+  `@target_power` and `@recommended_n_power` are gone.
+* `bound_ci()` stops when an argument or the data do not match the fit.
 
 * **Intervals for a misclassified mediator.** `bound_ci()` takes `misclassified_variable`
   and `confounders` from the fitted object, and both can be omitted. Omitting
@@ -34,8 +38,9 @@ Code may need a change too: `check_compatibility()` can return `NA`, and the col
   the fit.
 * **Factors and logical values.** A 0/1 exposure, mediator or outcome may be stored as a
   factor or logical (#72). Two results were wrong without a message:
-  `check_compatibility()` rejected compatible parameter sets when the exposure was a
-  factor, and `bound_ci()` gave standard errors of 0 for logical variables under exposure
+  `check_compatibility()` left cells untested when a
+  variable was a factor, and could then reject compatible parameter sets or accept
+  contradicted ones, and `bound_ci()` gave standard errors of 0 for logical variables under exposure
   misclassification, so its interval was the bounds. `bound_ne()` gave `NA` bounds or an
   unclear error for factors. `check_compatibility()` and `bound_ci()` now stop when a
   variable has values other than 0 and 1.
@@ -83,13 +88,14 @@ Code may need a change too: `check_compatibility()` can return `NA`, and the col
       exposure is misclassified.
     * A sample size without any usable sample no longer turns the sample size for
       `target_width` into `NA`.
-* **Column names.** A column called `s`, `a`, `n` or `stratum_id`, names the code also
-  uses internally, no longer affects the result. Before, for example, a confounder or
-  other model variable called `a` gave bounds of 1 under mediator misclassification.
+* **Column names.** Columns called `s`, `a`, `m`, `y`, `n`, `prob` or `stratum_id`, names the
+  code also uses internally, no longer affect the result. Before, for example, a
+  confounder or other model variable called `a` gave bounds of 1 under mediator
+  misclassification.
 
 ## Known limitations
 
-These are not new, and this version does not change them.
+These are not new. This version only reports the lost resamples.
 
 * **The default search can give bounds that are too narrow.** `"lhs"` samples the
   sensitivity region and never tries its edges, where the lowest and highest effects often
