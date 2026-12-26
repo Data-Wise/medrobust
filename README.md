@@ -202,8 +202,8 @@ Long-form articles are published on the [package website](https://data-wise.gith
 - [Getting Started with medrobust](https://data-wise.github.io/medrobust/articles/introduction.html)
 - [Choose a Sensitivity Region and Report the Result](https://data-wise.github.io/medrobust/articles/sensitivity-region.html)
 - [Troubleshooting: No Bounds, NA and Warnings](https://data-wise.github.io/medrobust/articles/troubleshooting.html)
-- [Methodology: Partial Identification Under Differential Misclassification](https://data-wise.github.io/medrobust/articles/methodology.html)
-- [Identification Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html)
+- [Reference Card](https://data-wise.github.io/medrobust/articles/refcard.html)
+- [Method and Identification Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html)
 - [Worked example: misclassified mediator (gestational hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html)
 - [Worked example: misclassified exposure (physical inactivity)](https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.html)
 
@@ -215,7 +215,7 @@ The package handles two scenarios:
 
    > Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator. Manuscript in preparation.
 
-2. **Exposure misclassification**: A is measured with error as A*, and the error depends on Y. The derivation is in the article [Identification Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html).
+2. **Exposure misclassification**: A is measured with error as A*, and the error depends on Y. The derivation is in the article [Method and Identification Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html).
 
 In both, testable implications rule out misclassification parameters that the data contradict. The bounds are the lowest and highest effects over the remaining values that were evaluated.
 

@@ -238,4 +238,5 @@ some cells were too small to test any. See [Troubleshooting](troubleshooting.htm
   certificates
 - [Worked example: a misclassified exposure](nhanes_pa-bounds.html), self-reported physical inactivity
 - [Choose a sensitivity region and report the result](sensitivity-region.html)
-- [Methodology](methodology.html), the model and its assumptions
+- [Method and identification mathematics](identification-math.html), the model and its assumptions
+- [Reference card](refcard.html), the calls and checks on one page

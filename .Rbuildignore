@@ -63,3 +63,4 @@
 ^DEBUG-REPORT.*\.md$
 ^CITATION\.cff$
 ^scripts$
+^data-raw$

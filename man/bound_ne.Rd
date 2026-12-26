@@ -106,8 +106,10 @@ region are evaluated. The bounds are the minimum and maximum over the compatible
 points evaluated, so they are an inner approximation of the identified set: a
 method that evaluates fewer points, or no corners, can only report narrower bounds.
 Every method, \code{"regular"} included, tends to report wider bounds as
-\code{n_grid} grows, so before reporting, check that the bounds stop changing when
-you increase \code{n_grid}.
+\code{n_grid} grows. Before reporting, compare the default with a search that covers
+the edges, such as \code{"regular"} with \code{n_grid = 10}, and report the wider
+limits. That \code{"lhs"} gives the same bounds at a larger \code{n_grid} does not
+show that they are wide enough.
 \itemize{
   \item \code{"lhs"} (default): Latin hypercube sample of \code{ceiling(n_grid^2)}
     points (McKay et al., 1979; 2,500 at the default \code{n_grid = 50}), from a

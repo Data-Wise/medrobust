@@ -52,7 +52,7 @@
 #'
 #' @details
 #' The testable implications are described in the article at
-#' \url{https://data-wise.github.io/medrobust/articles/methodology.html}.
+#' \url{https://data-wise.github.io/medrobust/articles/identification-math.html}.
 #' For mediator misclassification, it checks whether the
 #' observed data can be explained by any true causal parameters given the specified
 #' misclassification mechanism. For exposure misclassification, it checks the
