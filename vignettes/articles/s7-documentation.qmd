@@ -32,7 +32,7 @@ The architecture is centered around a few key classes:
 -   `bootstrap_results`: Contains bootstrap inference results for the bounds.
 -   `falsification_summary`: Summarizes the portion of the sensitivity space ruled out by the data.
 -   `simulated_dm_data`: Holds simulated data for validation and power analysis.
--   `power_analysis_result`: Stores results from power analysis simulations.
+-   `power_analysis_result`: Stores the simulated bounds by sample size from `power_analysis()`.
 
 This design promotes encapsulation and clear separation of concerns, with `medrobust_bounds` acting as the central hub. Polymorphic methods like `print()`, `summary()`, and `plot()` provide a consistent and user-friendly interface for interacting with the results.
 
@@ -237,7 +237,7 @@ medrobust_bounds o-- "0..1" bootstrap_results
 -   **Parameters**:
     -   `x`: A `power_analysis_result` object.
 -   **Return Value**: A `ggplot` object (or a combined plot object).
--   **Example**: `r     # Assuming 'power_res' is a power_analysis_result object     # plot(power_res)     # This would generate and display power and bound width curves.`
+-   **Example**: `r     # Assuming 'power_res' is a power_analysis_result object     # plot(power_res)     # This would draw the share of bounds that exclude 1, the bound width and the coverage.`
 
 ### `as.data.frame()`
 

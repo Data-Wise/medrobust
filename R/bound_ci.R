@@ -159,15 +159,16 @@
 #' @section Resamples that cannot be used:
 #' A resample gives no effect at the fixed parameter when it falsifies that parameter, or
 #' (under mediator misclassification) when one of its cells has too few rows. Such
-#' resamples are left out, so the standard error describes only the resamples in which the parameter is compatible. This is common, because the
-#' lowest and highest effects often lie at the edge of the compatible region. The
-#' elements \code{n_used_lower} and \code{n_used_upper} give the number used. If more than
+#' resamples are left out, so the standard error describes only the resamples in which
+#' the parameter is compatible. This is common, because the lowest and highest effects
+#' often lie at the edge of the compatible region. The elements \code{n_used_lower} and \code{n_used_upper} give the number used. If more than
 #' 10\% are lost at any endpoint, \code{bound_ci()} warns: the interval may then be too
 #' narrow and can change with the seed. A larger \code{n_boot} makes it more stable but
 #' does not remove the first problem.
 #'
 #' @param bounds A fitted \code{medrobust_bounds} object from \code{\link{bound_ne}()}.
-#' @param data The data frame passed to \code{\link{bound_ne}()}.
+#' @param data The data frame passed to \code{\link{bound_ne}()}. Rows with missing values
+#'   are removed, as there. Data or column names that do not match \code{bounds} are an error.
 #' @param exposure,mediator,outcome Column names, as in \code{\link{bound_ne}()}.
 #' @param confounders,misclassified_variable The confounder names and
 #'   \code{"exposure"} or \code{"mediator"}. Both can be omitted: \code{NULL} (the default)
@@ -239,7 +240,9 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
     return(out)
   }
 
-  data <- binary_as_numeric(data, c(exposure, mediator, outcome))
+  # The rows bound_ne() used: those without missing values
+  data <- prepare_data(data, exposure, mediator, outcome, confounders, stratify_by = NULL)
+  .check_same_data(bounds, data, exposure, mediator, outcome, confounders)
   model <- with_safe_names(data, exposure, mediator, outcome, confounders)
   # An object from an older version has no min_cell_size
   min_cell_size <- tryCatch(bounds@min_cell_size, error = function(e) 5L)
@@ -307,6 +310,16 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
          ". Omit the argument to use the fitted value.", call. = FALSE)
   }
   supplied
+}
+
+# Other data, or exchanged column names, have another size or other prevalences.
+.check_same_data <- function(bounds, data, exposure, mediator, outcome, confounders) {
+  parts <- c("n", "exposure_prev", "mediator_prev", "outcome_prev")
+  now <- get_data_summary(data, exposure, mediator, outcome, confounders)[parts]
+  if (!isTRUE(all.equal(now, bounds@data_summary[parts]))) {
+    stop("'data' or the column names differ from those 'bounds' was computed with.",
+         call. = FALSE)
+  }
 }
 
 # --- resamples without a finite effect are not in the SE ----------------------

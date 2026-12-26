@@ -121,7 +121,7 @@ The typical analysis follows these steps:
 5. **Visualize results** using plot() and sensitivity_plot()
 6. **Perform inference** via bootstrap
 7. **Use generic methods** (summary, print, as.data.frame, as.list)
-8. **Power analysis** (optional: plan future studies)
+8. **Bound width by sample size** (optional: plan future studies)
 
 ## Example 1: Exposure Misclassification
 

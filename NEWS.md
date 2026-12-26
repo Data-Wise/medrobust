@@ -22,9 +22,14 @@
       properties `@target_power` and `@recommended_n_power`.
     * `alpha` and `target_power` are deprecated: they have no effect and give a warning.
     * The default `sample_sizes` is `seq(500, 2500, by = 500)`. At 100 and 200, part
-      of the old default, most samples had a cell with too few rows.
+      of the old default, many samples can have a cell with too few rows, above all when the
+      exposure is misclassified.
     * A sample size without any usable sample no longer turns the sample size for
       `target_width` into `NA`.
+
+* `bound_ci()` removes rows with missing values, as `bound_ne()` does. A missing confounder
+  value made the interval `NA` or too narrow, also with `ci_method = "analytic"`. It
+  stops when the data or the column names do not match the fit.
 
 ## New messages
 

@@ -95,3 +95,21 @@ test_that("bound_ne() says so when the analytic interval fails", {
   local_mocked_bindings(bound_ci = function(...) stop("broken"))
   expect_warning(ci_fit(ci_data("mediator"), "mediator", ci_method = "analytic"), "broken")
 })
+
+test_that("bound_ci() uses the rows bound_ne() used when confounder values are missing", {
+  for (type in c("exposure", "mediator")) {
+    d <- ci_data(type)
+    d$C1[1:60] <- NA
+    b <- ci_fit(d, type)
+    v <- if (type == "exposure") c("A_star", "M") else c("A", "M_star")
+    expect_no_warning(ci <- bound_ci(b, d, v[1], v[2], "Y", n_boot = 20, seed = 1))
+    expect_equal(ci, bound_ci(b, stats::na.omit(d), v[1], v[2], "Y", n_boot = 20, seed = 1))
+  }
+})
+
+test_that("bound_ci() stops for other data or exchanged names", {
+  d <- ci_data("mediator")
+  b <- ci_fit(d, "mediator")
+  expect_error(bound_ci(b, d, "M_star", "A", "Y", n_boot = 5), "differ")
+  expect_error(bound_ci(b, d[1:2000, ], "A", "M_star", "Y", n_boot = 5), "differ")
+})

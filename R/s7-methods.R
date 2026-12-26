@@ -861,7 +861,9 @@ method(print, power_analysis_result) <- function(x, ...) {
   
   if (!is.null(x@target_width) && !is.na(x@recommended_n_width)) {
     cat("Smallest tested sample size with median width <= ", x@target_width, ": n = ",
-        x@recommended_n_width, "\n\n", sep = "")
+        x@recommended_n_width, " (",
+        x@power_curve$n_usable[match(x@recommended_n_width, x@power_curve$n)],
+        " usable samples)\n\n", sep = "")
   } else if (!is.null(x@target_width)) {
     cat("Median width was above", x@target_width, "at every tested sample size\n")
     cat("  Consider: larger sample sizes or narrower sensitivity region\n\n")

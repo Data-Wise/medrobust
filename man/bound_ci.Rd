@@ -20,7 +20,8 @@ bound_ci(
 \arguments{
 \item{bounds}{A fitted \code{medrobust_bounds} object from \code{\link{bound_ne}()}.}
 
-\item{data}{The data frame passed to \code{\link{bound_ne}()}.}
+\item{data}{The data frame passed to \code{\link{bound_ne}()}. Rows with missing values
+are removed, as there. Data or column names that do not match \code{bounds} are an error.}
 
 \item{exposure, mediator, outcome}{Column names, as in \code{\link{bound_ne}()}.}
 
@@ -62,9 +63,9 @@ whole grid.
 
 A resample gives no effect at the fixed parameter when it falsifies that parameter, or
 (under mediator misclassification) when one of its cells has too few rows. Such
-resamples are left out, so the standard error describes only the resamples in which the parameter is compatible. This is common, because the
-lowest and highest effects often lie at the edge of the compatible region. The
-elements \code{n_used_lower} and \code{n_used_upper} give the number used. If more than
+resamples are left out, so the standard error describes only the resamples in which
+the parameter is compatible. This is common, because the lowest and highest effects
+often lie at the edge of the compatible region. The elements \code{n_used_lower} and \code{n_used_upper} give the number used. If more than
 10\% are lost at any endpoint, \code{bound_ci()} warns: the interval may then be too
 narrow and can change with the seed. A larger \code{n_boot} makes it more stable but
 does not remove the first problem.
