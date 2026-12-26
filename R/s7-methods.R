@@ -125,10 +125,16 @@ method(summary, medrobust_bounds) <- function(object, ...) {
               object@sensitivity_region@psi_sp_range[2]))
 
   # Naive estimates if available
-  if (!is.null(object@naive_estimates)) {
+  naive <- .naive_to_show(object)
+  if (!is.null(naive)) {
     cat("Naive Estimates (no measurement error correction):\n")
-    cat(sprintf("  NIE: %.4f\n", object@naive_estimates$NIE))
-    cat(sprintf("  NDE: %.4f\n\n", object@naive_estimates$NDE))
+    if (identical(object@effect_scale, "RR")) {
+      cat("  Odds ratios, as an approximation of risk ratios\n")
+    }
+    cat(sprintf("  NIE: %.4f\n", naive$nie))
+    cat(sprintf("  NDE: %.4f\n\n", naive$nde))
+  } else if (identical(object@effect_scale, "RD")) {
+    cat("Naive Estimates: not available on the RD scale\n\n")
   }
 
   # Data summary if available
@@ -237,10 +243,11 @@ method(plot, medrobust_bounds) <- function(x, ...) {
   )
 
   # Add naive estimates if available
-  if (!is.null(x@naive_estimates)) {
+  naive <- .naive_to_show(x)
+  if (!is.null(naive)) {
     bounds_data$naive <- c(
-      x@naive_estimates$nie,
-      x@naive_estimates$nde
+      naive$nie,
+      naive$nde
     )
   }
 
@@ -301,7 +308,7 @@ method(plot, medrobust_bounds) <- function(x, ...) {
     ggplot2::coord_flip()
 
   # Add naive estimates if available
-  if (!is.null(x@naive_estimates)) {
+  if (!is.null(naive)) {
     p <- p + ggplot2::geom_point(
       ggplot2::aes(y = naive),
       size = 3, color = "coral", shape = 18
