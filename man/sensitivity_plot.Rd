@@ -58,7 +58,13 @@ as a function of sensitivity parameters.
 The function creates different plot types to visualize sensitivity analysis:
 
 \strong{Bounds plot}: Shows how the lower and upper bounds vary as a function
-of one sensitivity parameter, with other parameters held fixed or averaged.
+of one sensitivity parameter. At each value, the band runs from the lowest to
+the highest effect among the compatible sets, over all values of the other
+parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
+\code{\link{bound_ne}} use each value only once, so neighboring values are
+grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
+The band covers only the points evaluated, so the full bounds at a value can be
+wider. Use \code{grid_method = "regular"} for a band at exact values.
 
 \strong{Heatmap}: Shows the width of the identification region (upper - lower)
 as a function of two sensitivity parameters simultaneously.

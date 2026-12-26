@@ -12,6 +12,11 @@
   `sensitivity_plot()` and `plot()` no longer show them beside risk
   differences; `plot()` did before. On the RR scale `summary()` says that they
   are odds ratios.
+* `sensitivity_plot()` now draws a band with a width for the searches that use
+  each parameter value once: `"lhs"` (the default) and `"sobol"` (#67). It drew a
+  jagged line of zero width, because it took the lowest and highest effect at each
+  exact value. It now groups neighboring values, at most 20 groups, and the
+  caption says so. Plots of a `"regular"` or `"adaptive"` search are unchanged.
 
 ## Documentation
 

@@ -32,7 +32,13 @@
 #' The function creates different plot types to visualize sensitivity analysis:
 #'
 #' \strong{Bounds plot}: Shows how the lower and upper bounds vary as a function
-#' of one sensitivity parameter, with other parameters held fixed or averaged.
+#' of one sensitivity parameter. At each value, the band runs from the lowest to
+#' the highest effect among the compatible sets, over all values of the other
+#' parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
+#' \code{\link{bound_ne}} use each value only once, so neighboring values are
+#' grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
+#' The band covers only the points evaluated, so the full bounds at a value can be
+#' wider. Use \code{grid_method = "regular"} for a band at exact values.
 #'
 #' \strong{Heatmap}: Shows the width of the identification region (upper - lower)
 #' as a function of two sensitivity parameters simultaneously.
@@ -137,40 +143,35 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
          "Available parameters: ", paste(names(compat_data), collapse = ", "))
   }
 
-  # Aggregate bounds across other parameters for each value of the focal parameter
-  # Group by the focal parameter and compute min/max bounds
-  param_values <- sort(unique(compat_data[[param]]))
-
-  # Initialize result data frame
+  # The band: the lowest and highest effect in each group of compatible sets
+  compat_data <- compat_data[!is.na(compat_data$NIE) & !is.na(compat_data$NDE), ]
+  if (nrow(compat_data) == 0) {
+    stop("No compatible parameter sets with both effects. Cannot create sensitivity plot.")
+  }
+  x <- compat_data[[param]]
+  group <- .band_groups(x)
+  by_group <- function(v, f) as.numeric(tapply(v, group, f))
   plot_data <- data.frame(
-    param_value = numeric(),
-    nie_lower = numeric(),
-    nie_upper = numeric(),
-    nde_lower = numeric(),
-    nde_upper = numeric()
+    param_value = by_group(x, min),
+    nie_lower = by_group(compat_data$NIE, min),
+    nie_upper = by_group(compat_data$NIE, max),
+    nde_lower = by_group(compat_data$NDE, min),
+    nde_upper = by_group(compat_data$NDE, max)
   )
 
-  # For each unique value of the parameter, get the range of bounds
-  for (pval in param_values) {
-    subset_data <- compat_data[compat_data[[param]] == pval, ]
-
-    if (nrow(subset_data) > 0) {
-      # The compatible_sets contains NIE and NDE point estimates
-      # We compute the range (min/max) across all compatible sets for this parameter value
-      nie_vals <- subset_data$NIE[!is.na(subset_data$NIE)]
-      nde_vals <- subset_data$NDE[!is.na(subset_data$NDE)]
-
-      # Only add to plot data if we have valid values
-      if (length(nie_vals) > 0 && length(nde_vals) > 0) {
-        plot_data <- rbind(plot_data, data.frame(
-          param_value = pval,
-          nie_lower = min(nie_vals),
-          nie_upper = max(nie_vals),
-          nde_lower = min(nde_vals),
-          nde_upper = max(nde_vals)
-        ))
-      }
-    }
+  # A group of several values is drawn as a step, from edge to edge
+  caption <- NULL
+  if (nrow(plot_data) < length(unique(x))) {
+    n_steps <- nrow(plot_data)
+    last <- by_group(x, max)
+    edges <- c(min(x), (last[-n_steps] + plot_data$param_value[-1]) / 2, max(x))
+    plot_data <- plot_data[rep(seq_len(n_steps), each = 2), ]
+    plot_data$param_value <- c(rbind(edges[-(n_steps + 1)], edges[-1]))
+    rownames(plot_data) <- NULL
+    caption <- paste0(
+      "Each step: lowest and highest effect among at least ", min(table(group)),
+      " compatible\nsets with nearby values. The full bounds can be wider."
+    )
   }
 
   # Create parameter label
@@ -187,7 +188,8 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
     ggplot2::labs(
       x = param_label,
       y = paste("Effect (", bounds_object@effect_scale, ")", sep = ""),
-      title = "Sensitivity Analysis: Bounds vs. Misclassification Parameter"
+      title = "Sensitivity Analysis: Bounds vs. Misclassification Parameter",
+      caption = caption
     )
 
   # Add NIE bounds if requested
@@ -235,6 +237,31 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
   }
 
   return(p)
+}
+
+
+#' Group the compatible sets along one parameter
+#'
+#' A search that repeats the parameter values ("regular", "adaptive") gives one
+#' group per value. A search that uses each value once ("lhs", "sobol") gives
+#' groups of neighboring values, with about as many sets in each: a group of one
+#' set has equal bounds, so the band would have no width (#67).
+#'
+#' @param x Numeric vector: the parameter value of each compatible set.
+#' @return Integer vector: the group of each set, numbered in the order of x.
+#' @keywords internal
+#' @noRd
+.band_groups <- function(x, min_sets = 20L, max_groups = 20L) {
+  values <- sort(unique(x))
+  value <- match(x, values)
+  counts <- tabulate(value, length(values))
+  if (stats::median(counts) >= 2) return(value)
+
+  n_groups <- max(1L, min(max_groups, length(x) %/% min_sets))
+  # Place each value by the sets below it, so equal values stay together
+  below <- cumsum(counts) - counts
+  group <- floor(below * n_groups / length(x))
+  match(group, unique(group))[value]
 }
 
 
