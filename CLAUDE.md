@@ -4,17 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## 📦 STATUS — v0.4.4 released (2026-09-25), CRAN-submit-ready
+## 📦 STATUS — 0.5.0 prepared on `dev`; v0.4.4 is the latest release
 
 > ⏸ **CRAN submission ON HOLD** until the associated manuscript is submitted (see `.STATUS` `blocked:`).
 
-`main` = tag `v0.4.4` (release PR #53, merge `6ef7b0e`). 0.4.4 supersedes 0.4.3: `grid_method = "adaptive"`
-could evaluate values outside the sensitivity region (#51, changes adaptive bounds), and BCa bootstrap
-results lost `z0`/`acceleration` (#52). 0.4.3 fixed zero-width bootstrap CIs (#47) and evaluation counts (#48).
-Pre-submit checks on the `v0.4.4` tag done 2026-09-25 (local tarball, win-builder ×3, r-hub): new-submission
-NOTE only; r-hub `macos-arm64` R-devel not run (r-hub setup, no R 4.7 arm64 repo). All in `cran-comments.md`,
-which is on `main` (#54, docs-only), so `devtools::submit_cran()` from `main` is the next step once the hold lifts.
-`dev` (0.4.4.9000) is ahead of `main` with code fixes and docs for 0.5.0; see `NEWS.md`.
+`main` = tag `v0.4.4` (2026-09-25) until the 0.5.0 release PR is merged. 0.5.0 changes results: see "Results that
+change" and "Known limitations" at the top of `NEWS.md`. Code fixes: #74, #75; website, help and articles: #76 to #79.
+The pre-submit checks in `cran-comments.md` (local tarball, win-builder ×3, r-hub) must be run again on the `v0.5.0`
+tag before `devtools::submit_cran()`. After the release, give `dev` the version 0.5.0.9000, which the `/dev/` site needs.
 Acceptance unblocks **medsim**.
 Authoritative state lives in `.STATUS`.
 
@@ -211,4 +208,4 @@ Ecosystem coordination managed in `~/projects/r-packages/mediation-planning/`:
 
 ---
 
-**Last Updated**: 2026-09-26 (history: `git log -- CLAUDE.md`; project state: `.STATUS`)
+**Last Updated**: 2026-12-26 (history: `git log -- CLAUDE.md`; project state: `.STATUS`)
