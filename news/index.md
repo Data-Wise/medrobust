@@ -13,16 +13,21 @@
   result prints them
   ([\#66](https://github.com/data-wise/medrobust/issues/66)). Both
   looked them up under the wrong names, so the lines and the numbers
-  were left out without a message. The estimates and the bounds are
-  unchanged.
-- On the RD scale the stored naive estimates are log-odds, so
-  [`summary()`](https://rdrr.io/r/base/summary.html),
-  [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
-  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) no longer
-  show them beside risk differences;
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) did before.
-  On the RR scale [`summary()`](https://rdrr.io/r/base/summary.html)
-  says that they are odds ratios.
+  were left out without a message.
+- The naive estimates of
+  [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+  now measure the same effects as the bounds
+  ([\#70](https://github.com/data-wise/medrobust/issues/70)). They are
+  computed by g-computation on the requested scale, with an
+  exposure-by-mediator interaction in the outcome model. Without
+  misclassification they agree with the bounds; with confounders only
+  about, because the naive models add the confounder effects and the
+  bounds use strata. **This changes `@naive_estimates`.** The naive NIE
+  was the exponentiated product of two logistic coefficients, which is
+  not an indirect effect for a binary mediator: in data without
+  misclassification it was 2.76 where the true odds ratio is 1.27. On
+  the RR scale odds ratios were returned, and on the RD scale log-odds;
+  both came with a warning, which is gone. The bounds are unchanged.
 - [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
   now draws a band with a width for the searches that use each parameter
   value once: `"lhs"` (the default) and `"sobol"`

@@ -51,7 +51,8 @@ and indirect effects under differential misclassification.
 
 - naive_estimates:
 
-  List of naive effect estimates
+  List with the naive estimates `nie` and `nde`: the natural effects, on
+  `effect_scale`, of an analysis that ignores misclassification
 
 - bootstrap_results:
 

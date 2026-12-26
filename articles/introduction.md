@@ -417,8 +417,8 @@ summary(bounds)
       psi_Sp:    [1.000, 1.000]
 
     Naive Estimates (no measurement error correction):
-      NIE: 1.0354
-      NDE: 1.4488
+      NIE: 0.9928
+      NDE: 1.4596
 
     Data Summary:
       Sample size: 1000
@@ -697,8 +697,8 @@ summary(bounds)
       psi_Sp:    [1.000, 1.000]
 
     Naive Estimates (no measurement error correction):
-      NIE: 1.0354
-      NDE: 1.4488
+      NIE: 0.9928
+      NDE: 1.4596
 
     Data Summary:
       Sample size: 1000
