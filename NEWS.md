@@ -119,6 +119,14 @@
 * `falsification_summary()` ranks no parameters when all have the same mean rate, as
   they do for the default search with the default number of bins. A parameter is no longer listed as
   both most and least constrained.
+* The Getting started article is rewritten and takes one simulated study from data to a
+  reported result. Two articles are new: how to choose a sensitivity region and report
+  the result, and what to do about `NA` bounds and warnings.
+* The two worked examples use a second search that covers the edges of the sensitivity
+  region and say how many resamples the intervals rest on. In the gestational hypertension
+  example, and in `?gesthtn`, the sensitivity now starts at 0.30 instead of 0.50, because the
+  validation study it cites found 33.5% at one of its two sites. The direct effect is then no
+  longer above 1 in the whole region.
 * The website now has two parts: the released version at
   <https://data-wise.github.io/medrobust/> and the development version under
   [/dev/](https://data-wise.github.io/medrobust/dev/). Development functions used to

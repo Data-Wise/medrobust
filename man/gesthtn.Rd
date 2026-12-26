@@ -49,10 +49,10 @@ NBER mirror. Variables were derived as above from \code{mager}, \code{rf_ghype},
 \section{Misclassification}{
 
 Validation of the 2003 revised birth certificate against the medical record
-(Dietz et al., 2015) found the gestational-hypertension item to have \emph{poor}
-sensitivity (< 70\%) and \emph{excellent} specificity (> 90\%); differential
+(Dietz et al., 2015) found, for the gestational-hypertension item, \emph{poor}
+sensitivity (33.5\% and 62.5\% at two sites) and \emph{excellent} specificity (> 90\%); differential
 (outcome-dependent) sensitivity is plausible. These motivate a sensitivity
-region with baseline sensitivity in roughly [0.50, 0.70], specificity in
+region with baseline sensitivity in roughly [0.30, 0.70], specificity in
 [0.90, 0.99], and a differential-sensitivity odds ratio at or above 1.
 }
 
@@ -64,7 +64,7 @@ table(gesthtn$M_star, gesthtn$Y)
 # see ?bound_ne and the article
 # https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html
 region <- sensitivity_region(
-  sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
+  sn0_range = c(0.30, 0.70), sp0_range = c(0.90, 0.99),
   psi_sn_range = c(1.0, 3.0), psi_sp_range = c(1.0, 1.0)
 )
 

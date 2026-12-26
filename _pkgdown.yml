@@ -87,9 +87,14 @@ navbar:
         href: articles/introduction.html
       - text: "Install"
         href: index.html#installation
+      - text: "Troubleshooting"
+        href: articles/troubleshooting.html
     bounds:
       text: Bounds
       menu:
+      - text: "Choose a region and report"
+        href: articles/sensitivity-region.html
+      - text: "─────────────"
       - text: "Worked examples"
       - text: "Mediator: gestational hypertension"
         href: articles/gesthtn-bounds.html
@@ -132,9 +137,11 @@ articles:
   - title: "Start"
     contents:
       - '`articles/introduction`'
+      - '`articles/troubleshooting`'
   - title: "Bounds"
-    desc: "Worked examples and test data"
+    desc: "Sensitivity region, worked examples and test data"
     contents:
+      - '`articles/sensitivity-region`'
       - '`articles/gesthtn-bounds`'
       - '`articles/nhanes_pa-bounds`'
       - '`articles/heals-synthetic-data`'
