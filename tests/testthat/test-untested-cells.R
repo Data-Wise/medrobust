@@ -91,6 +91,9 @@ for (type in c("exposure", "mediator")) {
     expect_identical(b@min_cell_size, 4L)
     expect_no_warning(cc <- check(thin, type, min_cell_size = 4))
     expect_identical(cc@n_untested_cells, 0L)
+    n_cells <- if (type == "exposure") 12L else 6L
+    expect_length(cc@stratum_details, n_cells)
+    expect_false(anyNA(vapply(cc@stratum_details, `[[`, NA, "compatible")))
     # An empty cell is untested whatever the limit
     empty <- with_thin_level(simulated(type), type, 0)
     expect_warning(b <- fit(empty, type, min_cell_size = 1), "n = 0")
@@ -170,22 +173,30 @@ test_that("bound_ci() applies the limit stored in the bounds", {
     ), thin, "nie", n_boot = 40, seed = 1) |> attr("n_failed")
   }
   expect_gt(fails(12), fails(1))
-  b <- fit(thin, "mediator", min_cell_size = 3)
-  expect_no_error(bound_ci(b, thin, "A", "M_star", "Y", "C1", "mediator", n_boot = 5))
+  d <- simulated("mediator")
+  b <- fit(d, "mediator")
+  ci <- function(b) bound_ci(b, d, "A", "M_star", "Y", "C1", "mediator", n_boot = 5, seed = 1)
+  expect_null(ci(b)$NIE_reason)
+  b@min_cell_size <- 900L
+  expect_match(ci(b)$NIE_reason, "endpoint_se_na")
 })
 
 test_that("the bootstrap is skipped when nothing was tested, and passes the limit on", {
   d <- simulated("mediator", n = 300, conf_type = "continuous")
-  expect_warning(b <- fit(d, "mediator", bootstrap = TRUE, bootstrap_reps = 20), "300 groups")
+  with_mocked_bindings(
+    expect_warning(b <- fit(d, "mediator", bootstrap = TRUE), "300 groups"),
+    compute_bootstrap_ci = function(...) stop("the bootstrap ran")
+  )
   expect_null(b@bootstrap_results)
 
   # bound_ne() -> bootstrap -> BCa -> bound_ne() all use the same limit
   d <- simulated("mediator")
   limits <- integer(0)
   original <- bound_ne
+  refit <- fit(d, "mediator")
   local_mocked_bindings(bound_ne = function(...) {
     limits <<- c(limits, list(...)$min_cell_size)
-    original(...)
+    refit
   })
   suppressWarnings(original(
     d[1:300, ], "A", "M_star", "Y", "C1", "mediator", region, n_grid = 10, verbose = FALSE,
@@ -225,7 +236,7 @@ test_that("data without a complete row give no verdict", {
 
 test_that("min_cell_size must be a whole number of at least 1", {
   d <- simulated("mediator")
-  for (bad in list(0, 2.5, NA, "5", c(5, 6), Inf, NULL)) {
+  for (bad in list(0, 2.5, NA, "5", c(5, 6), Inf, 3e9, NULL)) {
     expect_error(fit(d, "mediator", min_cell_size = bad), "min_cell_size")
     expect_error(check(d, "mediator", min_cell_size = bad), "min_cell_size")
   }
@@ -236,6 +247,37 @@ test_that("cell counts match a direct count, for factor and several confounders"
                   levels = c("a", "b", "unused")), C2 = c(1, 1, 1, 2, 2, 2, 3))
   s <- thin_cells(d, "A", c("C1", "C2"), 2)
   expect_identical(c(s$n_cells, s$n_groups, s$n_rows), c(6L, 3L, 7L))
-  got <- with(s$thin, paste(A, C1, C2, n))
+  got <- with(s$thin, paste(A, C1, C2, s$size))
   expect_setequal(got, c("1 a 1 1", "0 b 2 1", "0 b 3 0", "1 b 3 1"))
+})
+
+for (type in c("exposure", "mediator")) {
+  test_that(paste("a column name used inside the package changes nothing:", type), {
+    d <- simulated(type)
+    v <- c(vars(type), "C1")
+    all_results <- function(d, v) {
+      b <- bound_ne(d, v[1], v[2], v[3], v[4], type, region, n_grid = 10, verbose = FALSE)
+      ci <- bound_ci(b, d, v[1], v[2], v[3], v[4], type, n_boot = 3, seed = 1)
+      cc <- check_compatibility(d, v[1], v[2], v[3], v[4], psi, type)
+      list(b@compatible_sets, b@naive_estimates, ci, cc@compatible, cc@implied_probabilities)
+    }
+    expected <- all_results(d, v)
+    expect_gt(nrow(expected[[1]]), 0L)
+    for (name in c("s", "a", "n", "stratum_id")) {
+      for (j in seq_along(v)) {
+        renamed <- d
+        names(renamed)[names(d) == v[j]] <- name
+        expect_equal(all_results(renamed, replace(v, j, name)), expected,
+                     info = paste(v[j], "->", name))
+      }
+    }
+    # Also as a column the model does not use
+    expect_equal(all_results(cbind(d, s = 1, a = 0, n = 2, stratum_id = 9), v), expected)
+  })
+}
+
+test_that("the warning shows the size of a cell when a confounder is called n", {
+  thin <- with_thin_level(simulated("mediator"), "mediator", 4)
+  names(thin)[names(thin) == "C1"] <- "n"
+  expect_warning(fit(thin, "mediator", confounders = "n"), "A = 0, n = 2 \\(n = 4\\)")
 })

@@ -31,6 +31,10 @@ Differences from the text below:
   counts as failed, without one warning each, and `min_cell_size` is passed to every resample.
 - The user guide is in `?bound_ne` and `introduction.qmd`, not `identification-math.qmd`.
 
+- `with_safe_names()` renames the model variables before dispatch. A column called `s`, `a`, `n` or
+  `stratum_id` was used in place of the internal variable of that name. The old per-set size checks
+  caught some of these cases by accident, so removing them needed a real fix.
+
 **Deferred, no behavior changed:**
 
 - Section E: `grid_method = "adaptive"` still stops when no coarse point is compatible. Thin cells no

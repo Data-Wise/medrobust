@@ -63,7 +63,8 @@ A list with class \code{compatibility_test} containing:
   \item{violated_constraints}{Data frame of violated constraints (if any)}
   \item{implied_probabilities}{Solved true probabilities (if compatible)}
   \item{stratum_details}{Stratum-level diagnostics (if return_details=TRUE)}
-  \item{n_untested_cells}{Number of cells with fewer than \code{min_cell_size} rows}
+  \item{n_untested_cells}{Number of cells with fewer than \code{min_cell_size} rows;
+    0 when \code{psi} is rejected before any cell is checked, as when Sn + Sp <= 1}
   \item{reason}{Why the result is not \code{TRUE}, where one reason covers it;
     \code{"insufficient_stratum_support"} when \code{compatible} is \code{NA}}
 }

@@ -267,13 +267,14 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders,
   }
 
   data <- binary_as_numeric(data, c(exposure, mediator, outcome))
+  model <- with_safe_names(data, exposure, mediator, outcome, confounders)
   # An object from an older version has no min_cell_size
   min_cell_size <- tryCatch(bounds@min_cell_size, error = function(e) 5L)
   primitive <- if (misclassified_variable == "exposure")
-    function(d, psi) .effect_at_psi_exposure(d, exposure, mediator, outcome, confounders,
+    function(d, psi) .effect_at_psi_exposure(d, model$exposure, model$mediator, model$outcome, model$confounders,
                                              psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)
   else
-    function(d, psi) .effect_at_psi_mediator(d, exposure, mediator, outcome, confounders,
+    function(d, psi) .effect_at_psi_mediator(d, model$exposure, model$mediator, model$outcome, model$confounders,
                                              psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale,
                                              min_cell_size)
   cs <- bounds@compatible_sets
@@ -282,8 +283,8 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders,
   for (eff in c("NIE", "NDE")) {
     w <- tolower(eff)
     lo_psi <- pick(eff, min); hi_psi <- pick(eff, max)
-    seL <- .endpoint_se(function(d) primitive(d, lo_psi), data, w, n_boot, seed)
-    seU <- .endpoint_se(function(d) primitive(d, hi_psi), data, w, n_boot, seed)
+    seL <- .endpoint_se(function(d) primitive(d, lo_psi), model$data, w, n_boot, seed)
+    seU <- .endpoint_se(function(d) primitive(d, hi_psi), model$data, w, n_boot, seed)
     L <- min(cs[[eff]]); U <- max(cs[[eff]])
     if (!is.finite(seL) || !is.finite(seU)) {
       # At least one endpoint SE is non-finite (resamples infeasible). Emit a

@@ -238,6 +238,24 @@ binary_as_numeric <- function(data, vars) {
   data
 }
 
+#' Give the Model Variables Names That Cannot Clash
+#'
+#' The estimation code filters and groups by names such as \code{a}, \code{s} and
+#' \code{n}. A data column with one of these names would be used in their place.
+#'
+#' @return List with \code{data} (the model variables only) and their new names
+#' @keywords internal
+#' @noRd
+with_safe_names <- function(data, exposure, mediator, outcome, confounders) {
+  vars <- unique(c(exposure, mediator, outcome, confounders))
+  safe <- paste0(".medrobust_v", seq_along(vars))
+  data <- data[, vars, drop = FALSE]
+  names(data) <- safe
+  new <- function(x) if (length(x) == 0) NULL else safe[match(x, vars)]
+  list(data = data, exposure = new(exposure), mediator = new(mediator),
+       outcome = new(outcome), confounders = new(confounders))
+}
+
 #' Get Data Summary
 #' @keywords internal
 get_data_summary <- function(data, exposure, mediator, outcome, confounders) {

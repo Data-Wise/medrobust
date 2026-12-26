@@ -11,8 +11,8 @@
 #' @param min_cell_size Smallest number of rows for a cell to be tested
 #'
 #' @return List with \code{thin}, a data frame with one row per cell below the
-#'   limit and its size \code{n} (0 for a combination that never occurs), and the
-#'   counts \code{n_cells}, \code{n_groups} (confounder combinations) and \code{n_rows}
+#'   limit, their numbers of rows \code{size} (0 for a combination that never occurs), and
+#'   the counts \code{n_cells}, \code{n_groups} (confounder combinations) and \code{n_rows}
 #' @keywords internal
 #' @noRd
 thin_cells <- function(data, cell_vars, confounders, min_cell_size) {
@@ -29,8 +29,9 @@ thin_cells <- function(data, cell_vars, confounders, min_cell_size) {
   thin <- which(n < min_cell_size)
 
   list(
-    thin = cbind(cells[thin, cell_vars, drop = FALSE],
-                 groups[cells$group[thin], , drop = FALSE], n = n[thin]),
+    thin = cbind(cells[thin, 1 + seq_along(cell_vars), drop = FALSE],
+                 groups[cells[thin, 1], , drop = FALSE]),
+    size = n[thin],
     n_cells = length(n),
     n_groups = nrow(groups),
     n_rows = nrow(data)
@@ -49,8 +50,8 @@ warn_untested <- function(verdict, support, confounders, min_cell_size, max_cell
   } else {
     thin <- support$thin
     shown <- utils::head(thin, max_cells)
-    labels <- lapply(setdiff(names(shown), "n"), function(v) {
-      paste(v, "=", format(shown[[v]], digits = 4, trim = TRUE))
+    labels <- lapply(seq_along(shown), function(j) {
+      paste(names(shown)[j], "=", format(shown[[j]], digits = 4, trim = TRUE))
     })
     advice <- if (length(confounders) > 0) {
       paste0("Confounders are matched on their exact values, here ", support$n_groups,
@@ -62,7 +63,7 @@ warn_untested <- function(verdict, support, confounders, min_cell_size, max_cell
     text <- paste0(
       verdict, " ", nrow(thin), " of ", support$n_cells, " cells have fewer than ",
       min_cell_size, " rows. ", advice, "\nCells:\n",
-      paste0("  ", do.call(paste, c(labels, sep = ", ")), " (n = ", shown$n, ")",
+      paste0("  ", do.call(paste, c(labels, sep = ", ")), " (n = ", utils::head(support$size, max_cells), ")",
              collapse = "\n"),
       if (nrow(thin) > max_cells) paste0("\n  ... and ", nrow(thin) - max_cells, " more")
     )
@@ -87,7 +88,8 @@ stop_if_untested <- function(bounds_object) {
 #' @keywords internal
 #' @noRd
 check_min_cell_size <- function(x) {
-  if (!is.numeric(x) || length(x) != 1 || !is.finite(x) || x < 1 || x != round(x)) {
+  if (!is.numeric(x) || length(x) != 1 || !is.finite(x) || x < 1 || x != round(x) ||
+      x > .Machine$integer.max) {
     stop("'min_cell_size' must be a whole number of at least 1", call. = FALSE)
   }
   as.integer(x)

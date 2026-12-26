@@ -35,7 +35,7 @@ method(print, medrobust_bounds) <- function(x, ...) {
   if (!tested) {
     cat(sprintf("Not tested: some cells have fewer than %d rows (reason: %s)\n",
                 x@min_cell_size, x@reason))
-    cat("Group continuous confounders, or use fewer; see ?bound_ne.\n\n")
+    cat("See the section on confounders in ?bound_ne.\n\n")
   } else if (isTRUE(x@n_compatible == 0)) {
     reason_txt <- if (is.null(x@reason)) "no compatible parameter sets" else x@reason
     cat(sprintf("Infeasible: no compatible parameter sets (reason: %s)\n\n", reason_txt))

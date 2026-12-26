@@ -255,7 +255,7 @@ run_power_simulations <- function(n, n_sim, true_params, dm_params,
     # Compute bounds
     # Note: Disable parallel in bound_ne to avoid nested parallelism issues
     tryCatch({
-      bounds <- bound_ne(
+      bounds <- suppressWarnings(bound_ne(
         data = sim_data@observed,
         exposure = exposure_var,
         mediator = mediator_var,
@@ -268,7 +268,7 @@ run_power_simulations <- function(n, n_sim, true_params, dm_params,
         grid_method = "lhs",  # Use LHS for speed
         bootstrap = FALSE,
         verbose = FALSE
-      )
+      ), classes = "medrobust_untested")  # counted as failed below
 
       # Extract bounds for specified effect
       if (effect == "NIE") {

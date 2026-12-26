@@ -40,7 +40,8 @@
 #'   \item{violated_constraints}{Data frame of violated constraints (if any)}
 #'   \item{implied_probabilities}{Solved true probabilities (if compatible)}
 #'   \item{stratum_details}{Stratum-level diagnostics (if return_details=TRUE)}
-#'   \item{n_untested_cells}{Number of cells with fewer than \code{min_cell_size} rows}
+#'   \item{n_untested_cells}{Number of cells with fewer than \code{min_cell_size} rows;
+#'     0 when \code{psi} is rejected before any cell is checked, as when Sn + Sp <= 1}
 #'   \item{reason}{Why the result is not \code{TRUE}, where one reason covers it;
 #'     \code{"insufficient_stratum_support"} when \code{compatible} is \code{NA}}
 #'
@@ -168,15 +169,16 @@ check_compatibility <- function(data,
   # Prepare data
   prepared_data <- prepare_data(data, exposure, mediator, outcome,
                                 confounders, stratify_by = NULL)
+  model <- with_safe_names(prepared_data, exposure, mediator, outcome, confounders)
 
   # Dispatch to appropriate method
   if (misclassified_variable == "mediator") {
     result <- check_compatibility_mediator(
-      data = prepared_data,
-      exposure = exposure,
-      mediator = mediator,
-      outcome = outcome,
-      confounders = confounders,
+      data = model$data,
+      exposure = model$exposure,
+      mediator = model$mediator,
+      outcome = model$outcome,
+      confounders = model$confounders,
       sn0 = sn0, sp0 = sp0, sn1 = sn1, sp1 = sp1,
       return_details = return_details,
       tolerance = tolerance,
@@ -184,11 +186,11 @@ check_compatibility <- function(data,
     )
   } else {
     result <- check_compatibility_exposure(
-      data = prepared_data,
-      exposure = exposure,
-      mediator = mediator,
-      outcome = outcome,
-      confounders = confounders,
+      data = model$data,
+      exposure = model$exposure,
+      mediator = model$mediator,
+      outcome = model$outcome,
+      confounders = model$confounders,
       sn0 = sn0, sp0 = sp0, sn1 = sn1, sp1 = sp1,
       return_details = return_details,
       tolerance = tolerance,

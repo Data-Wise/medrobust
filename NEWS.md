@@ -45,6 +45,9 @@
       `sensitivity_plot()` and `test_multiple_hypotheses()` (new column
       `n_untested`) say so too.
     * The new argument `min_cell_size = 5` of both functions sets the limit.
+  A column called `s`, `a`, `n` or `stratum_id`, names the code also uses internally,
+  no longer affects the result. Before, for example, a confounder or other model
+  variable called `a` gave bounds of 1 under mediator misclassification.
   `?bound_ne` now explains how to group continuous confounders. Bounds computed from
   data with enough rows in every cell are unchanged.
 

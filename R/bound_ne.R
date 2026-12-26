@@ -267,6 +267,7 @@ bound_ne <- function(data,
     confounders, min_cell_size
   )
   tested <- nrow(support$thin) == 0
+  model <- with_safe_names(prepared_data, exposure, mediator, outcome, confounders)
 
   # Dispatch to appropriate method
   if (verbose && tested) {
@@ -287,18 +288,18 @@ bound_ne <- function(data,
       n_compatible = 0L,
       n_evaluated = 0L,
       falsified_proportion = NA_real_,
-      naive_estimates = compute_naive_effects(prepared_data, exposure, mediator,
-                                              outcome, confounders, effect_scale),
+      naive_estimates = compute_naive_effects(model$data, model$exposure, model$mediator,
+                                              model$outcome, model$confounders, effect_scale),
       evaluated_sets = .as_verdict_frame(list()),
       reason = "insufficient_stratum_support"
     )
   } else if (misclassified_variable == "mediator") {
     bounds_result <- bound_ne_mediator(
-      data = prepared_data,
-      exposure = exposure,
-      mediator = mediator,
-      outcome = outcome,
-      confounders = confounders,
+      data = model$data,
+      exposure = model$exposure,
+      mediator = model$mediator,
+      outcome = model$outcome,
+      confounders = model$confounders,
       sensitivity_region = sensitivity_region,
       n_grid = n_grid,
       effect_scale = effect_scale,
@@ -312,11 +313,11 @@ bound_ne <- function(data,
     )
   } else {
     bounds_result <- bound_ne_exposure(
-      data = prepared_data,
-      exposure = exposure,
-      mediator = mediator,
-      outcome = outcome,
-      confounders = confounders,
+      data = model$data,
+      exposure = model$exposure,
+      mediator = model$mediator,
+      outcome = model$outcome,
+      confounders = model$confounders,
       sensitivity_region = sensitivity_region,
       n_grid = n_grid,
       effect_scale = effect_scale,
