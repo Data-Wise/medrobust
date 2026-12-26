@@ -100,24 +100,20 @@ navbar:
         href: articles/gesthtn-bounds.html
       - text: "Exposure: physical inactivity (NHANES)"
         href: articles/nhanes_pa-bounds.html
-      - text: "─────────────"
-      - text: "Test data"
-      - text: "Synthetic HEALS data"
-        href: articles/heals-synthetic-data.html
     reference:
       text: Reference
-      href: reference/index.html
+      menu:
+      - text: "Reference card"
+        href: articles/refcard.html
+      - text: "All functions"
+        href: reference/index.html
     learn:
       text: How it works
       menu:
-      - text: "Identification mathematics"
+      - text: "Method and identification"
         href: articles/identification-math.html
-      - text: "Methodology"
-        href: articles/methodology.html
-      - text: "Grid search algorithms"
+      - text: "Grid search"
         href: articles/grid-search-algorithms.html
-      - text: "S7 class design"
-        href: articles/s7-documentation.html
     project:
       text: Project
       menu:
@@ -133,24 +129,28 @@ navbar:
       href: https://github.com/data-wise/medrobust
       aria-label: GitHub
 
+# Articles removed in 0.5.0
+redirects:
+  - ["articles/methodology.html", "articles/identification-math.html"]
+  - ["articles/heals-synthetic-data.html", "reference/heals_data.html"]
+  - ["articles/s7-documentation.html", "reference/index.html"]
+
 articles:
   - title: "Start"
     contents:
       - '`articles/introduction`'
       - '`articles/troubleshooting`'
+      - '`articles/refcard`'
   - title: "Bounds"
-    desc: "Sensitivity region, worked examples and test data"
+    desc: "Sensitivity region and worked examples"
     contents:
       - '`articles/sensitivity-region`'
       - '`articles/gesthtn-bounds`'
       - '`articles/nhanes_pa-bounds`'
-      - '`articles/heals-synthetic-data`'
   - title: "How it works"
     contents:
       - '`articles/identification-math`'
-      - '`articles/methodology`'
       - '`articles/grid-search-algorithms`'
-      - '`articles/s7-documentation`'
 
 reference:
 - title: Define the sensitivity region

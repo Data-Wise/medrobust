@@ -121,7 +121,15 @@
   both most and least constrained.
 * The Getting started article is rewritten and takes one simulated study from data to a
   reported result. Two articles are new: how to choose a sensitivity region and report
-  the result, and what to do about `NA` bounds and warnings.
+  the result, and what to do about `NA` bounds and warnings. A reference card is new too.
+* The Methodology and Identification mathematics articles are now one page. It adds the
+  effects on each scale, the assumptions about the error, the rule that decides which
+  error rates the data contradict, and the step from exposure probabilities to effects.
+* The grid search article and `?bound_ne` no longer advise rerunning `"lhs"` with a larger
+  `n_grid` as the check. It can agree with itself while the bounds are far too narrow; compare
+  it with a search that covers the edges.
+* The articles on the HEALS data and on the S7 classes are removed from the website. The
+  code that generates `heals_data` is in `data-raw/`.
 * The two worked examples use a second search that covers the edges of the sensitivity
   region and say how many resamples the intervals rest on. In the gestational hypertension
   example, and in `?gesthtn`, the sensitivity now starts at 0.30 instead of 0.50, because the
@@ -133,8 +141,7 @@
   be shown under the released version number.
 * The `grid_method` and `use_adaptive_grid` help in `?bound_ne` now describes what
   each search does. The bounds are an inner approximation that tends to widen as
-  `n_grid` grows, for every method including `"regular"`, so the help now advises
-  checking that the bounds stop changing as `n_grid` increases. `"lhs"` (the default)
+  `n_grid` grows, for every method including `"regular"`. `"lhs"` (the default)
   evaluates `ceiling(n_grid^2)` points (2,500 at the default `n_grid = 50`) and no
   corners, so with few points it can report much narrower bounds; `"adaptive"` never
   evaluates fewer points than `"regular"`; `"sobol"`
