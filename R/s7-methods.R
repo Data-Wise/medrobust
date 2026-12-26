@@ -125,16 +125,11 @@ method(summary, medrobust_bounds) <- function(object, ...) {
               object@sensitivity_region@psi_sp_range[2]))
 
   # Naive estimates if available
-  naive <- .naive_to_show(object)
-  if (!is.null(naive)) {
+  naive <- object@naive_estimates
+  if (length(naive) > 0) {
     cat("Naive Estimates (no measurement error correction):\n")
-    if (identical(object@effect_scale, "RR")) {
-      cat("  Odds ratios, as an approximation of risk ratios\n")
-    }
     cat(sprintf("  NIE: %.4f\n", naive$nie))
     cat(sprintf("  NDE: %.4f\n\n", naive$nde))
-  } else if (identical(object@effect_scale, "RD")) {
-    cat("Naive Estimates: not available on the RD scale\n\n")
   }
 
   # Data summary if available
@@ -243,8 +238,8 @@ method(plot, medrobust_bounds) <- function(x, ...) {
   )
 
   # Add naive estimates if available
-  naive <- .naive_to_show(x)
-  if (!is.null(naive)) {
+  naive <- x@naive_estimates
+  if (length(naive) > 0) {
     bounds_data$naive <- c(
       naive$nie,
       naive$nde
