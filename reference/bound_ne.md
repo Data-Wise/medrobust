@@ -384,7 +384,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.47 seconds
+#> Time elapsed: 3.75 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]
@@ -473,6 +473,9 @@ summary(bounds)
 #>   psi_Sp:    [0.800, 1.500]
 #> 
 #> Naive Estimates (no measurement error correction):
+#>   NIE: 1.6662
+#>   NDE: 1.6685
+#> 
 #> Data Summary:
 #>   Sample size: 8000
 #> 

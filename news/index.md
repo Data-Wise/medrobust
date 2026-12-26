@@ -4,6 +4,26 @@
 
 - S7 property access now works under the declared R 4.1 minimum.
 
+### Bug fixes
+
+- [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
+  now draws the naive estimates, and
+  [`summary()`](https://rdrr.io/r/base/summary.html) of a
+  [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+  result prints them
+  ([\#66](https://github.com/data-wise/medrobust/issues/66)). Both
+  looked them up under the wrong names, so the lines and the numbers
+  were left out without a message. The estimates and the bounds are
+  unchanged.
+- On the RD scale the stored naive estimates are log-odds, so
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) no longer
+  show them beside risk differences;
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) did before.
+  On the RR scale [`summary()`](https://rdrr.io/r/base/summary.html)
+  says that they are odds ratios.
+
 ### Documentation
 
 - The `grid_method` and `use_adaptive_grid` help in
