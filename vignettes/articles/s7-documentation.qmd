@@ -104,8 +104,6 @@ class simulated_dm_data {
 class power_analysis_result {
   +power_curve: data.frame
   +true_effect: numeric
-  +target_power: numeric
-  +recommended_n_power: integer
   +print()
   +plot()
 }

@@ -525,7 +525,7 @@ test_that("power_analysis_result validates correctly", {
   # Valid power analysis result
   power_df <- data.frame(
     n = c(100, 200, 300),
-    power = c(0.5, 0.7, 0.85),
+    excludes_null = c(0.5, 0.7, 0.85),
     coverage = c(0.95, 0.94, 0.96),
     mean_width = c(0.8, 0.6, 0.5),
     median_width = c(0.75, 0.55, 0.48),
@@ -553,25 +553,22 @@ test_that("power_analysis_result validates correctly", {
     power_analysis_result(
       power_curve = power_df,
       true_effect = 1.5,
-      target_power = 0.80,
       target_width = 0.3,
-      recommended_n_power = 300L,
       recommended_n_width = 300L,
       simulation_params = sim_params
     )
   )
 
-  # Invalid: power values out of range
+  # Invalid: shares out of range
   power_df_invalid <- power_df
-  power_df_invalid$power[1] <- 1.5
+  power_df_invalid$excludes_null[1] <- 1.5
   expect_error(
     power_analysis_result(
       power_curve = power_df_invalid,
       true_effect = 1.5,
-      target_power = 0.80,
       simulation_params = sim_params
     ),
-    "power values must be in \\[0, 1\\]"
+    "excludes_null values must be in \\[0, 1\\]"
   )
 
   # Invalid: coverage out of range
@@ -581,7 +578,6 @@ test_that("power_analysis_result validates correctly", {
     power_analysis_result(
       power_curve = power_df_invalid2,
       true_effect = 1.5,
-      target_power = 0.80,
       simulation_params = sim_params
     ),
     "coverage values must be in \\[0, 1\\]"
@@ -594,21 +590,9 @@ test_that("power_analysis_result validates correctly", {
     power_analysis_result(
       power_curve = power_df_invalid3,
       true_effect = 1.5,
-      target_power = 0.80,
       simulation_params = sim_params
     ),
     "mean_width values must be non-negative"
-  )
-
-  # Invalid: target_power out of range
-  expect_error(
-    power_analysis_result(
-      power_curve = power_df,
-      true_effect = 1.5,
-      target_power = 1.5,
-      simulation_params = sim_params
-    ),
-    "target_power must be in \\(0, 1\\)"
   )
 
   # Invalid: missing required columns
@@ -617,7 +601,6 @@ test_that("power_analysis_result validates correctly", {
     power_analysis_result(
       power_curve = power_df_incomplete,
       true_effect = 1.5,
-      target_power = 0.80,
       simulation_params = sim_params
     ),
     "power_curve must have columns"
@@ -628,7 +611,6 @@ test_that("power_analysis_result validates correctly", {
     power_analysis_result(
       power_curve = power_df,
       true_effect = 1.5,
-      target_power = 0.80,
       simulation_params = list(effect = "NIE")
     ),
     "simulation_params must contain"

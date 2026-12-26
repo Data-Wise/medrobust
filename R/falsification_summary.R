@@ -59,11 +59,8 @@
 #'   n_grid = 10
 #' )
 #'
-#' falsif <- falsification_summary(bounds)
+#' falsif <- falsification_summary(bounds)  # also draws the figure
 #' print(falsif)
-#'
-#' # View falsification plot
-#' falsif@plot
 #' }
 #'
 #' @seealso \code{\link{bound_ne}}, \code{\link{check_compatibility}}
@@ -289,7 +286,7 @@ plot_falsification <- function(falsif_summary, bounds_object) {
       y = "Proportion"
     ) +
     ggplot2::theme_bw() +
-    ggplot2::theme(legend.position = "bottom")
+    ggplot2::theme(legend.position = "right")
 
   plots$overall <- p_overall
 
@@ -318,7 +315,7 @@ plot_falsification <- function(falsif_summary, bounds_object) {
                                             color = parameter_label)) +
       ggplot2::geom_line(linewidth = 1, na.rm = TRUE) +
       ggplot2::geom_point(size = 2, na.rm = TRUE) +
-      ggplot2::facet_wrap(~ parameter_label, scales = "free_x", nrow = 2) +
+      ggplot2::facet_wrap(~ parameter_label, scales = "free_x", nrow = 1) +
       ggplot2::scale_y_continuous(labels = scales::percent_format()) +
       ggplot2::labs(
         title = "Parameter-Specific Falsification Rates",
@@ -360,13 +357,12 @@ plot_falsification <- function(falsif_summary, bounds_object) {
         low = "white", mid = "orange", high = "red",
         midpoint = 0.5,
         labels = scales::percent_format(),
+        na.value = "gray80",
         name = "Falsification\nRate"
       ) +
       ggplot2::labs(
         title = "Joint Falsification Pattern",
-        subtitle = paste("2D falsification rates for",
-                        param_labels[joint$param1], "and",
-                        param_labels[joint$param2]),
+        subtitle = "White: none falsified. Gray: no parameter set evaluated",
         x = param_labels[joint$param1],
         y = param_labels[joint$param2]
       ) +
@@ -376,11 +372,13 @@ plot_falsification <- function(falsif_summary, bounds_object) {
     plots$joint <- p_joint
   }
 
-  # Combine plots if gridExtra available
+  # Combine plots if gridExtra available. The titles and axes take a fixed
+  # height, so the bar gets less room and the panels keep theirs.
   if (requireNamespace("gridExtra", quietly = TRUE) && length(plots) > 1) {
     combined_plot <- gridExtra::grid.arrange(
       grobs = plots,
-      ncol = 1
+      ncol = 1,
+      heights = c(overall = 1.2, by_parameter = 1.7, joint = 1.6)[names(plots)]
     )
     return(combined_plot)
   } else {

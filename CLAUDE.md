@@ -86,7 +86,7 @@ devtools::test()
 | Type | Convention | Examples |
 |------|------------|----------|
 | Functions | snake_case | `bound_ne()`, `check_compatibility()` |
-| Internal | dot prefix for new helpers (most existing ones are unprefixed, marked `@keywords internal`) | `.imbens_manski_ci()`, `.endpoint_se_exposure()` |
+| Internal | dot prefix for new helpers (most existing ones are unprefixed, marked `@keywords internal`) | `.imbens_manski_ci()`, `.endpoint_se()` |
 | S7 Classes | snake_case | `medrobust_bounds`, `compatibility_test` |
 | Properties | snake_case (effect bounds keep their `NIE_`/`NDE_` prefix) | `@NIE_lower`, `@n_compatible` |
 

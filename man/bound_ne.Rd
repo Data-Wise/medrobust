@@ -50,7 +50,10 @@ Should contain: \code{sn0_range}, \code{sp0_range}, \code{psi_sn_range},
 \code{psi_sp_range}. Each element should be a numeric vector of length 2
 giving the minimum and maximum values. If NULL, default ranges are used.}
 
-\item{n_grid}{Integer. Number of grid points per parameter dimension. Default is 50.}
+\item{n_grid}{Integer from 10 to 200. Sets how many parameter sets are evaluated:
+\code{ceiling(n_grid^2)} in all for \code{grid_method = "lhs"} (the default) and
+\code{"sobol"}, and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for
+\code{"regular"}. See \code{grid_method} for the others. Default is 50.}
 
 \item{effect_scale}{Character string. Scale for reporting effects: "OR" (odds ratio),
 "RR" (risk ratio), or "RD" (risk difference). Default is "OR".}
@@ -59,7 +62,8 @@ giving the minimum and maximum values. If NULL, default ranges are used.}
 
 \item{ci_method}{Character. \code{"none"} (default) or \code{"analytic"}. If \code{"analytic"},
 attaches Imbens-Manski confidence intervals (see \code{\link{bound_ci}()}) to the result's
-\code{@analytic_ci} slot.}
+\code{@analytic_ci} slot, with the number of resamples used at each endpoint. A
+warning says when many resamples could not be used.}
 
 \item{ci_n_boot}{Integer. Resamples for the analytic CI endpoint SEs. Default 200.}
 
@@ -72,18 +76,20 @@ attaches Imbens-Manski confidence intervals (see \code{\link{bound_ci}()}) to th
 applications. BCa provides second-order accurate intervals but requires jackknife estimation,
 which is computationally intensive for large datasets.}
 
-\item{parallel}{Logical. Whether to use parallel processing. Default is FALSE.}
+\item{parallel}{Logical. Whether to use parallel processing. It applies to
+\code{grid_method = "regular"} and to the bootstrap with 100 or more replicates.
+Default is FALSE.}
 
 \item{n_cores}{Integer. Number of cores for parallel processing. If NULL, uses
 detectCores() - 1. Default is NULL.}
 
-\item{cache}{Logical. Whether to cache intermediate results. Default is FALSE.}
-
-\item{cache_dir}{Character string. Directory for cache files. If NULL, uses temp directory.}
+\item{cache, cache_dir}{Not implemented. They have no effect; setting either gives a
+warning.}
 
 \item{verbose}{Logical. Whether to print progress messages. Default is TRUE.}
 
-\item{stratify_by}{Character vector. Additional variables to stratify by (advanced use).}
+\item{stratify_by}{Not implemented. It has no effect; setting it gives a warning. To
+stratify by a variable, add it to \code{confounders}.}
 
 \item{use_adaptive_grid}{Logical. Whether \code{grid_method = "adaptive"} may run.
 With \code{FALSE}, \code{"adaptive"} falls back to the regular grid, and on the
@@ -107,8 +113,8 @@ you increase \code{n_grid}.
   \item \code{"regular"}: every combination of \code{n_grid} equally spaced values
     per parameter (\code{n_grid^4} points, including all corners). The only method
     that uses \code{parallel = TRUE}.
-  \item \code{"sobol"}: a Halton-type low-discrepancy sequence (van der Corput in
-    bases 3 to 6) of \code{ceiling(n_grid^2)} points; despite the name, not a Sobol'
+  \item \code{"sobol"}: a Halton low-discrepancy sequence (van der Corput in
+    bases 2, 3, 5 and 7) of \code{ceiling(n_grid^2)} points; despite the name, not a Sobol'
     sequence. Deterministic; evaluates no corners.
   \item \code{"adaptive"}: a coarse grid, then a full \code{n_grid^4} grid over the
     bounding box of the compatible coarse points. Never evaluates fewer points than

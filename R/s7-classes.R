@@ -570,19 +570,17 @@ simulated_dm_data <- new_class(
 #' Power Analysis Result Class
 #'
 #' @description
-#' S7 class for storing power analysis results for partial identification bounds.
+#' S7 class for the result of \code{\link{power_analysis}}.
 #'
-#' @param power_curve Data frame with power and width by sample size
+#' @param power_curve Data frame with one row per sample size; see
+#'   \code{\link{power_analysis}} for the columns
 #' @param true_effect True effect value used in simulations
-#' @param target_power Target power level for sample size recommendations
-#' @param target_width Target bound width for sample size recommendations
-#' @param recommended_n_power Recommended sample size to achieve target power
-#' @param recommended_n_width Recommended sample size to achieve target width
+#' @param target_width Target bound width, or \code{NULL}
+#' @param recommended_n_width Smallest sample size whose median width meets the target
 #' @param simulation_params List of simulation parameters used
 #'
-#' @return An S7 object of class \code{power_analysis_result} holding the power and
-#'   bound-width curves across sample sizes and the recommended sample sizes for
-#'   the target power and width.
+#' @return An S7 object of class \code{power_analysis_result} holding the
+#'   simulated behavior of the bounds at each sample size.
 #' @usage NULL
 #' @export
 power_analysis_result <- new_class(
@@ -592,7 +590,7 @@ power_analysis_result <- new_class(
     power_curve = new_property(
       class = class_data.frame,
       validator = function(value) {
-        required_cols <- c("n", "power", "coverage", "mean_width", "median_width")
+        required_cols <- c("n", "excludes_null", "coverage", "mean_width", "median_width")
         missing <- setdiff(required_cols, names(value))
         if (length(missing) > 0) {
           paste("power_curve must have columns:", paste(required_cols, collapse = ", "))
@@ -600,14 +598,6 @@ power_analysis_result <- new_class(
       }
     ),
     true_effect = new_property(class = class_numeric),
-    target_power = new_property(
-      class = class_numeric,
-      validator = function(value) {
-        if (value <= 0 || value >= 1) {
-          "target_power must be in (0, 1)"
-        }
-      }
-    ),
     target_width = new_property(
       class = class_any,
       default = NULL,
@@ -617,7 +607,6 @@ power_analysis_result <- new_class(
         }
       }
     ),
-    recommended_n_power = new_property(class = class_integer, default = NA_integer_),
     recommended_n_width = new_property(class = class_integer, default = NA_integer_),
     simulation_params = new_property(
       class = class_list,
@@ -631,8 +620,8 @@ power_analysis_result <- new_class(
     )
   ),
   validator = function(self) {
-    if (any(self@power_curve$power < 0 | self@power_curve$power > 1, na.rm = TRUE)) {
-      "power values must be in [0, 1]"
+    if (any(self@power_curve$excludes_null < 0 | self@power_curve$excludes_null > 1, na.rm = TRUE)) {
+      "excludes_null values must be in [0, 1]"
     } else if (any(self@power_curve$coverage < 0 | self@power_curve$coverage > 1, na.rm = TRUE)) {
       "coverage values must be in [0, 1]"
     } else if (any(self@power_curve$mean_width < 0, na.rm = TRUE)) {

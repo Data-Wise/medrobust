@@ -10,8 +10,8 @@ bound_ci(
   exposure,
   mediator,
   outcome,
-  confounders,
-  misclassified_variable = c("exposure", "mediator"),
+  confounders = NULL,
+  misclassified_variable = NULL,
   n_boot = 200L,
   level = 0.95,
   seed = NULL
@@ -22,10 +22,12 @@ bound_ci(
 
 \item{data}{The data frame passed to \code{\link{bound_ne}()}.}
 
-\item{exposure, mediator, outcome, confounders}{Column names, as in \code{\link{bound_ne}()}.}
+\item{exposure, mediator, outcome}{Column names, as in \code{\link{bound_ne}()}.}
 
-\item{misclassified_variable}{Either \code{"exposure"} or \code{"mediator"}; selects the
-recovery used to evaluate the effect at a single sensitivity parameter.}
+\item{confounders, misclassified_variable}{The confounder names and
+\code{"exposure"} or \code{"mediator"}. Both can be omitted: \code{NULL} (the default)
+takes them from \code{bounds}. A value that differs from the one in \code{bounds} is
+an error.}
 
 \item{n_boot}{Number of resamples for the endpoint standard errors (default 200).}
 
@@ -35,8 +37,11 @@ recovery used to evaluate the effect at a single sensitivity parameter.}
 }
 \value{
 A named list with elements \code{NIE} and \code{NDE}, each a numeric vector with
-  \code{lower}, \code{upper} (the point bounds), \code{se_lower}, \code{se_upper} (endpoint SEs), and
-  \code{ci_lower}, \code{ci_upper} (the Imbens-Manski confidence interval).
+  \code{lower}, \code{upper} (the point bounds), \code{se_lower}, \code{se_upper} (endpoint SEs),
+  \code{ci_lower}, \code{ci_upper} (the Imbens-Manski confidence interval), and
+  \code{n_used_lower}, \code{n_used_upper} (the number of the \code{n_boot} resamples behind
+  each endpoint SE). An interval that cannot be computed is \code{NA}, and the
+  element \code{NIE_reason} or \code{NDE_reason} says why.
 }
 \description{
 Computes a confidence interval for the partial-identification set returned by
@@ -53,6 +58,18 @@ minimizing/maximizing sensitivity parameter on resampled data (one evaluation pe
 resample, with no grid search), which is far cheaper than a full bootstrap of the
 whole grid.
 }
+\section{Resamples that cannot be used}{
+
+A resample gives no effect at the fixed parameter when it falsifies that parameter, or
+(under mediator misclassification) when one of its cells has too few rows. Such
+resamples are left out, so the standard error describes only the resamples in which the parameter is compatible. This is common, because the
+lowest and highest effects often lie at the edge of the compatible region. The
+elements \code{n_used_lower} and \code{n_used_upper} give the number used. If more than
+10\% are lost at any endpoint, \code{bound_ci()} warns: the interval may then be too
+narrow and can change with the seed. A larger \code{n_boot} makes it more stable but
+does not remove the first problem.
+}
+
 \examples{
 \donttest{
 sim <- simulate_dm_data(
@@ -74,8 +91,7 @@ bounds <- bound_ne(
 # Widen the raw bounds [L, U] into Imbens-Manski confidence intervals
 ci <- bound_ci(
   bounds, data = sim@observed, exposure = "A", mediator = "M_star",
-  outcome = "Y", confounders = "C1", misclassified_variable = "mediator",
-  n_boot = 50, seed = 1
+  outcome = "Y", n_boot = 50, seed = 1
 )
 ci$NDE
 }

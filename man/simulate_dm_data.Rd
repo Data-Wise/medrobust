@@ -29,7 +29,9 @@ simulate_dm_data(
   \item \code{theta_MY}: Effect of M on Y (log-odds scale)
   \item \code{baseline_M}: Baseline probability of M when A=0 (optional)
   \item \code{baseline_Y}: Baseline probability of Y when A=0, M=0 (optional)
-}}
+}
+Other names have no effect and give a warning. In particular, the prevalence of the
+exposure cannot be set: it is 0.4 when all confounders are 0.}
 
 \item{dm_params}{Named list of misclassification parameters:
 \itemize{
@@ -45,7 +47,8 @@ indicate which variable is misclassified. Default is "exposure".}
 \item{confounders}{Integer. Number of confounding variables to include.
 Default is 1. Set to 0 for no confounders.}
 
-\item{confounder_params}{Named list controlling confounder generation:
+\item{confounder_params}{Named list controlling confounder generation. Elements
+left out get their default:
 \itemize{
   \item \code{type}: "binary" or "continuous". Default is "binary".
   \item \code{effect_on_A}: Effect size on exposure (log-odds). Default is 0.3.

@@ -16,13 +16,17 @@
 #'   Should contain: \code{sn0_range}, \code{sp0_range}, \code{psi_sn_range},
 #'   \code{psi_sp_range}. Each element should be a numeric vector of length 2
 #'   giving the minimum and maximum values. If NULL, default ranges are used.
-#' @param n_grid Integer. Number of grid points per parameter dimension. Default is 50.
+#' @param n_grid Integer from 10 to 200. Sets how many parameter sets are evaluated:
+#'   \code{ceiling(n_grid^2)} in all for \code{grid_method = "lhs"} (the default) and
+#'   \code{"sobol"}, and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for
+#'   \code{"regular"}. See \code{grid_method} for the others. Default is 50.
 #' @param effect_scale Character string. Scale for reporting effects: "OR" (odds ratio),
 #'   "RR" (risk ratio), or "RD" (risk difference). Default is "OR".
 #' @param confidence_level Numeric. Confidence level for confidence intervals. Default is 0.95.
 #' @param ci_method Character. \code{"none"} (default) or \code{"analytic"}. If \code{"analytic"},
 #'   attaches Imbens-Manski confidence intervals (see \code{\link{bound_ci}()}) to the result's
-#'   \code{@analytic_ci} slot.
+#'   \code{@analytic_ci} slot, with the number of resamples used at each endpoint. A
+#'   warning says when many resamples could not be used.
 #' @param ci_n_boot Integer. Resamples for the analytic CI endpoint SEs. Default 200.
 #' @param bootstrap Logical. Whether to compute bootstrap confidence intervals. Default is FALSE.
 #' @param bootstrap_reps Integer. Number of bootstrap replicates if bootstrap=TRUE. Default is 1000.
@@ -30,13 +34,16 @@
 #'   (bias-corrected and accelerated). The percentile method is faster and adequate for most
 #'   applications. BCa provides second-order accurate intervals but requires jackknife estimation,
 #'   which is computationally intensive for large datasets.
-#' @param parallel Logical. Whether to use parallel processing. Default is FALSE.
+#' @param parallel Logical. Whether to use parallel processing. It applies to
+#'   \code{grid_method = "regular"} and to the bootstrap with 100 or more replicates.
+#'   Default is FALSE.
 #' @param n_cores Integer. Number of cores for parallel processing. If NULL, uses
 #'   detectCores() - 1. Default is NULL.
-#' @param cache Logical. Whether to cache intermediate results. Default is FALSE.
-#' @param cache_dir Character string. Directory for cache files. If NULL, uses temp directory.
+#' @param cache,cache_dir Not implemented. They have no effect; setting either gives a
+#'   warning.
 #' @param verbose Logical. Whether to print progress messages. Default is TRUE.
-#' @param stratify_by Character vector. Additional variables to stratify by (advanced use).
+#' @param stratify_by Not implemented. It has no effect; setting it gives a warning. To
+#'   stratify by a variable, add it to \code{confounders}.
 #' @param use_adaptive_grid Logical. Whether \code{grid_method = "adaptive"} may run.
 #'   With \code{FALSE}, \code{"adaptive"} falls back to the regular grid, and on the
 #'   exposure path \code{"auto"} uses its corner probe instead of adaptive refinement.
@@ -58,8 +65,8 @@
 #'     \item \code{"regular"}: every combination of \code{n_grid} equally spaced values
 #'       per parameter (\code{n_grid^4} points, including all corners). The only method
 #'       that uses \code{parallel = TRUE}.
-#'     \item \code{"sobol"}: a Halton-type low-discrepancy sequence (van der Corput in
-#'       bases 3 to 6) of \code{ceiling(n_grid^2)} points; despite the name, not a Sobol'
+#'     \item \code{"sobol"}: a Halton low-discrepancy sequence (van der Corput in
+#'       bases 2, 3, 5 and 7) of \code{ceiling(n_grid^2)} points; despite the name, not a Sobol'
 #'       sequence. Deterministic; evaluates no corners.
 #'     \item \code{"adaptive"}: a coarse grid, then a full \code{n_grid^4} grid over the
 #'       bounding box of the compatible coarse points. Never evaluates fewer points than
@@ -226,6 +233,9 @@ bound_ne <- function(data,
   bootstrap_method <- match.arg(bootstrap_method)
   ci_method <- match.arg(ci_method)
   min_cell_size <- check_min_cell_size(min_cell_size)
+  warn_no_effect(c("cache", "cache_dir", "stratify_by")[
+    c(!isFALSE(cache), !is.null(cache_dir), !is.null(stratify_by))
+  ], "bound_ne()")
 
   # Record start time
   start_time <- Sys.time()
@@ -251,7 +261,7 @@ bound_ne <- function(data,
   # Prepare data
   if (verbose) cat("Preparing data...\n")
   prepared_data <- prepare_data(data, exposure, mediator, outcome,
-                                confounders, stratify_by)
+                                confounders, stratify_by = NULL)
 
   # Get data summary
   data_summary <- get_data_summary(prepared_data, exposure, mediator,
@@ -272,8 +282,14 @@ bound_ne <- function(data,
   # Dispatch to appropriate method
   if (verbose && tested) {
     cat("\nComputing bounds for", misclassified_variable, "misclassification...\n")
-    cat("Grid resolution:", n_grid, "points per dimension\n")
-    cat("Total parameter sets to evaluate:", n_grid^4, "\n\n")
+    # The other searches choose their number of sets as they go
+    searched <- if (grid_method == "adaptive" && !use_adaptive_grid) "regular" else grid_method
+    n_sets <- switch(searched, lhs = , sobol = ceiling(n_grid^2), regular = n_grid^4)
+    cat("Search method:", grid_method, "\n")
+    if (!is.null(n_sets)) {
+      cat("Parameter sets to evaluate:", format(n_sets, scientific = FALSE), "\n")
+    }
+    cat("\n")
   }
 
   if (!tested) {
@@ -442,7 +458,11 @@ bound_ne <- function(data,
       bound_ci(output, data, exposure, mediator, outcome, confounders,
                misclassified_variable = misclassified_variable,
                n_boot = ci_n_boot, level = confidence_level),
-      error = function(e) NULL)
+      error = function(e) {
+        warning("The analytic confidence intervals could not be computed: ",
+                conditionMessage(e), call. = FALSE)
+        list()
+      })
   }
 
   if (verbose) {

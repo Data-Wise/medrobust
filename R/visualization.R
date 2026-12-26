@@ -6,32 +6,27 @@
 #'
 #' @param bounds_object An object of class \code{medrobust_bounds} returned
 #'   by \code{\link{bound_ne}}.
-#' @param param Character vector specifying which parameter(s) to plot on the
-#'   x-axis. Options: "psi_sn", "psi_sp", "sn0", "sp0". Can specify multiple
-#'   for faceted plots.
+#' @param param Character string: the parameter on the x-axis, one of "psi_sn"
+#'   (default), "psi_sp", "sn0" or "sp0".
 #' @param effect Character string: "NIE", "NDE", or "both" (default).
-#' @param plot_type Character string specifying plot type:
-#'   \itemize{
-#'     \item "bounds" (default): Line plot showing upper and lower bounds
-#'     \item "heatmap": 2D heatmap of bound width (requires two parameters)
-#'     \item "contour": Contour plot of bounds (requires two parameters)
-#'   }
+#' @param plot_type Character string. Only "bounds" (default), a plot of the lower and
+#'   upper bounds, is available. "heatmap" and "contour" are not implemented and
+#'   give an error.
 #' @param show_naive Logical indicating whether to overlay the naive estimate
 #'   (assuming no misclassification). Default is TRUE.
 #' @param show_null Logical indicating whether to show horizontal line at null
 #'   value (effect = 1 for OR/RR, effect = 0 for RD). Default is TRUE.
-#' @param color_scheme Character string specifying color palette: "default",
-#'   "viridis", "colorblind", "grayscale".
+#' @param color_scheme Not implemented. It has no effect; a value other than
+#'   "default" gives a warning.
 #' @param theme Character string for ggplot2 theme: "bw" (default), "minimal",
 #'   "classic", "void".
-#' @param ... Additional arguments passed to ggplot2 functions.
+#' @param ... Not used. Anything here gives a warning. To change the plot, add
+#'   ggplot2 layers to the result.
 #'
 #' @return A ggplot2 object that can be further customized or saved.
 #'
 #' @details
-#' The function creates different plot types to visualize sensitivity analysis:
-#'
-#' \strong{Bounds plot}: Shows how the lower and upper bounds vary as a function
+#' The plot shows how the lower and upper bounds vary as a function
 #' of one sensitivity parameter. At each value, the band runs from the lowest to
 #' the highest effect among the compatible sets, over all values of the other
 #' parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
@@ -39,11 +34,6 @@
 #' grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
 #' The band covers only the points evaluated, so the full bounds at a value can be
 #' wider. Use \code{grid_method = "regular"} for a band at exact values.
-#'
-#' \strong{Heatmap}: Shows the width of the identification region (upper - lower)
-#' as a function of two sensitivity parameters simultaneously.
-#'
-#' \strong{Contour plot}: Shows contour lines of the bounds in 2D parameter space.
 #'
 #' @examples
 #' \donttest{
@@ -100,26 +90,23 @@ sensitivity_plot <- function(bounds_object,
   }
   stop_if_untested(bounds_object)
 
-  # Route to appropriate plot function
-  if (plot_type == "bounds") {
-    p <- plot_bounds_line(bounds_object, param, effect, show_naive, show_null)
-  } else if (plot_type == "heatmap") {
-    if (length(param) != 2) {
-      stop("Heatmap requires exactly 2 parameters")
-    }
-    p <- plot_bounds_heatmap(bounds_object, param, effect)
-  } else if (plot_type == "contour") {
-    if (length(param) != 2) {
-      stop("Contour plot requires exactly 2 parameters")
-    }
-    p <- plot_bounds_contour(bounds_object, param, effect)
+  # Placeholders until they are implemented
+  if (plot_type != "bounds") {
+    stop("plot_type = \"", plot_type, "\" is not available yet; use \"bounds\".",
+         call. = FALSE)
   }
+  if (length(param) != 1) {
+    stop("'param' must be one parameter; make one plot for each.", call. = FALSE)
+  }
+  dots <- names(list(...))
+  if (is.null(dots)) dots <- rep("", ...length())
+  warn_no_effect(c(
+    if (!identical(color_scheme, "default")) "color_scheme",
+    ifelse(dots == "", "...", dots)
+  ), "sensitivity_plot()")
 
-  # Apply theme
+  p <- plot_bounds_line(bounds_object, param, effect, show_naive, show_null)
   p <- apply_plot_theme(p, theme)
-
-  # Apply color scheme
-  p <- apply_color_scheme(p, color_scheme)
 
   return(p)
 }
@@ -266,46 +253,6 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
 }
 
 
-#' Heatmap of bound width
-#'
-#' @keywords internal
-#' @noRd
-plot_bounds_heatmap <- function(bounds_object, params, effect) {
-
-  # TODO: Create 2D heatmap of bound width
-  # PLACEHOLDER
-
-  p <- ggplot2::ggplot() +
-    ggplot2::labs(
-      x = params[1],
-      y = params[2],
-      title = "Bound Width Heatmap"
-    )
-
-  return(p)
-}
-
-
-#' Contour plot of bounds
-#'
-#' @keywords internal
-#' @noRd
-plot_bounds_contour <- function(bounds_object, params, effect) {
-
-  # TODO: Create contour plot
-  # PLACEHOLDER
-
-  p <- ggplot2::ggplot() +
-    ggplot2::labs(
-      x = params[1],
-      y = params[2],
-      title = "Bounds Contour Plot"
-    )
-
-  return(p)
-}
-
-
 #' Apply ggplot2 theme
 #'
 #' @keywords internal
@@ -321,19 +268,6 @@ apply_plot_theme <- function(p, theme) {
   )
 
   p <- p + theme_func()
-  return(p)
-}
-
-
-#' Apply color scheme
-#'
-#' @keywords internal
-#' @noRd
-apply_color_scheme <- function(p, color_scheme) {
-
-  # TODO: Implement color scheme application
-  # This would modify the fill/color scales
-
   return(p)
 }
 

@@ -75,11 +75,8 @@ bounds <- bound_ne(
   n_grid = 10
 )
 
-falsif <- falsification_summary(bounds)
+falsif <- falsification_summary(bounds)  # also draws the figure
 print(falsif)
-
-# View falsification plot
-falsif@plot
 }
 
 }
