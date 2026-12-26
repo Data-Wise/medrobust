@@ -105,6 +105,10 @@
 
 ## Documentation
 
+* The website now has two parts: the released version at
+  <https://data-wise.github.io/medrobust/> and the development version under
+  [/dev/](https://data-wise.github.io/medrobust/dev/). Development functions used to
+  be shown under the released version number.
 * The `grid_method` and `use_adaptive_grid` help in `?bound_ne` now describes what
   each search does. The bounds are an inner approximation that tends to widen as
   `n_grid` grows, for every method including `"regular"`, so the help now advises

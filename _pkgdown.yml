@@ -3,6 +3,13 @@ url: https://data-wise.github.io/medrobust/
 template:
   bootstrap: 5
   light-switch: true
+  # On both sites. scripts/build-site.R adds the banner of the development site.
+  includes:
+    before_navbar: |
+      <div class="medrobust-switch" role="group" aria-label="Documentation version">
+        <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+        <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+      </div>
   # No Bootswatch theme: litera set paragraphs in Georgia over base_font (two body fonts); same decision as medfit.
   bslib:
     # Consistent academic blue across ecosystem
@@ -18,7 +25,8 @@ template:
   opengraph:
     twitter:
       creator: "@dtofighi"
-      card: summary_large_image
+      # The logo is square; summary_large_image would crop it.
+      card: summary
 
 home:
   title: "medrobust: Robust Causal Mediation Analysis"
@@ -55,10 +63,6 @@ home:
   links:
   - text: "r-universe (binaries)"
     href: https://data-wise.r-universe.dev/medrobust
-  - text: "Source Code"
-    href: https://github.com/data-wise/medrobust
-  - text: "Report Issues"
-    href: https://github.com/data-wise/medrobust/issues
   - text: "Request Feature"
     href: https://github.com/data-wise/medrobust/issues/new
 
@@ -209,12 +213,9 @@ reference:
   - simulated_dm_data
 
 development:
-  # release, not auto: the site always builds at the root, which the gh-pages
-  # deploy's clean: true relies on (auto would put dev versions in docs/dev/
-  # only). Revisit after CRAN acceptance if a separate /dev/ site is wanted.
-  mode: release
-  version_label: default
-  version_tooltip: "Development version"
+  # main is published at the site root and dev under /dev/. scripts/build-site.R sets
+  # the mode by destination; auto is for a local pkgdown::build_site().
+  mode: auto
 
 authors:
   Davood Tofighi:
@@ -223,10 +224,9 @@ authors:
 
 footer:
   structure:
-    left: [developed_by, built_with]
-    right: [package_version]
+    left: developed_by
+    right: built_with
   components:
-    package_version: "Version {version}"
     developed_by: |
       Developed by [Davood Tofighi](https://orcid.org/0000-0001-8523-7776)
     built_with: |

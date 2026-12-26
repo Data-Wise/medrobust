@@ -1,7 +1,8 @@
 ---
 title: "Worked example: bounds for a differentially misclassified mediator (gestational hypertension)"
 author: "Davood Tofighi, Ph.D."
-date: today
+date: "2026-09-26"
+description: "Worked example: bounds on direct and indirect effects when the mediator, gestational hypertension, is misclassified differently by preterm status."
 format:
   html:
     toc: true

@@ -1,7 +1,8 @@
 ---
 title: "Synthetic HEALS Data: Ground Truth with Differential Measurement Error"
 author: "Davood Tofighi, Ph.D."
-date: today
+date: "2026-06-19"
+description: "A synthetic dataset with known differential measurement error, and how it was generated."
 format:
   html:
     toc: true

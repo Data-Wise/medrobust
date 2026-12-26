@@ -213,3 +213,33 @@ html[data-bs-theme="dark"] .template-home .home-hero { background: var(--yz-pane
 .template-home p.package-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0.35rem; }
 .template-home p.package-badges strong { flex: 0 0 100%; font-size: 0.8rem; color: var(--yz-muted); }
 .template-home p.package-badges br { display: none; }
+
+/* Release / Dev switch in the navbar and the banner of the development site (scripts/build-site.R); as in medfit. */
+.medrobust-switch { display: inline-flex; margin-inline: 0.5rem; border: 1px solid $yz-ochre; border-radius: 4px; }
+.medrobust-switch a { color: $yz-ivory; background-color: $yz-indigo; min-height: 24px; padding: 0.1rem 0.5rem;
+  font-size: 0.8rem; line-height: 1.5rem; text-decoration: none; }
+.medrobust-switch a + a { border-left: 1px solid $yz-ochre; }
+.medrobust-switch a:hover, .medrobust-switch a:focus { color: #fff; background-color: $yz-teal; text-decoration: underline; }
+.medrobust-switch a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Room for the switch between the collapsed navbar and the widest container. */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .navbar .form-control { width: 6.5rem; }
+  .navbar .navbar-nav .nav-link { padding-inline: 0.35rem; }
+}
+/* On a phone the switch must not wrap the navbar to a second row, which would cover the banner. */
+@media (max-width: 575.98px) {
+  .medrobust-switch { margin-inline: 0.25rem; }
+  .medrobust-switch a { padding-inline: 0.3rem; font-size: 0.75rem; }
+  .navbar .navbar-brand { margin-right: 0.4rem; }
+  .navbar-toggler { padding-inline: 0.4rem; }
+}
+@media (max-width: 374.98px) { .navbar small.nav-text { display: none; } }
+/* The navbar is fixed and 56px high (pkgdown offsets main and aside by it), so the banner takes over that offset. */
+.medrobust-dev-banner ~ .container .row > main, .medrobust-dev-banner ~ .container .row > aside { margin-top: 0; }
+.medrobust-dev-banner { margin-top: 56px; color: $yz-indigo; background-color: $yz-ochre; padding: 0.5rem 1rem; text-align: center; }
+.medrobust-dev-banner a { color: $yz-indigo; font-weight: 600; text-decoration: underline; }
+.medrobust-dev-banner a:focus-visible { outline: 2px solid $yz-indigo; outline-offset: 2px; }
+/* A wide equation scrolls in its own box, not the whole page. */
+#main math[display="block"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* Quarto centers what is inside a captioned figure or table; code keeps its indentation. */
+#main .quarto-float pre { text-align: left; }

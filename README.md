@@ -51,23 +51,13 @@ Two bundled datasets illustrate each scenario: `gesthtn` (mediator misclassifica
 | **medrobust** (this) | Sensitivity analysis | Application |
 | [**medsim**](https://github.com/data-wise/medsim) | Simulation infrastructure | Support |
 
-See [Ecosystem Coordination](https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md) for version compatibility and development guidelines.
+See the [ecosystem overview](https://data-wise.github.io/mediationverse/articles/ecosystem.html) for how the packages fit together.
 
 ## Installation
 
-### Development version from GitHub
+### Released version
 
-```r
-# Install devtools if needed
-if (!require("devtools")) install.packages("devtools")
-
-# Install medrobust
-devtools::install_github("data-wise/medrobust")
-```
-
-### From r-universe (pre-built binaries)
-
-No compiler needed — binaries for Windows, macOS, and Linux:
+From r-universe, with binaries for Windows, macOS, and Linux (no compiler needed):
 
 ```r
 install.packages(
@@ -76,10 +66,14 @@ install.packages(
 )
 ```
 
-### From CRAN (coming soon)
+### Development version
+
+From the `dev` branch on GitHub, documented at
+<https://data-wise.github.io/medrobust/dev/>:
 
 ```r
-install.packages("medrobust")
+# install.packages("pak")
+pak::pak("data-wise/medrobust@dev")
 ```
 
 ## Quick Start
@@ -268,15 +262,15 @@ citation("medrobust")
 ## Getting Help
 
 - **Bug reports and feature requests**: [GitHub Issues](https://github.com/data-wise/medrobust/issues)
-- **Questions**: Email dtofighi@gmail.com or use [Stack Overflow](https://stackoverflow.com/) with tags `[r]` and `[medrobust]`
+- **Questions**: Email dtofighi@gmail.com or use [Stack Overflow](https://stackoverflow.com/questions/tagged/r) with the tag `[r]`
 
 ## Contributing
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome! Please see the [contributing guide](https://data-wise.github.io/mediationverse/articles/contributing.html).
 
 ## License
 
-This package is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+This package is licensed under the MIT License. See the [license text](https://data-wise.github.io/medrobust/LICENSE-text.html).
 
 ## Acknowledgments
 
