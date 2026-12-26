@@ -245,7 +245,7 @@ citation("medrobust")
            Differential Misclassification},
   author = {Davood Tofighi},
   year = {2026},
-  note = {R package version 0.4.4},
+  note = {R package version 0.5.0},
   url = {https://github.com/data-wise/medrobust},
 }
 
