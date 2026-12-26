@@ -275,6 +275,10 @@
 </tr></thead>
 <tbody>
 <tr>
+<td><code><a href="reference/sensitivity_region.html">sensitivity_region()</a></code></td>
+<td>Define the plausible range of the misclassification parameters</td>
+</tr>
+<tr>
 <td><code><a href="reference/bound_ne.html">bound_ne()</a></code></td>
 <td>Compute partial identification bounds for NDE and NIE</td>
 </tr>
@@ -308,7 +312,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/power_analysis.html">power_analysis()</a></code></td>
-<td>Estimate sample size for target bound precision</td>
+<td>Simulate the width of the bounds at several sample sizes</td>
 </tr>
 </tbody>
 </table>
@@ -374,18 +378,17 @@ Use summary() for detailed diagnostics
 <div class="section level2">
 <h2 id="methodological-background">Methodological Background<a class="anchor" aria-label="anchor" href="#methodological-background"></a>
 </h2>
-<p>This package implements methods from:</p>
-<blockquote>
-<p>Tofighi, D. (2025). “Partial Identification of Causal Mediation Effects Under Differential Misclassification.” <em>Biostatistics</em>, XX(X), XXX-XXX.</p>
-</blockquote>
 <p>The package handles two scenarios:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Mediator Misclassification</strong> (Section 4): When M is measured with error as M*, and error depends on Y</li>
-<li>
-<strong>Exposure Misclassification</strong> (Section 5): When A is measured with error as A*, and error depends on Y</li>
+<p><strong>Mediator misclassification</strong>: M is measured with error as M*, and the error depends on Y. The method is described in:</p>
+<blockquote>
+<p>Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator. Manuscript in preparation.</p>
+</blockquote>
+</li>
+<li><p><strong>Exposure misclassification</strong>: A is measured with error as A*, and the error depends on Y. The derivation is in the article <a href="https://data-wise.github.io/medrobust/articles/identification-math.html">Identification Mathematics</a>.</p></li>
 </ol>
-<p>Both scenarios use testable implications to falsify incompatible misclassification parameters and derive sharp identification bounds for natural effects.</p>
+<p>In both, testable implications rule out misclassification parameters that the data contradict. The bounds are the lowest and highest effects over the remaining values that were evaluated.</p>
 </div>
 <div class="section level2">
 <h2 id="use-cases">Use Cases<a class="anchor" aria-label="anchor" href="#use-cases"></a>
@@ -415,28 +418,25 @@ Use summary() for detailed diagnostics
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>If you use this package, please cite both the software and the paper:</p>
+<p>Please cite the package, and for bounds with a misclassified mediator also the manuscript:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"medrobust"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="va">@Article</span>{<span class="ot">tofighi2025medrobust</span>,</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="dt">title</span> = {Partial Identification of Causal Mediation Effects Under</span>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">medrobust</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="dt">title</span> = {medrobust: Robust Causal Mediation Analysis Under</span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>           Differential Misclassification},</span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="dt">journal</span> = {Biostatistics},</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="dt">year</span> = {2025},</span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="dt">volume</span> = {XX},</span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="dt">pages</span> = {XXX--XXX},</span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="dt">doi</span> = {10.1093/biostatistics/xxxxx},</span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>}</span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">medrobust2025</span>,</span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  <span class="dt">title</span> = {medrobust: Robust Causal Mediation Analysis Under</span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>           Differential Misclassification},</span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>  <span class="dt">year</span> = {2025},</span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.4.4},</span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>  <span class="dt">url</span> = {https://github.com/data-wise/medrobust},</span>
-<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.4.4},</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="dt">url</span> = {https://github.com/data-wise/medrobust},</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>}</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="va">@Unpublished</span>{<span class="ot">tofighi_bounding</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="dt">title</span> = {A Semiparametric Bounding Framework for Causal Mediation Effects</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>           Under Differential Misclassification of the Mediator},</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  <span class="dt">note</span> = {Manuscript in preparation},</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="getting-help">Getting Help<a class="anchor" aria-label="anchor" href="#getting-help"></a>
@@ -459,11 +459,6 @@ Use summary() for detailed diagnostics
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
 <p>This package is licensed under the MIT License. See the <a href="https://data-wise.github.io/medrobust/LICENSE-text.html">license text</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="acknowledgments">Acknowledgments<a class="anchor" aria-label="anchor" href="#acknowledgments"></a>
-</h2>
-<p>Development of this package was supported by [funding sources to be added].</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="package">

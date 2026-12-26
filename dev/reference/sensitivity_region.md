@@ -11,21 +11,19 @@ sensitivity_region(sn0_range, sp0_range, psi_sn_range, psi_sp_range)
 
 ## Arguments
 
-- sn0_range:
+- sn0_range, sp0_range:
 
-  Numeric vector of length 2: \[min, max\] for baseline sensitivity
+  Numeric vectors of length 2, c(min, max), for baseline sensitivity and
+  specificity (when Y=0). Both values must lie in \[0, 1\], with min
+  less than max; to fix a value, use a very narrow range.
 
-- sp0_range:
+- psi_sn_range, psi_sp_range:
 
-  Numeric vector of length 2: \[min, max\] for baseline specificity
-
-- psi_sn_range:
-
-  Numeric vector of length 2: \[min, max\] for sensitivity OR
-
-- psi_sp_range:
-
-  Numeric vector of length 2: \[min, max\] for specificity OR
+  Numeric vectors of length 2, c(min, max), for the odds ratios that
+  make sensitivity and specificity depend on Y. Both must be positive;
+  min and max may be equal, and `c(1, 1)` means no dependence on Y.
+  [`bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
+  defines them.
 
 ## Value
 

@@ -110,8 +110,11 @@ over true causal parameters and misclassification mechanisms.</p>
 <dd><p>Named list of true causal parameters:</p><ul><li><p><code>beta_AM</code>: Effect of A on M (log-odds scale)</p></li>
 <li><p><code>theta_AY</code>: Direct effect of A on Y (log-odds scale)</p></li>
 <li><p><code>theta_MY</code>: Effect of M on Y (log-odds scale)</p></li>
-<li><p><code>baseline_M</code>: Baseline probability of M when A=0 (optional)</p></li>
-<li><p><code>baseline_Y</code>: Baseline probability of Y when A=0, M=0 (optional)</p></li>
+<li><p><code>baseline_M</code>: Intercept of the mediator model on the log-odds scale
+    (optional). Default is -1.5, a probability of 0.18 when A and all confounders are 0.</p></li>
+<li><p><code>baseline_Y</code>: Intercept of the outcome model on the log-odds scale
+    (optional). Default is -2, a probability of 0.12 when A, M and all confounders are 0.
+    Use <code>qlogis(p)</code> to set a probability <code>p</code>.</p></li>
 </ul><p>Other names have no effect and give a warning. In particular, the prevalence of the
 exposure cannot be set: it is 0.4 when all confounders are 0.</p></dd>
 
@@ -136,7 +139,8 @@ Default is 1. Set to 0 for no confounders.</p></dd>
 
 <dt id="arg-confounder-params">confounder_params<a class="anchor" aria-label="anchor" href="#arg-confounder-params"></a></dt>
 <dd><p>Named list controlling confounder generation. Elements
-left out get their default:</p><ul><li><p><code>type</code>: "binary" or "continuous". Default is "binary".</p></li>
+left out get their default:</p><ul><li><p><code>type</code>: "binary" or "continuous". Default is "binary". Group continuous
+    confounders before using <code><a href="bound_ne.html">bound_ne</a></code>.</p></li>
 <li><p><code>effect_on_A</code>: Effect size on exposure (log-odds). Default is 0.3.</p></li>
 <li><p><code>effect_on_M</code>: Effect size on mediator (log-odds). Default is 0.3.</p></li>
 <li><p><code>effect_on_Y</code>: Effect size on outcome (log-odds). Default is 0.3.</p></li>
@@ -169,7 +173,8 @@ Default is TRUE.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An S7 object of class <code>simulated_dm_data</code> containing:</p>
+    <p>An S7 object of class <code>simulated_dm_data</code>. Read its properties with
+  <code>@</code>:</p>
 <dl><dt>observed</dt>
 <dd><p>Data frame with observed (potentially misclassified) variables</p></dd>
 
@@ -177,7 +182,9 @@ Default is TRUE.</p></dd>
 <dd><p>Data frame with true (unobserved) values (if return_truth=TRUE)</p></dd>
 
   <dt>true_effects</dt>
-<dd><p>List of true causal effects (if return_params=TRUE)</p></dd>
+<dd><p>List of true causal effects (if return_params=TRUE).
+    <code>NIE</code> and <code>NDE</code> are odds ratios; names ending in <code>_RR</code> and
+    <code>_RD</code> give the other scales</p></dd>
 
   <dt>generation_params</dt>
 <dd><p>Parameters used for data generation</p></dd>
@@ -288,7 +295,7 @@ Default is TRUE.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.6 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.55 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.054, 1.069]</span>

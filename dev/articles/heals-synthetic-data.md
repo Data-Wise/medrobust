@@ -10,10 +10,9 @@ the package includes (or allows you to generate) a synthetic dataset
 based on the **Health Effects of Arsenic Longitudinal Study (HEALS)**.
 
 This vignette explains the logic, sources, and code used to generate
-this dataset. It serves as a “ground truth” simulation where we know the
-true effects, allowing users to verify that `medrobust` bounds contain
-the true parameter estimates even under severe differential measurement
-error.
+this dataset. The true exposure is included, so the effect of
+differential recall on an estimate can be seen directly. The data are
+not suited to bounds; see below.
 
 ### Data Logic and Sources
 
@@ -25,8 +24,9 @@ key publications:
 1.  **Demographics (Base Population):**
 
     - **Source:** [Ahsan et
-      al. (2006)](https://www.google.com/search?q=https://doi.org/10.1093/aje/kwj206) -
-      *Baseline Characteristics of the HEALS Cohort*.
+      al. (2006)](https://doi.org/10.1038/sj.jea.7500449) - *Health
+      Effects of Arsenic Longitudinal Study (HEALS): Description of a
+      multidisciplinary epidemiologic investigation*.
     - **Logic:** We model a sub-cohort ($`N=450`$) that is relatively
       young (mean age $`\approx 43`$), lean (mean BMI $`\approx 19.7`$),
       and exhibits strong gender-stratified smoking patterns (common in
@@ -35,7 +35,8 @@ key publications:
 2.  **The Mediator ($`M`$): Inflammation (sVCAM-1)**
 
     - **Source:** [Chen et
-      al. (2007)](https://doi.org/10.1289/ehp.9961) - *Arsenic and
+      al. (2007)](https://doi.org/10.1289/ehp.10277) - *Association
+      between Arsenic Exposure from Drinking Water and Plasma Levels of
       Soluble Cell Adhesion Molecules*.
     - **Logic:** This study established a biological link where arsenic
       exposure increases soluble Vascular Cell Adhesion Molecule-1
@@ -44,13 +45,14 @@ key publications:
 
 3.  **The Outcome ($`Y`$): Cardiovascular Disease (CVD)**
 
-    - **Source:** [Argos et
-      al. (2010)](https://doi.org/10.1093/ije/dyq095) - *Arsenic
-      Exposure and CVD Mortality*.
-    - **Logic:** This study reported a Hazard Ratio (HR) of
-      approximately **1.92** for high arsenic exposure. We calibrate our
-      “True” Natural Direct Effect (NDE) to match this magnitude (OR
-      $`\approx`$ 1.68).
+    - **Source:** [Chen et
+      al. (2011)](https://doi.org/10.1136/bmj.d2431) - *Arsenic exposure
+      from drinking water and mortality from cardiovascular disease in
+      Bangladesh: prospective cohort study*.
+    - **Logic:** This study reported a hazard ratio of **1.92** for
+      mortality from ischemic and other heart disease in the highest
+      exposure group. We calibrate our “True” Natural Direct Effect
+      (NDE) to a similar magnitude (OR about 1.7).
 
 4.  **The Misclassification Mechanism (The Twist)**
 
@@ -58,10 +60,8 @@ key publications:
       exposure is self-reported. We simulate **Differential Measurement
       Error** where cases (individuals with CVD) are more likely to
       recall/report exposure than healthy controls (Recall Bias).
-    - **Result:** This creates a dataset where the *Observed* effect
-      (Naive NDE $`\approx`$ 2.85) is massive compared to the *True*
-      effect (True NDE $`\approx`$ 1.68). This is the problem
-      `medrobust` is designed to solve.
+    - **Result:** This creates a dataset where the *observed* effect
+      (naive NDE 4.82) is far larger than the *true* effect (1.69).
 
 ### Variable Dictionary
 
@@ -121,7 +121,7 @@ generate_heals_data <- function(N = 450, seed = 2025) {
   M <- rbinom(N, 1, probs_M)
 
   # Outcome (Y): CVD
-  # Linked to True Arsenic (Argos et al. 2010) and Mediator
+  # Linked to True Arsenic (Chen et al. 2011) and Mediator
   # True NDE target OR approx 1.68
   logits_Y <- -5.8 + 0.5 * A_true + 0.6 * M + 0.08 * age + 0.5 * smoking + 0.1 * male
   probs_Y <- 1 / (1 + exp(-logits_Y))
@@ -203,10 +203,9 @@ cat(sprintf("Bias Amplification: %.1f%%\n", 100 * (naive_nde - true_nde) / true_
 
 **Expected Results:**
 
-- **True NDE:** $`\approx 1.68`$ (Consistent with Argos et al., 2010)
-- **Naive NDE:** $`\approx 2.85`$ (Inflated due to differential recall
-  bias)
-- **Bias Amplification:** $`\approx 70\%`$ (Massive overestimation)
+- **True NDE:** 1.69 (95% confidence interval 0.90 to 3.20)
+- **Naive NDE:** 4.82, inflated by differential recall
+- **Bias amplification:** about 184%
 
 ### Descriptive Statistics
 
@@ -280,38 +279,16 @@ cat(sprintf("Inflammation (sVCAM-1): %.1f%%\n", 100 * mean(heals_data$M)))
 
     Inflammation (sVCAM-1): 9.3%
 
-### Using with `medrobust`
+### Not suited to bounds
 
-When using this data with `medrobust` functions like
-[`bound_ne()`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md),
-you should use `A_star` as the exposure variable. The `A_true` variable
-is provided only to validate whether the calculated bounds successfully
-capture the true effect.
-
-``` r
-
-library(medrobust)
-
-# Example: Computing bounds for Natural Direct Effect
-# Assuming sensitivity parameters based on validation studies
-bounds <- bound_ne(
-  data = heals_data,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("age", "male", "smoking", "bmi"),
-  misclassified_variable = "exposure",
-  sensitivity_region = list(
-    sn0_range = c(0.55, 0.65),  # Baseline sensitivity
-    sp0_range = c(0.85, 0.95),  # Baseline specificity
-    psi_sn_range = c(1.0, 2.0), # Differential sensitivity
-    psi_sp_range = c(0.5, 1.0)  # Differential specificity
-  )
-)
-
-# View results
-print(bounds)
-```
+These data are too small for
+[`bound_ne()`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md).
+With the confounders as supplied, some cells have fewer than the 5 rows
+needed. Without confounders, parameter sets are compatible only when the
+sensitivity in cases is almost exactly 1, because all cases with an
+elevated mediator report exposure, and the bounds are then very wide.
+For bounds with a misclassified exposure, see the [NHANES
+example](https://data-wise.github.io/medrobust/dev/articles/nhanes_pa-bounds.md).
 
 ### Saving the Dataset
 

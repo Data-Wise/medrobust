@@ -2,10 +2,10 @@
 
 ## Overview
 
-`medrobust` provides bounds for natural direct and indirect effects
-(NDE/NIE) when the **exposure** or **mediator** is measured with
-*differential misclassification* — error whose sensitivity and
-specificity depend on the outcome $`Y`$. This vignette gives a
+`medrobust` provides bounds (Manski, 2003) for natural direct and
+indirect effects (NDE/NIE) when the **exposure** or **mediator** is
+measured with *differential misclassification* — error whose sensitivity
+and specificity depend on the outcome $`Y`$. This vignette gives a
 self-contained method summary. For full derivations and convergence
 diagnostics, see the companion [Identification
 Mathematics](https://data-wise.github.io/medrobust/dev/articles/identification-math.md)
@@ -16,8 +16,9 @@ vignette.
 Consider binary exposure $`A`$, binary mediator $`M`$, binary outcome
 $`Y`$, and pre-exposure confounders $`C`$. Under the standard
 potential-outcomes assumptions (no unmeasured confounding, consistency,
-positivity, cross-world independence), the natural effects compare
-counterfactual outcome means $`E[Y(a, M(a'))]`$:
+positivity, cross-world independence), the natural effects (Pearl, 2001;
+VanderWeele, 2015) compare counterfactual outcome means
+$`E[Y(a, M(a'))]`$:
 
 ``` math
 \text{NDE}: \quad E[Y(1,M(0))] - E[Y(0,M(0))],
@@ -71,7 +72,8 @@ same: $`sn_0, sp_0, \psi_{sn},
 Because sensitivity and specificity differ by outcome stratum, the
 observed joint distribution (in each $`(A, C)`$ or $`(M, C)`$ cell)
 decomposes into **two independent $`2 \times 2`$ linear systems** — one
-for $`Y=1`$, one for $`Y=0`$. Each system is invertible if and only if
+for $`Y=1`$, one for $`Y=0`$ (the matrix correction of Barron, 1977,
+within each stratum). Each system is invertible if and only if
 
 ``` math
 \det = Sn_y + Sp_y - 1 \neq 0.
@@ -209,11 +211,19 @@ print(ci)
 
 ## References
 
-- Tofighi, D. (2025). Partial identification of causal mediation effects
-  under differential misclassification. *Manuscript in preparation.*
+- Barron, B. A. (1977). The effects of misclassification on the
+  estimation of relative risk. *Biometrics*, **33**(2), 414–418.
+  <https://doi.org/10.2307/2529795>
 - Imbens, G. W., & Manski, C. F. (2004). Confidence intervals for
   partially identified parameters. *Econometrica*, **72**(6), 1845–1857.
+  <https://doi.org/10.1111/j.1468-0262.2004.00555.x>
 - Manski, C. F. (2003). *Partial Identification of Probability
   Distributions.* Springer.
-- VanderWeele, T. J. (2015). *Explanation in Causal Inference.* Oxford
-  University Press.
+- Pearl, J. (2001). Direct and indirect effects. *Proceedings of the
+  17th Conference on Uncertainty in Artificial Intelligence*, 411–420.
+  Reprinted in 2022: <https://doi.org/10.1145/3501714.3501736>
+- Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal
+  Mediation Effects Under Differential Misclassification of the
+  Mediator. *Manuscript in preparation.* (Misclassified mediator only.)
+- VanderWeele, T. J. (2015). *Explanation in Causal Inference: Methods
+  for Mediation and Interaction.* Oxford University Press.

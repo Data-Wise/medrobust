@@ -125,7 +125,7 @@ diagnostics about which constraints are satisfied or violated.</p>
 <li><p><code>sp0</code>: Baseline specificity</p></li>
 <li><p><code>psi_sn</code>: Differential sensitivity (odds ratio)</p></li>
 <li><p><code>psi_sp</code>: Differential specificity (odds ratio)</p></li>
-</ul></dd>
+</ul><p><code><a href="bound_ne.html">bound_ne</a></code> defines them.</p></dd>
 
 
 <dt id="arg-misclassified-variable">misclassified_variable<a class="anchor" aria-label="anchor" href="#arg-misclassified-variable"></a></dt>
@@ -153,7 +153,9 @@ tested. Default is 5.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with class <code>compatibility_test</code> containing:</p>
+    <p>An S7 object of class <code>compatibility_test</code>. Read its properties with
+  <code>@</code>. Test the verdict with <code>isTRUE(result@compatible)</code>, because it can
+  be <code>NA</code>:</p>
 <dl><dt>compatible</dt>
 <dd><p><code>FALSE</code> if a tested cell violates a constraint,
     <code>TRUE</code> if every cell was tested and none does, and <code>NA</code>, with a
@@ -161,6 +163,9 @@ tested. Default is 5.</p></dd>
 
   <dt>psi</dt>
 <dd><p>The tested parameter set</p></dd>
+
+  <dt>sn1, sp1</dt>
+<dd><p>Sensitivity and specificity when Y=1, implied by <code>psi</code></p></dd>
 
   <dt>n_constraints_total</dt>
 <dd><p>Total number of testable constraints</p></dd>
@@ -188,11 +193,15 @@ tested. Default is 5.</p></dd>
 <dd><p>Why the result is not <code>TRUE</code>, where one reason covers it;
     <code>"insufficient_stratum_support"</code> when <code>compatible</code> is <code>NA</code></p></dd>
 
+  <dt>misclassified_variable</dt>
+<dd><p><code>"exposure"</code> or <code>"mediator"</code></p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This function implements the testable implications derived in Propositions 4.1
-and 5.1 of the paper. For mediator misclassification, it checks whether the
+    <p>The testable implications are described in the article at
+<a href="https://data-wise.github.io/medrobust/articles/methodology.html">https://data-wise.github.io/medrobust/articles/methodology.html</a>.
+For mediator misclassification, it checks whether the
 observed data can be explained by any true causal parameters given the specified
 misclassification mechanism. For exposure misclassification, it checks the
 likelihood ratio constraints on observed probabilities.</p>
@@ -214,18 +223,17 @@ Group continuous confounders first; see the section on confounders in
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"gesthtn"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Test non-differential misclassification with high accuracy</span></span></span>
-<span class="r-in"><span><span class="va">test_ndm</span> <span class="op">&lt;-</span> <span class="fu">check_compatibility</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">gesthtn</span>,</span></span>
-<span class="r-in"><span>  exposure <span class="op">=</span> <span class="st">"A"</span>,</span></span>
-<span class="r-in"><span>  mediator <span class="op">=</span> <span class="st">"M_star"</span>,</span></span>
-<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span></span>
-<span class="r-in"><span>  confounders <span class="op">=</span> <span class="st">"C1"</span>,</span></span>
-<span class="r-in"><span>  psi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.90</span>, sp0 <span class="op">=</span> <span class="fl">0.95</span>, psi_sn <span class="op">=</span> <span class="fl">1.0</span>, psi_sp <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sp0</span>, <span class="va">psi_sn</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">check_compatibility</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="va">gesthtn</span>, exposure <span class="op">=</span> <span class="st">"A"</span>, mediator <span class="op">=</span> <span class="st">"M_star"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span></span>
+<span class="r-in"><span>    confounders <span class="op">=</span> <span class="st">"C1"</span>, misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span></span>
+<span class="r-in"><span>    psi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.90</span>, sp0 <span class="op">=</span> <span class="va">sp0</span>, psi_sn <span class="op">=</span> <span class="va">psi_sn</span>, psi_sp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">test_ndm</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Accurate, non-differential measurement is compatible with the data</span></span></span>
+<span class="r-in"><span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="fu">check</span><span class="op">(</span>sp0 <span class="op">=</span> <span class="fl">0.95</span>, psi_sn <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPATIBILITY TEST</span>
@@ -253,18 +261,13 @@ Group continuous confounders first; see the section on confounders in
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Test strong differential misclassification</span></span></span>
-<span class="r-in"><span><span class="va">test_strong_dm</span> <span class="op">&lt;-</span> <span class="fu">check_compatibility</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">gesthtn</span>,</span></span>
-<span class="r-in"><span>  exposure <span class="op">=</span> <span class="st">"A"</span>,</span></span>
-<span class="r-in"><span>  mediator <span class="op">=</span> <span class="st">"M_star"</span>,</span></span>
-<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span></span>
-<span class="r-in"><span>  confounders <span class="op">=</span> <span class="st">"C1"</span>,</span></span>
-<span class="r-in"><span>  psi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.90</span>, sp0 <span class="op">=</span> <span class="fl">0.85</span>, psi_sn <span class="op">=</span> <span class="fl">3.0</span>, psi_sp <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># So is strong differential sensitivity</span></span></span>
+<span class="r-in"><span><span class="fu">check</span><span class="op">(</span>sp0 <span class="op">=</span> <span class="fl">0.95</span>, psi_sn <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">@</span><span class="va">compatible</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">test_strong_dm</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># A specificity of 0.85 is not</span></span></span>
+<span class="r-in"><span><span class="va">low_specificity</span> <span class="op">&lt;-</span> <span class="fu">check</span><span class="op">(</span>sp0 <span class="op">=</span> <span class="fl">0.85</span>, psi_sn <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">low_specificity</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPATIBILITY TEST</span>
@@ -273,9 +276,9 @@ Group continuous confounders first; see the section on confounders in
 <span class="r-out co"><span class="r-pr">#&gt;</span> Tested Parameters:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Sn0: 0.900 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Sp0: 0.850 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   psi_Sn: 3.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   psi_Sn: 1.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   psi_Sp: 1.000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; Sn1: 0.964 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; Sn1: 0.900 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; Sp1: 0.850 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
@@ -290,13 +293,17 @@ Group continuous confounders first; see the section on confounders in
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Violated Constraints:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  stratum exposure    constraint       value lower upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2        0 pi_a in [0,1] -0.10545657     0     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1        0 pi_a in [0,1] -0.05077499     0     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        2        1 pi_a in [0,1] -0.06284295     0     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1        1 pi_a in [0,1] -0.04097222     0     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2        0 pi_a in [0,1] -0.10567130     0     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1        0 pi_a in [0,1] -0.05025025     0     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2        1 pi_a in [0,1] -0.06177834     0     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1        1 pi_a in [0,1] -0.03888889     0     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The verdict is NA when cells were too small to test, so use isTRUE()</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">@</span><span class="va">compatible</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Compatible\n"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

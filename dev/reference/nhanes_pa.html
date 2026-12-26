@@ -146,9 +146,10 @@ Activity threshold: 2018 Physical Activity Guidelines for Americans
 (150 moderate-equivalent min/week).</p>
     </div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>## Source data
-Pooled NHANES 2015–2016 (<code>_I</code>) and 2017–2018 (<code>_J</code>) cycles, adults
+    <h2 id="source-data">Source data<a class="anchor" aria-label="anchor" href="#source-data"></a></h2>
+
+
+<p>Pooled NHANES 2015–2016 (<code>_I</code>) and 2017–2018 (<code>_J</code>) cycles, adults
 aged 20 and older, restricted to complete cases on the six modeled binaries.
 Unlike <code><a href="gesthtn.html">gesthtn</a></code> (a fixed-seed random sample drawn from millions of
 births), <code>nhanes_pa</code> ships the <em>full</em> complete-case sample with
@@ -161,8 +162,12 @@ differential-sensitivity sweep. Variables were derived from the PAQ
 (physical-activity questionnaire), HSCRP (high-sensitivity C-reactive protein),
 MCQ (medical conditions), DEMO (demographics), and BMX (body measures) files;
 see <code>system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")</code>.</p>
-<p>## Misclassification
-The misclassified variable here is a <strong>self-reported exposure</strong> in a
+    </div>
+    <div class="section level2">
+    <h2 id="misclassification">Misclassification<a class="anchor" aria-label="anchor" href="#misclassification"></a></h2>
+
+
+<p>The misclassified variable here is a <strong>self-reported exposure</strong> in a
 <em>cross-sectional</em> survey, so the relevant mechanism is differential
 <em>reporting</em>: sensitivity and specificity for self-reported inactivity may
 depend on the prevalent outcome (e.g., respondents with cardiovascular disease

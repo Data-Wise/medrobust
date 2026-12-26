@@ -1241,8 +1241,7 @@ print(falsif_summary)
         psi_sn              0.220             0.000             0.500
         psi_sp              0.220             0.220             0.220
 
-    Most constrained parameters: sn0, sp0
-    Least constrained parameters: psi_sn, psi_sp
+    Most and least constrained parameters: none, all mean rates are equal
 
     ====================================================================== 
 
@@ -1523,9 +1522,9 @@ After completing this introduction:
 
 ## References
 
-Tofighi, D. (2025). Partial identification bounds for causal mediation
-effects under differential misclassification. *Manuscript in
-preparation*.
+Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal
+Mediation Effects Under Differential Misclassification of the Mediator.
+*Manuscript in preparation*. (Misclassified mediator only.)
 
 VanderWeele, T. J. (2015). *Explanation in Causal Inference: Methods for
 Mediation and Interaction*. Oxford University Press.

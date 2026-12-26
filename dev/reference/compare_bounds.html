@@ -97,7 +97,8 @@ If NULL, uses names from bounds_list.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame comparing the bounds, and optionally a plot.</p>
+    <p>A data frame with one row per analysis: its label, the bounds of both
+  effects with their widths, and the falsified proportion.</p>
     </div>
 
     <div class="section level2">
@@ -177,7 +178,7 @@ If NULL, uses names from bounds_list.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.01 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 1.61 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 84 / 100 (84.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.156, 1.295]</span>
@@ -246,7 +247,7 @@ If NULL, uses names from bounds_list.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 2.89 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 1.58 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 77 / 100 (77.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.143, 1.315]</span>
@@ -255,15 +256,15 @@ If NULL, uses names from bounds_list.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu">compare_bounds</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>conservative <span class="op">=</span> <span class="va">bounds1</span>, liberal <span class="op">=</span> <span class="va">bounds2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>narrow_region <span class="op">=</span> <span class="va">bounds1</span>, wide_region <span class="op">=</span> <span class="va">bounds2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  analysis NIE_lower NIE_upper NDE_lower NDE_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> conservative conservative  1.155871  1.294767  2.288433  2.563423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> liberal           liberal  1.143389  1.315085  2.253076  2.591408</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              falsified_prop</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> conservative           0.16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> liberal                0.23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    analysis NIE_lower NIE_upper NDE_lower NDE_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> narrow_region narrow_region  1.155871  1.294767  2.288433  2.563423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wide_region     wide_region  1.143389  1.315085  2.253076  2.591408</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               falsified_prop</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> narrow_region           0.16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wide_region             0.23</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

@@ -129,7 +129,7 @@
 <section class="level2"><h3 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h3>
 <p>The <code>medrobust</code> package provides tools for bounding causal mediation effects when variables are mismeasured. To demonstrate these methods, the package includes (or allows you to generate) a synthetic dataset based on the <strong>Health Effects of Arsenic Longitudinal Study (HEALS)</strong>.</p>
-<p>This vignette explains the logic, sources, and code used to generate this dataset. It serves as a “ground truth” simulation where we know the true effects, allowing users to verify that <code>medrobust</code> bounds contain the true parameter estimates even under severe differential measurement error.</p>
+<p>This vignette explains the logic, sources, and code used to generate this dataset. The true exposure is included, so the effect of differential recall on an estimate can be seen directly. The data are not suited to bounds; see below.</p>
 </section><section class="level2"><h3 id="data-logic-and-sources">Data Logic and Sources<a class="anchor" aria-label="anchor" href="#data-logic-and-sources"></a>
 </h3>
 <p>Because individual-level data from the original HEALS cohort are protected, we reconstruct the data statistically. We use a “Hybrid” approach that combines demographic profiles and effect sizes from three key publications:</p>
@@ -138,7 +138,7 @@
 <p><strong>Demographics (Base Population):</strong></p>
 <ul>
 <li>
-<strong>Source:</strong> <a href="https://www.google.com/search?q=https://doi.org/10.1093/aje/kwj206" class="external-link">Ahsan et al. (2006)</a> - <em>Baseline Characteristics of the HEALS Cohort</em>.</li>
+<strong>Source:</strong> <a href="https://doi.org/10.1038/sj.jea.7500449" class="external-link">Ahsan et al. (2006)</a> - <em>Health Effects of Arsenic Longitudinal Study (HEALS): Description of a multidisciplinary epidemiologic investigation</em>.</li>
 <li>
 <strong>Logic:</strong> We model a sub-cohort (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>450</mn></mrow><annotation encoding="application/x-tex">N=450</annotation></semantics></math>) that is relatively young (mean age <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>43</mn></mrow><annotation encoding="application/x-tex">\approx 43</annotation></semantics></math>), lean (mean BMI <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>19.7</mn></mrow><annotation encoding="application/x-tex">\approx 19.7</annotation></semantics></math>), and exhibits strong gender-stratified smoking patterns (common in men, rare in women).</li>
 </ul>
@@ -147,7 +147,7 @@
 <p><strong>The Mediator (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>): Inflammation (sVCAM-1)</strong></p>
 <ul>
 <li>
-<strong>Source:</strong> <a href="https://doi.org/10.1289/ehp.9961" class="external-link">Chen et al. (2007)</a> - <em>Arsenic and Soluble Cell Adhesion Molecules</em>.</li>
+<strong>Source:</strong> <a href="https://doi.org/10.1289/ehp.10277" class="external-link">Chen et al. (2007)</a> - <em>Association between Arsenic Exposure from Drinking Water and Plasma Levels of Soluble Cell Adhesion Molecules</em>.</li>
 <li>
 <strong>Logic:</strong> This study established a biological link where arsenic exposure increases soluble Vascular Cell Adhesion Molecule-1 (sVCAM-1). We simulate a positive association (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>t</mi><mi>r</mi><mi>u</mi><mi>e</mi></mrow></msub><mo>→</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">A_{true} \to M</annotation></semantics></math>) corresponding to a partial mediation pathway.</li>
 </ul>
@@ -156,9 +156,9 @@
 <p><strong>The Outcome (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>): Cardiovascular Disease (CVD)</strong></p>
 <ul>
 <li>
-<strong>Source:</strong> <a href="https://doi.org/10.1093/ije/dyq095" class="external-link">Argos et al. (2010)</a> - <em>Arsenic Exposure and CVD Mortality</em>.</li>
+<strong>Source:</strong> <a href="https://doi.org/10.1136/bmj.d2431" class="external-link">Chen et al. (2011)</a> - <em>Arsenic exposure from drinking water and mortality from cardiovascular disease in Bangladesh: prospective cohort study</em>.</li>
 <li>
-<strong>Logic:</strong> This study reported a Hazard Ratio (HR) of approximately <strong>1.92</strong> for high arsenic exposure. We calibrate our “True” Natural Direct Effect (NDE) to match this magnitude (OR <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math> 1.68).</li>
+<strong>Logic:</strong> This study reported a hazard ratio of <strong>1.92</strong> for mortality from ischemic and other heart disease in the highest exposure group. We calibrate our “True” Natural Direct Effect (NDE) to a similar magnitude (OR about 1.7).</li>
 </ul>
 </li>
 <li>
@@ -167,7 +167,7 @@
 <li>
 <strong>Logic:</strong> In many occupational and environmental studies, exposure is self-reported. We simulate <strong>Differential Measurement Error</strong> where cases (individuals with CVD) are more likely to recall/report exposure than healthy controls (Recall Bias).</li>
 <li>
-<strong>Result:</strong> This creates a dataset where the <em>Observed</em> effect (Naive NDE <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math> 2.85) is massive compared to the <em>True</em> effect (True NDE <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math> 1.68). This is the problem <code>medrobust</code> is designed to solve.</li>
+<strong>Result:</strong> This creates a dataset where the <em>observed</em> effect (naive NDE 4.82) is far larger than the <em>true</em> effect (1.69).</li>
 </ul>
 </li>
 </ol></section><section class="level2"><h3 id="variable-dictionary">Variable Dictionary<a class="anchor" aria-label="anchor" href="#variable-dictionary"></a>
@@ -285,7 +285,7 @@
 <span>  <span class="va">M</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">N</span>, <span class="fl">1</span>, <span class="va">probs_M</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="co"># Outcome (Y): CVD</span></span>
-<span>  <span class="co"># Linked to True Arsenic (Argos et al. 2010) and Mediator</span></span>
+<span>  <span class="co"># Linked to True Arsenic (Chen et al. 2011) and Mediator</span></span>
 <span>  <span class="co"># True NDE target OR approx 1.68</span></span>
 <span>  <span class="va">logits_Y</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">5.8</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">A_true</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">M</span> <span class="op">+</span> <span class="fl">0.08</span> <span class="op">*</span> <span class="va">age</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">smoking</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">male</span></span>
 <span>  <span class="va">probs_Y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">logits_Y</span><span class="op">)</span><span class="op">)</span></span>
@@ -368,11 +368,11 @@
 <p><strong>Expected Results:</strong></p>
 <ul>
 <li>
-<strong>True NDE:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>1.68</mn></mrow><annotation encoding="application/x-tex">\approx 1.68</annotation></semantics></math> (Consistent with Argos et al., 2010)</li>
+<strong>True NDE:</strong> 1.69 (95% confidence interval 0.90 to 3.20)</li>
 <li>
-<strong>Naive NDE:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.85</mn></mrow><annotation encoding="application/x-tex">\approx 2.85</annotation></semantics></math> (Inflated due to differential recall bias)</li>
+<strong>Naive NDE:</strong> 4.82, inflated by differential recall</li>
 <li>
-<strong>Bias Amplification:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>70</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 70\%</annotation></semantics></math> (Massive overestimation)</li>
+<strong>Bias amplification:</strong> about 184%</li>
 </ul></section><section class="level2"><h3 id="descriptive-statistics">Descriptive Statistics<a class="anchor" aria-label="anchor" href="#descriptive-statistics"></a>
 </h3>
 <p>Let’s examine the data characteristics:</p>
@@ -434,39 +434,14 @@ Observed Exposure   0   1
 <pre><code>Inflammation (sVCAM-1): 9.3%</code></pre>
 </div>
 </div>
-</section><section class="level2"><h3 id="using-with-medrobust">Using with <code>medrobust</code>
-<a class="anchor" aria-label="anchor" href="#using-with-medrobust"></a>
+</section><section class="level2"><h3 id="not-suited-to-bounds">Not suited to bounds<a class="anchor" aria-label="anchor" href="#not-suited-to-bounds"></a>
 </h3>
-<p>When using this data with <code>medrobust</code> functions like <code><a href="../reference/bound_ne.html">bound_ne()</a></code>, you should use <code>A_star</code> as the exposure variable. The <code>A_true</code> variable is provided only to validate whether the calculated bounds successfully capture the true effect.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/data-wise/medrobust" class="external-link">medrobust</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Example: Computing bounds for Natural Direct Effect</span></span>
-<span><span class="co"># Assuming sensitivity parameters based on validation studies</span></span>
-<span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">heals_data</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"male"</span>, <span class="st">"smoking"</span>, <span class="st">"bmi"</span><span class="op">)</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.55</span>, <span class="fl">0.65</span><span class="op">)</span>,  <span class="co"># Baseline sensitivity</span></span>
-<span>    sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.95</span><span class="op">)</span>,  <span class="co"># Baseline specificity</span></span>
-<span>    psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">2.0</span><span class="op">)</span>, <span class="co"># Differential sensitivity</span></span>
-<span>    psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span>  <span class="co"># Differential specificity</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># View results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
-</div>
+<p>These data are too small for <code><a href="../reference/bound_ne.html">bound_ne()</a></code>. With the confounders as supplied, some cells have fewer than the 5 rows needed. Without confounders, parameter sets are compatible only when the sensitivity in cases is almost exactly 1, because all cases with an elevated mediator report exposure, and the bounds are then very wide. For bounds with a misclassified exposure, see the <a href="nhanes_pa-bounds.html">NHANES example</a>.</p>
 </section><section class="level2"><h3 id="saving-the-dataset">Saving the Dataset<a class="anchor" aria-label="anchor" href="#saving-the-dataset"></a>
 </h3>
 <p>To include this dataset in the package, we save it as an <code>.rda</code> file:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Save the dataset for package use</span></span>
 <span><span class="co"># Note: In package development, this would be saved to data/heals_data.rda</span></span>
 <span><span class="co"># usethis::use_data(heals_data, overwrite = TRUE)</span></span>

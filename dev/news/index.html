@@ -124,7 +124,13 @@
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
-<ul><li>The website now has two parts: the released version at <a href="https://data-wise.github.io/medrobust/" class="uri">https://data-wise.github.io/medrobust/</a> and the development version under <a href="https://data-wise.github.io/medrobust/dev/">/dev/</a>. Development functions used to be shown under the released version number.</li>
+<ul><li>The methods paper is cited as a manuscript in preparation, for bounds with a misclassified mediator. <code><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation()</a></code>, the README and the help pages gave a 2025 journal article that does not exist. The DOI of Imbens and Manski (2004) in <code>DESCRIPTION</code> pointed to another paper, as did three references for <code>heals_data</code>.</li>
+<li>
+<code><a href="../reference/bound_ne.html">?bound_ne</a></code> now states the default sensitivity region, the data requirements, the definitions of the effects and the assumptions. <code><a href="../reference/simulate_dm_data.html">?simulate_dm_data</a></code> says that <code>baseline_M</code> and <code>baseline_Y</code> are log-odds, not probabilities. <code><a href="../reference/heals_data.html">?heals_data</a></code> gives the effects the data show and says that they are not suited to bounds.</li>
+<li>Return values are described as S7 objects with their actual properties. The bootstrap functions, <code><a href="../reference/extract_falsified_region.html">extract_falsified_region()</a></code> and the plot and summary methods have examples, and internal functions no longer have help pages.</li>
+<li>
+<code><a href="../reference/falsification_summary.html">falsification_summary()</a></code> ranks no parameters when all have the same mean rate, as they do for the default search with the default number of bins. A parameter is no longer listed as both most and least constrained.</li>
+<li>The website now has two parts: the released version at <a href="https://data-wise.github.io/medrobust/" class="uri">https://data-wise.github.io/medrobust/</a> and the development version under <a href="https://data-wise.github.io/medrobust/dev/">/dev/</a>. Development functions used to be shown under the released version number.</li>
 <li>The <code>grid_method</code> and <code>use_adaptive_grid</code> help in <code><a href="../reference/bound_ne.html">?bound_ne</a></code> now describes what each search does. The bounds are an inner approximation that tends to widen as <code>n_grid</code> grows, for every method including <code>"regular"</code>, so the help now advises checking that the bounds stop changing as <code>n_grid</code> increases. <code>"lhs"</code> (the default) evaluates <code>ceiling(n_grid^2)</code> points (2,500 at the default <code>n_grid = 50</code>) and no corners, so with few points it can report much narrower bounds; <code>"adaptive"</code> never evaluates fewer points than <code>"regular"</code>; <code>"sobol"</code> is a Halton-type sequence, not a Sobol’ sequence; <code>"binary"</code> does no binary search and ignores <code>n_grid</code>; and on the exposure path <code>"auto"</code> runs <code>"adaptive"</code> by default. Only the regular grid uses <code>parallel = TRUE</code>.</li>
 </ul></div>
 </div>
@@ -190,7 +196,7 @@
 <h2 class="pkg-version" data-toc-text="0.4.0" id="medrobust-040-2026-06-15">medrobust 0.4.0 (2026-06-15)<a class="anchor" aria-label="anchor" href="#medrobust-040-2026-06-15"></a></h2>
 <div class="section level3">
 <h3 id="new-features-0-4-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-4-0"></a></h3>
-<ul><li>New example dataset <code>nhanes_pa</code>: the exposure-side mirror of <code>gesthtn</code> — a pooled public-domain NHANES 2015–2018 sample (N = 9,906) illustrating partial-identification bounds when the <strong>exposure</strong> is differentially misclassified (self-reported physical inactivity) while the mediator (laboratory-measured hs-CRP) is error-free. The headline finding mirrors <code>gesthtn</code> from the other side: the natural direct effect is robust to mild differential reporting but its Imbens–Manski interval covers the null once reporting accuracy is allowed to depend strongly on the outcome. See <code><a href="../reference/nhanes_pa.html">?nhanes_pa</a></code> and <code>vignette("nhanes_pa-bounds")</code>.</li>
+<ul><li>New example dataset <code>nhanes_pa</code>: the exposure-side mirror of <code>gesthtn</code> — a pooled public-domain NHANES 2015–2018 sample (N = 9,906) illustrating partial-identification bounds when the <strong>exposure</strong> is differentially misclassified (self-reported physical inactivity) while the mediator (laboratory-measured hs-CRP) is error-free. The headline finding mirrors <code>gesthtn</code> from the other side: the natural direct effect is robust to mild differential reporting but its Imbens–Manski interval covers the null once reporting accuracy is allowed to depend strongly on the outcome. See <code><a href="../reference/nhanes_pa.html">?nhanes_pa</a></code> and the <a href="https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.html">article</a>.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -198,7 +204,7 @@
 <div class="section level3">
 <h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
 <ul><li>New example dataset <code>gesthtn</code>: a 5,000-row public-domain sample (NCHS Natality
-<ol start="2021" style="list-style-type: decimal"><li>illustrating partial-identification bounds for a differentially misclassified binary mediator (gestational hypertension on the birth certificate). See <code><a href="../reference/gesthtn.html">?gesthtn</a></code> and <code>vignette("gesthtn-bounds")</code>.</li>
+<ol start="2021" style="list-style-type: decimal"><li>illustrating partial-identification bounds for a differentially misclassified binary mediator (gestational hypertension on the birth certificate). See <code><a href="../reference/gesthtn.html">?gesthtn</a></code> and the <a href="https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html">article</a>.</li>
 </ol></li>
 </ul></div>
 <div class="section level3">
@@ -246,7 +252,8 @@
 <h3 id="ecosystem-notes-0-2-0">Ecosystem Notes<a class="anchor" aria-label="anchor" href="#ecosystem-notes-0-2-0"></a></h3>
 <ul><li>Part of the mediationverse ecosystem for mediation analysis</li>
 <li>Optionally integrates with medfit for naive estimates</li>
-<li>See <a href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md" class="external-link">Ecosystem Coordination</a> for guidelines</li>
+<li>See the <a href="https://data-wise.github.io/mediationverse/articles/ecosystem.html" class="external-link">ecosystem overview</a>
+</li>
 </ul><hr></div>
 </div>
     <div class="section level2">
@@ -277,9 +284,7 @@
 <h4 id="documentation-0-1-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-1-0"></a></h4>
 <ul><li>Comprehensive package documentation with roxygen2</li>
 <li>Getting started vignette</li>
-<li>Example datasets: <code>arsenic_synthetic</code> and <code>simulation_results</code>
-</li>
-<li>S3 methods for clean output: <code>print.medrobust_bounds()</code> and <code>summary.medrobust_bounds()</code>
+<li>S3 methods for clean output: <code><a href="../reference/plot.medrobust_bounds.html">print.medrobust_bounds()</a></code> and <code><a href="../reference/plot.medrobust_bounds.html">summary.medrobust_bounds()</a></code>
 </li>
 </ul></div>
 <div class="section level4">
@@ -290,8 +295,6 @@
 <div class="section level4">
 <h4 id="notes-0-1-0">Notes<a class="anchor" aria-label="anchor" href="#notes-0-1-0"></a></h4>
 <ul><li>This is the initial development version</li>
-<li>Core algorithms for testable implications and identification formulas require user implementation based on their Claude project “measurement error”</li>
-<li>Placeholder implementations are marked with TODO comments</li>
 </ul></div>
 </div>
 </div>

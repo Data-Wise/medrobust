@@ -217,10 +217,9 @@ Default is 100.</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Computes bounds for many simulated data sets, so it is slow; it is wrapped in</span></span></span>
-<span class="r-in"><span><span class="co"># \dontrun{} to keep checks fast. Reduce sample_sizes / n_sim to run quickly.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># Exposure misclassification with moderate effects</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># Exposure misclassification with moderate effects. Very few samples and a coarse</span></span></span>
+<span class="r-in"><span><span class="co"># search, to run quickly; use n_sim = 100 or more and a larger n_grid.</span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">power_analysis</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  true_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_AM <span class="op">=</span> <span class="fl">0.405</span>, theta_AY <span class="op">=</span> <span class="fl">0.405</span>, theta_MY <span class="op">=</span> <span class="fl">0.405</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  dm_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.85</span>, sp0 <span class="op">=</span> <span class="fl">0.85</span>, psi_sn <span class="op">=</span> <span class="fl">1.5</span>, psi_sp <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span>,</span></span>
@@ -231,14 +230,46 @@ Default is 100.</p></dd>
 <span class="r-in"><span>    psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span>,</span></span>
 <span class="r-in"><span>  misclass_type <span class="op">=</span> <span class="st">"exposure"</span>,</span></span>
-<span class="r-in"><span>  sample_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1000</span>, <span class="fl">2000</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  sample_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1000</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  target_width <span class="op">=</span> <span class="fl">0.3</span>,</span></span>
-<span class="r-in"><span>  n_sim <span class="op">=</span> <span class="fl">100</span></span></span>
+<span class="r-in"><span>  n_sim <span class="op">=</span> <span class="fl">5</span>, n_grid <span class="op">=</span> <span class="fl">10</span>, parallel <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SIMULATED BOUNDS BY SAMPLE SIZE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Effect: NIE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> True effect value: 1.032 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Misclassified variable: Exposure </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RESULTS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     n n_usable excludes_null coverage mean_width median_width    sd_width</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   500        5           0.8        0 0.01355737  0.012719589 0.007685643</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1000        5           1.0        0 0.01139962  0.008772863 0.005644974</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  mean_lower mean_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.020316   1.033873</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.048788   1.060188</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> n_usable:      samples that gave bounds; the other columns use only these</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> excludes_null: share of samples whose bounds do not contain 1. It is</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                not statistical power: it can be high when the true effect is 1.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> coverage:      share of samples whose bounds contain the true effect</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Smallest tested sample size with median width &lt;= 0.3: n = 500 (5 usable samples)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Use plot() to see the curves</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-plt img"><img src="power_analysis-1.png" alt="By sample size: the share of samples whose bounds exclude 1, the median width of the bounds, and the share that contains the true effect" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

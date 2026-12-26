@@ -126,7 +126,7 @@
 
     <section class="level2"><h2 id="the-question">The question<a class="anchor" aria-label="anchor" href="#the-question"></a>
 </h2>
-<p>Does <strong>gestational hypertension</strong> mediate the association between <strong>advanced maternal age</strong> and <strong>preterm birth</strong>? Gestational hypertension recorded on the birth certificate is a <em>differentially misclassified</em> binary mediator: its sensitivity is poor and reporting accuracy plausibly depends on the outcome. With no validation data, the natural direct (NDE) and indirect (NIE) effects are not point-identified — but <code>medrobust</code> returns a <strong>sharp identified set</strong> over a transparent sensitivity region, plus an Imbens–Manski confidence interval.</p>
+<p>Does <strong>gestational hypertension</strong> mediate the association between <strong>advanced maternal age</strong> and <strong>preterm birth</strong>? Gestational hypertension recorded on the birth certificate is a <em>differentially misclassified</em> binary mediator: its sensitivity is poor and reporting accuracy plausibly depends on the outcome. With no validation data, the natural direct (NDE) and indirect (NIE) effects are not point-identified — but <code>medrobust</code> returns a <strong>range of compatible effects</strong> over a transparent sensitivity region, plus an Imbens–Manski confidence interval.</p>
 <p>This is the same substantive application used by the closest prior <em>point</em>-identification method (Hochstedler Webb and Wells, 2025); here we instead bound the effects without an auxiliary identifying assumption.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">

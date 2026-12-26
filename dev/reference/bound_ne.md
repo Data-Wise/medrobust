@@ -56,7 +56,8 @@ bound_ne(
 
 - confounders:
 
-  Character vector. Names of confounding variables.
+  Character vector. Names of confounding variables. They must be
+  discrete; see the section on confounders.
 
 - misclassified_variable:
 
@@ -68,7 +69,11 @@ bound_ne(
   A named list defining the sensitivity region Theta_Psi. Should
   contain: `sn0_range`, `sp0_range`, `psi_sn_range`, `psi_sp_range`.
   Each element should be a numeric vector of length 2 giving the minimum
-  and maximum values. If NULL, default ranges are used.
+  and maximum values; see
+  [`sensitivity_region`](https://data-wise.github.io/medrobust/dev/reference/sensitivity_region.md)
+  for the rules. If NULL, the default is 0.70 to 0.95 for `sn0` and
+  `sp0`, 0.5 to 2 for `psi_sn`, and exactly 1 for `psi_sp`: the default
+  allows no differential specificity.
 
 - n_grid:
 
@@ -201,7 +206,8 @@ bound_ne(
 
 ## Value
 
-An object of class `medrobust_bounds` containing:
+An S7 object of class `medrobust_bounds`. Read its properties with `@`,
+for example `bounds@NIE_lower`:
 
 - NIE_lower:
 
@@ -232,6 +238,25 @@ An object of class `medrobust_bounds` containing:
 
   Scale used for reporting
 
+- misclassified_variable:
+
+  `"exposure"` or `"mediator"`
+
+- sensitivity_region:
+
+  The sensitivity region used
+
+- naive_estimates:
+
+  List with the effects `nie` and `nde` of an analysis that ignores
+  misclassification
+
+- analytic_ci:
+
+  Result of
+  [`bound_ci`](https://data-wise.github.io/medrobust/dev/reference/bound_ci.md)
+  if `ci_method = "analytic"`; otherwise an empty list
+
 - n_evaluated:
 
   Number of parameter sets evaluated
@@ -252,42 +277,86 @@ An object of class `medrobust_bounds` containing:
   `"infeasible_no_compatible_sets"` (every parameter set evaluated was
   falsified)
 
-- computation_time:
-
-  Time taken for computation
-
 - call:
 
   Original function call
 
 - data_summary:
 
-  Summary statistics of the data
+  Summary statistics of the data, and the `computation_time` in seconds
 
 - bootstrap_results:
 
   Bootstrap results if bootstrap=TRUE
 
+- min_cell_size:
+
+  The limit used for the size of a cell
+
 ## Details
 
-This function implements the partial identification approach described
-in Tofighi, D. (2025). The method derives bounds on causal mediation
-effects by specifying a plausible range for misclassification parameters
-and using testable implications to rule out empirically inconsistent
-values.
+The method derives bounds on causal mediation effects by specifying a
+plausible range for misclassification parameters and using testable
+implications to rule out empirically inconsistent values. Tofighi (2026)
+describes it for a misclassified mediator; the article at
+<https://data-wise.github.io/medrobust/articles/identification-math.html>
+also derives the case of a misclassified exposure.
 
 The sensitivity region Theta_Psi is defined by four parameters:
 
 - `sn0`: Baseline sensitivity (probability of correct classification
   when Y=0)
 
-- `sp0`: Baseline specificity
+- `sp0`: Baseline specificity (when Y=0)
 
-- `psi_sn`: Differential sensitivity parameter (odds ratio)
+- `psi_sn`: Odds of correct classification of a true 1 when Y=1, divided
+  by the odds when Y=0
 
-- `psi_sp`: Differential specificity parameter (odds ratio)
+- `psi_sp`: The same ratio for a true 0
+
+The sensitivity when Y=1 is therefore
+`plogis(qlogis(sn0) + log(psi_sn))`, and the specificity
+`plogis(qlogis(sp0) + log(psi_sp))`. Values above 1 mean better
+classification when Y=1.
 
 Non-differential misclassification corresponds to psi_sn = psi_sp = 1.
+
+## Data requirements
+
+The exposure, mediator and outcome must be binary with the values 0 and
+1, stored as numbers, logical values, text or a factor with these
+labels. Rows with a missing value in any model variable are removed.
+There is a warning for the exposure, mediator and outcome, but none for
+the confounders; `bounds@data_summary$n` gives the number of rows used.
+If missing values of a factor confounder are a level of their own (see
+[`addNA`](https://rdrr.io/r/base/factor.html)), those rows are kept as a
+group.
+
+## Effects and assumptions
+
+With Y(a, M(a')) the outcome under exposure a and the mediator value
+under exposure a', the effects compare these means, averaged over the
+confounders:
+
+- Natural indirect effect (NIE): E\[Y(1, M(1))\] with E\[Y(1, M(0))\]
+
+- Natural direct effect (NDE): E\[Y(1, M(0))\] with E\[Y(0, M(0))\]
+
+On the OR scale each effect is the ratio of the two odds, on the RR
+scale the ratio and on the RD scale the difference of the two means.
+
+The bounds describe these effects only if, within levels of the
+confounders:
+
+- no unmeasured variable confounds exposure and outcome, mediator and
+  outcome, or exposure and mediator, and no confounder of mediator and
+  outcome is affected by the exposure (cross-world independence);
+
+- consistency and positivity hold;
+
+- only one of exposure and mediator is misclassified, its error depends
+  on its true value and the outcome alone, and its sensitivity and
+  specificity lie in `sensitivity_region`.
 
 ## Confounders
 
@@ -317,15 +386,18 @@ chance.
 
 ## References
 
-Tofighi, D. (2025). Partial Identification of Causal Mediation Effects
-Under Differential Misclassification. *Biostatistics*.
+Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal
+Mediation Effects Under Differential Misclassification of the Mediator.
+Manuscript in preparation.
 
 McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of
 three methods for selecting values of input variables in the analysis of
 output from a computer code. *Technometrics*, 21(2), 239-245.
+[doi:10.1080/00401706.1979.10489755](https://doi.org/10.1080/00401706.1979.10489755)
 
 ## See also
 
+[`bound_ci`](https://data-wise.github.io/medrobust/dev/reference/bound_ci.md),
 [`check_compatibility`](https://data-wise.github.io/medrobust/dev/reference/check_compatibility.md),
 [`sensitivity_plot`](https://data-wise.github.io/medrobust/dev/reference/sensitivity_plot.md),
 [`falsification_summary`](https://data-wise.github.io/medrobust/dev/reference/falsification_summary.md)
@@ -427,7 +499,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.3 seconds
+#> Time elapsed: 1.85 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

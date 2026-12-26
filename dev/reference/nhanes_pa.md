@@ -64,11 +64,11 @@ obtained via the nhanesA package
 <https://www.cdc.gov/nchs/nhanes/>. Activity threshold: 2018 Physical
 Activity Guidelines for Americans (150 moderate-equivalent min/week).
 
-## Details
+## Source data
 
-\## Source data Pooled NHANES 2015–2016 (`_I`) and 2017–2018 (`_J`)
-cycles, adults aged 20 and older, restricted to complete cases on the
-six modeled binaries. Unlike
+Pooled NHANES 2015–2016 (`_I`) and 2017–2018 (`_J`) cycles, adults aged
+20 and older, restricted to complete cases on the six modeled binaries.
+Unlike
 [`gesthtn`](https://data-wise.github.io/medrobust/dev/reference/gesthtn.md)
 (a fixed-seed random sample drawn from millions of births), `nhanes_pa`
 ships the *full* complete-case sample with **no random sampling**: the
@@ -82,18 +82,19 @@ derived from the PAQ (physical-activity questionnaire), HSCRP
 (demographics), and BMX (body measures) files; see
 `system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")`.
 
-\## Misclassification The misclassified variable here is a
-**self-reported exposure** in a *cross-sectional* survey, so the
-relevant mechanism is differential *reporting*: sensitivity and
-specificity for self-reported inactivity may depend on the prevalent
-outcome (e.g., respondents with cardiovascular disease may report
-activity differently from healthy respondents). This is
-outcome-dependent reporting error, **not** case-control recall
-bias—there is no retrospective recall of past exposure conditional on
-diagnosis. With no validation data, an analyst can posit plausible
-accuracy (e.g., baseline sensitivity and specificity each in \[0.80,
-0.95\]) and sweep a differential-sensitivity odds ratio (`psi_sn`) at or
-above 1 to probe robustness.
+## Misclassification
+
+The misclassified variable here is a **self-reported exposure** in a
+*cross-sectional* survey, so the relevant mechanism is differential
+*reporting*: sensitivity and specificity for self-reported inactivity
+may depend on the prevalent outcome (e.g., respondents with
+cardiovascular disease may report activity differently from healthy
+respondents). This is outcome-dependent reporting error, **not**
+case-control recall bias—there is no retrospective recall of past
+exposure conditional on diagnosis. With no validation data, an analyst
+can posit plausible accuracy (e.g., baseline sensitivity and specificity
+each in \[0.80, 0.95\]) and sweep a differential-sensitivity odds ratio
+(`psi_sn`) at or above 1 to probe robustness.
 
 ## Examples
 

@@ -116,9 +116,13 @@ Default is TRUE.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list of class <code>falsification_summary</code> containing:</p>
+    <p>An S7 object of class <code>falsification_summary</code>. Read its properties with
+  <code>@</code>:</p>
 <dl><dt>overall</dt>
 <dd><p>Overall falsification rate</p></dd>
+
+  <dt>n_evaluated, n_compatible, n_falsified</dt>
+<dd><p>Numbers of parameter sets</p></dd>
 
   <dt>by_parameter</dt>
 <dd><p>Parameter-specific falsification rates (if by_parameter=TRUE)</p></dd>
@@ -126,14 +130,15 @@ Default is TRUE.</p></dd>
   <dt>joint_falsification</dt>
 <dd><p>2D falsification patterns</p></dd>
 
-  <dt>most_constrained</dt>
-<dd><p>Parameters that are most falsified</p></dd>
-
-  <dt>least_constrained</dt>
-<dd><p>Parameters that are least falsified</p></dd>
+  <dt>most_constrained, least_constrained</dt>
+<dd><p>Up to two parameters each, with the highest
+    and the lowest mean falsification rate over the bins; empty when all means are
+    equal. They are always equal for the default search of <code><a href="bound_ne.html">bound_ne</a></code> when
+    <code>n_bins</code> divides the number of evaluated sets, because each bin then holds
+    as many sets. Compare the rates across the bins in <code>by_parameter</code> instead</p></dd>
 
   <dt>plot</dt>
-<dd><p>ggplot2 object (if plot=TRUE)</p></dd>
+<dd><p>The figure (if plot=TRUE)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -170,77 +175,11 @@ particular parameter.</p>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">sim</span><span class="op">@</span><span class="va">observed</span>, exposure <span class="op">=</span> <span class="st">"A"</span>, mediator <span class="op">=</span> <span class="st">"M_star"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span></span>
 <span class="r-in"><span>  confounders <span class="op">=</span> <span class="st">"C1"</span>, misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span></span>
 <span class="r-in"><span>  sensitivity_region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.99</span><span class="op">)</span>, sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.99</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.60</span>, <span class="fl">0.99</span><span class="op">)</span>, sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.60</span>, <span class="fl">0.99</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.5</span><span class="op">)</span>, psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span>,</span></span>
-<span class="r-in"><span>  n_grid <span class="op">=</span> <span class="fl">10</span></span></span>
+<span class="r-in"><span>  n_grid <span class="op">=</span> <span class="fl">10</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Validating inputs...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for mediator misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Using advanced grid search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> === Latin Hypercube Sampling ===</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Samples: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |====                                                                  |   5%
-  |                                                                            
-  |=======                                                               |  10%
-  |                                                                            
-  |==========                                                            |  15%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |=====================                                                 |  30%
-  |                                                                            
-  |========================                                              |  35%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |==============================================                        |  65%
-  |                                                                            
-  |=================================================                     |  70%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |============================================================          |  85%
-  |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
-  |==================================================================    |  95%
-  |                                                                            
-  |======================================================================| 100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible: 100/100 (100.0%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.52 seconds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [1.271, 1.613]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">falsif</span> <span class="op">&lt;-</span> <span class="fu">falsification_summary</span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span>  <span class="co"># also draws the figure</span></span></span>
 <span class="r-plt img"><img src="falsification_summary-1.png" alt="Share of evaluated parameter sets that were falsified: overall, by parameter, and by pairs of parameter values" width="700" height="433"></span>
@@ -252,24 +191,23 @@ particular parameter.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Overall Falsification:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Total parameter sets evaluated: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Compatible sets: 100 (100.0%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Falsified sets: 0 (0.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Compatible sets: 53 (53.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Falsified sets: 47 (47.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; Very low falsification: Minimal data constraints</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      Consider narrowing the sensitivity region or collecting more data.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; Low falsification: Weak data constraints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Most of the sensitivity region remains compatible.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter-Specific Falsification:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Parameter Mean_Falsification Min_Falsification Max_Falsification</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        sn0              0.000             0.000             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        sp0              0.000             0.000             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     psi_sn              0.000             0.000             0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     psi_sp              0.000             0.000             0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sn0              0.470             0.200             0.800</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sp0              0.470             0.000             1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     psi_sn              0.470             0.200             0.800</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     psi_sp              0.470             0.200             0.700</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Most constrained parameters: sn0, sp0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Least constrained parameters: sn0, sp0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Most and least constrained parameters: none, all mean rates are equal</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

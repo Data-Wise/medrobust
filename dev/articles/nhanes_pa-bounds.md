@@ -10,9 +10,9 @@ reporting accuracy plausibly depends on health status — a
 *differentially misclassified* binary exposure. The mediator (laboratory
 hs-CRP) is, by contrast, measured without error. With no validation
 data, the natural direct (NDE) and indirect (NIE) effects are not
-point-identified — but `medrobust` returns a **sharp identified set**
-over a transparent sensitivity region, plus an Imbens–Manski confidence
-interval.
+point-identified — but `medrobust` returns a **range of compatible
+effects** over a transparent sensitivity region, plus an Imbens–Manski
+confidence interval.
 
 This is the exposure-side mirror of the [gesthtn
 article](https://data-wise.github.io/medrobust/dev/articles/gesthtn-bounds.md),
@@ -168,6 +168,5 @@ falsifiable.
 > Note: `nhanes_pa` ships the full pooled complete-case sample (no
 > random subsampling), regenerate it from
 > `system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")`.
-> The full $`\psi_{Sn} \in \{1, 1.5, 2, 3\}`$ sweep here matches the
-> manuscript application; widen `sn0_range`/`sp0_range` to probe less
-> certainty about the reporting mechanism.
+> Widen `sn0_range`/`sp0_range` to probe less certainty about the
+> reporting mechanism.

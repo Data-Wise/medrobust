@@ -8,8 +8,9 @@ hypertension recorded on the birth certificate is a *differentially
 misclassified* binary mediator: its sensitivity is poor and reporting
 accuracy plausibly depends on the outcome. With no validation data, the
 natural direct (NDE) and indirect (NIE) effects are not point-identified
-— but `medrobust` returns a **sharp identified set** over a transparent
-sensitivity region, plus an Imbens–Manski confidence interval.
+— but `medrobust` returns a **range of compatible effects** over a
+transparent sensitivity region, plus an Imbens–Manski confidence
+interval.
 
 This is the same substantive application used by the closest prior
 *point*-identification method (Hochstedler Webb and Wells, 2025); here

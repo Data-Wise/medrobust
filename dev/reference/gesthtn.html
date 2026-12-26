@@ -128,16 +128,21 @@ Prior art on this application: Hochstedler Webb and Wells (2025),
 .</p>
     </div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>## Source data
-A fixed-seed (20260614) random sample of 5,000 from 3,662,426 complete cases in
+    <h2 id="source-data">Source data<a class="anchor" aria-label="anchor" href="#source-data"></a></h2>
+
+
+<p>A fixed-seed (20260614) random sample of 5,000 from 3,662,426 complete cases in
 the 2021 U.S. National Center for Health Statistics (NCHS) Natality
 (birth-certificate) file, public-domain U.S.-government data obtained via the
 NBER mirror. Variables were derived as above from <code>mager</code>, <code>rf_ghype</code>,
 <code>combgest</code>, and <code>priorlive</code>; see
 <code>system.file("scripts", "prepare_gesthtn.R", package = "medrobust")</code>.</p>
-<p>## Misclassification
-Validation of the 2003 revised birth certificate against the medical record
+    </div>
+    <div class="section level2">
+    <h2 id="misclassification">Misclassification<a class="anchor" aria-label="anchor" href="#misclassification"></a></h2>
+
+
+<p>Validation of the 2003 revised birth certificate against the medical record
 (Dietz et al., 2015) found the gestational-hypertension item to have <em>poor</em>
 sensitivity (&lt; 70%) and <em>excellent</em> specificity (&gt; 90%); differential
 (outcome-dependent) sensitivity is plausible. These motivate a sensitivity

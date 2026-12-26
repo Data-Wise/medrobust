@@ -56,6 +56,9 @@ check_compatibility(
 
   - `psi_sp`: Differential specificity (odds ratio)
 
+  [`bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
+  defines them.
+
 - misclassified_variable:
 
   Character string. Either "exposure" or "mediator"
@@ -83,7 +86,9 @@ check_compatibility(
 
 ## Value
 
-A list with class `compatibility_test` containing:
+An S7 object of class `compatibility_test`. Read its properties with
+`@`. Test the verdict with `isTRUE(result@compatible)`, because it can
+be `NA`:
 
 - compatible:
 
@@ -94,6 +99,10 @@ A list with class `compatibility_test` containing:
 - psi:
 
   The tested parameter set
+
+- sn1, sp1:
+
+  Sensitivity and specificity when Y=1, implied by `psi`
 
 - n_constraints_total:
 
@@ -129,14 +138,18 @@ A list with class `compatibility_test` containing:
   Why the result is not `TRUE`, where one reason covers it;
   `"insufficient_stratum_support"` when `compatible` is `NA`
 
+- misclassified_variable:
+
+  `"exposure"` or `"mediator"`
+
 ## Details
 
-This function implements the testable implications derived in
-Propositions 4.1 and 5.1 of the paper. For mediator misclassification,
-it checks whether the observed data can be explained by any true causal
-parameters given the specified misclassification mechanism. For exposure
-misclassification, it checks the likelihood ratio constraints on
-observed probabilities.
+The testable implications are described in the article at
+<https://data-wise.github.io/medrobust/articles/methodology.html>. For
+mediator misclassification, it checks whether the observed data can be
+explained by any true causal parameters given the specified
+misclassification mechanism. For exposure misclassification, it checks
+the likelihood ratio constraints on observed probabilities.
 
 The constraints are checked within each exact combination of confounder
 values. Group continuous confounders first; see the section on
@@ -165,18 +178,17 @@ The function is useful for:
 # \donttest{
 data("gesthtn")
 
-# Test non-differential misclassification with high accuracy
-test_ndm <- check_compatibility(
-  data = gesthtn,
-  exposure = "A",
-  mediator = "M_star",
-  outcome = "Y",
-  confounders = "C1",
-  psi = list(sn0 = 0.90, sp0 = 0.95, psi_sn = 1.0, psi_sp = 1.0),
-  misclassified_variable = "mediator"
-)
+check <- function(sp0, psi_sn) {
+  check_compatibility(
+    data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
+    confounders = "C1", misclassified_variable = "mediator",
+    psi = list(sn0 = 0.90, sp0 = sp0, psi_sn = psi_sn, psi_sp = 1)
+  )
+}
 
-print(test_ndm)
+# Accurate, non-differential measurement is compatible with the data
+baseline <- check(sp0 = 0.95, psi_sn = 1)
+print(baseline)
 #> 
 #> ====================================================================== 
 #> COMPATIBILITY TEST
@@ -204,18 +216,13 @@ print(test_ndm)
 #> ====================================================================== 
 #> 
 
-# Test strong differential misclassification
-test_strong_dm <- check_compatibility(
-  data = gesthtn,
-  exposure = "A",
-  mediator = "M_star",
-  outcome = "Y",
-  confounders = "C1",
-  psi = list(sn0 = 0.90, sp0 = 0.85, psi_sn = 3.0, psi_sp = 1.0),
-  misclassified_variable = "mediator"
-)
+# So is strong differential sensitivity
+check(sp0 = 0.95, psi_sn = 3)@compatible
+#> [1] TRUE
 
-print(test_strong_dm)
+# A specificity of 0.85 is not
+low_specificity <- check(sp0 = 0.85, psi_sn = 1)
+print(low_specificity)
 #> 
 #> ====================================================================== 
 #> COMPATIBILITY TEST
@@ -224,9 +231,9 @@ print(test_strong_dm)
 #> Tested Parameters:
 #>   Sn0: 0.900 
 #>   Sp0: 0.850 
-#>   psi_Sn: 3.000 
+#>   psi_Sn: 1.000 
 #>   psi_Sp: 1.000 
-#>   -> Sn1: 0.964 
+#>   -> Sn1: 0.900 
 #>   -> Sp1: 0.850 
 #> 
 #> ---------------------------------------------------------------------- 
@@ -241,12 +248,16 @@ print(test_strong_dm)
 #> 
 #> Violated Constraints:
 #>  stratum exposure    constraint       value lower upper
-#>        2        0 pi_a in [0,1] -0.10545657     0     1
-#>        1        0 pi_a in [0,1] -0.05077499     0     1
-#>        2        1 pi_a in [0,1] -0.06284295     0     1
-#>        1        1 pi_a in [0,1] -0.04097222     0     1
+#>        2        0 pi_a in [0,1] -0.10567130     0     1
+#>        1        0 pi_a in [0,1] -0.05025025     0     1
+#>        2        1 pi_a in [0,1] -0.06177834     0     1
+#>        1        1 pi_a in [0,1] -0.03888889     0     1
 #> 
 #> ====================================================================== 
 #> 
+
+# The verdict is NA when cells were too small to test, so use isTRUE()
+if (isTRUE(baseline@compatible)) cat("Compatible\n")
+#> Compatible
 # }
 ```

@@ -131,7 +131,8 @@ to differential misclassification. The method does not require validation data.<
 
 
 <dt id="arg-confounders">confounders<a class="anchor" aria-label="anchor" href="#arg-confounders"></a></dt>
-<dd><p>Character vector. Names of confounding variables.</p></dd>
+<dd><p>Character vector. Names of confounding variables. They must be
+discrete; see the section on confounders.</p></dd>
 
 
 <dt id="arg-misclassified-variable">misclassified_variable<a class="anchor" aria-label="anchor" href="#arg-misclassified-variable"></a></dt>
@@ -143,7 +144,10 @@ to indicate which variable is subject to misclassification.</p></dd>
 <dd><p>A named list defining the sensitivity region Theta_Psi.
 Should contain: <code>sn0_range</code>, <code>sp0_range</code>, <code>psi_sn_range</code>,
 <code>psi_sp_range</code>. Each element should be a numeric vector of length 2
-giving the minimum and maximum values. If NULL, default ranges are used.</p></dd>
+giving the minimum and maximum values; see <code><a href="sensitivity_region.html">sensitivity_region</a></code> for the
+rules. If NULL, the default is 0.70 to 0.95 for <code>sn0</code> and <code>sp0</code>, 0.5 to 2
+for <code>psi_sn</code>, and exactly 1 for <code>psi_sp</code>: the default allows no
+differential specificity.</p></dd>
 
 
 <dt id="arg-n-grid">n_grid<a class="anchor" aria-label="anchor" href="#arg-n-grid"></a></dt>
@@ -263,7 +267,8 @@ tested; see the section on confounders. Default is 5.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of class <code>medrobust_bounds</code> containing:</p>
+    <p>An S7 object of class <code>medrobust_bounds</code>. Read its properties with
+  <code>@</code>, for example <code>bounds@NIE_lower</code>:</p>
 <dl><dt>NIE_lower</dt>
 <dd><p>Lower bound for Natural Indirect Effect</p></dd>
 
@@ -286,6 +291,20 @@ tested; see the section on confounders. Default is 5.</p></dd>
   <dt>effect_scale</dt>
 <dd><p>Scale used for reporting</p></dd>
 
+  <dt>misclassified_variable</dt>
+<dd><p><code>"exposure"</code> or <code>"mediator"</code></p></dd>
+
+  <dt>sensitivity_region</dt>
+<dd><p>The sensitivity region used</p></dd>
+
+  <dt>naive_estimates</dt>
+<dd><p>List with the effects <code>nie</code> and <code>nde</code> of an analysis
+    that ignores misclassification</p></dd>
+
+  <dt>analytic_ci</dt>
+<dd><p>Result of <code><a href="bound_ci.html">bound_ci</a></code> if <code>ci_method = "analytic"</code>;
+    otherwise an empty list</p></dd>
+
   <dt>n_evaluated</dt>
 <dd><p>Number of parameter sets evaluated</p></dd>
 
@@ -302,32 +321,67 @@ tested; see the section on confounders. Default is 5.</p></dd>
     was tested) or <code>"infeasible_no_compatible_sets"</code> (every parameter set
     evaluated was falsified)</p></dd>
 
-  <dt>computation_time</dt>
-<dd><p>Time taken for computation</p></dd>
-
   <dt>call</dt>
 <dd><p>Original function call</p></dd>
 
   <dt>data_summary</dt>
-<dd><p>Summary statistics of the data</p></dd>
+<dd><p>Summary statistics of the data, and the
+    <code>computation_time</code> in seconds</p></dd>
 
   <dt>bootstrap_results</dt>
 <dd><p>Bootstrap results if bootstrap=TRUE</p></dd>
 
+  <dt>min_cell_size</dt>
+<dd><p>The limit used for the size of a cell</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This function implements the partial identification approach described in
-Tofighi, D. (2025). The method derives bounds on causal mediation effects by
+    <p>The method derives bounds on causal mediation effects by
 specifying a plausible range for misclassification parameters and using
-testable implications to rule out empirically inconsistent values.</p>
+testable implications to rule out empirically inconsistent values. Tofighi (2026)
+describes it for a misclassified mediator; the article at
+<a href="https://data-wise.github.io/medrobust/articles/identification-math.html">https://data-wise.github.io/medrobust/articles/identification-math.html</a>
+also derives the case of a misclassified exposure.</p>
 <p>The sensitivity region Theta_Psi is defined by four parameters:</p><ul><li><p><code>sn0</code>: Baseline sensitivity (probability of correct classification
     when Y=0)</p></li>
-<li><p><code>sp0</code>: Baseline specificity</p></li>
-<li><p><code>psi_sn</code>: Differential sensitivity parameter (odds ratio)</p></li>
-<li><p><code>psi_sp</code>: Differential specificity parameter (odds ratio)</p></li>
-</ul><p>Non-differential misclassification corresponds to psi_sn = psi_sp = 1.</p>
+<li><p><code>sp0</code>: Baseline specificity (when Y=0)</p></li>
+<li><p><code>psi_sn</code>: Odds of correct classification of a true 1 when Y=1, divided
+    by the odds when Y=0</p></li>
+<li><p><code>psi_sp</code>: The same ratio for a true 0</p></li>
+</ul><p>The sensitivity when Y=1 is therefore <code>plogis(qlogis(sn0) + log(psi_sn))</code>, and
+the specificity <code>plogis(qlogis(sp0) + log(psi_sp))</code>. Values above 1 mean better
+classification when Y=1.</p>
+<p>Non-differential misclassification corresponds to psi_sn = psi_sp = 1.</p>
     </div>
+    <div class="section level2">
+    <h2 id="data-requirements">Data requirements<a class="anchor" aria-label="anchor" href="#data-requirements"></a></h2>
+
+
+<p>The exposure, mediator and outcome must be binary with the values 0 and 1, stored as
+numbers, logical values, text or a factor with these labels. Rows with a missing
+value in any model variable are removed. There is a warning for the exposure,
+mediator and outcome, but none for the confounders; <code>bounds@data_summary$n</code> gives
+the number of rows used. If missing values of a factor confounder are a level of their
+own (see <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">addNA</a></code>), those rows are kept as a group.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="effects-and-assumptions">Effects and assumptions<a class="anchor" aria-label="anchor" href="#effects-and-assumptions"></a></h2>
+
+
+<p>With Y(a, M(a')) the outcome under exposure a and the mediator value under exposure
+a', the effects compare these means, averaged over the confounders:</p><ul><li><p>Natural indirect effect (NIE): E[Y(1, M(1))] with E[Y(1, M(0))]</p></li>
+<li><p>Natural direct effect (NDE): E[Y(1, M(0))] with E[Y(0, M(0))]</p></li>
+</ul><p>On the OR scale each effect is the ratio of the two odds, on the RR scale the ratio
+and on the RD scale the difference of the two means.</p>
+<p>The bounds describe these effects only if, within levels of the confounders:</p><ul><li><p>no unmeasured variable confounds exposure and outcome, mediator and outcome,
+    or exposure and mediator, and no confounder of mediator and outcome is
+    affected by the exposure (cross-world independence);</p></li>
+<li><p>consistency and positivity hold;</p></li>
+<li><p>only one of exposure and mediator is misclassified, its error depends on its
+    true value and the outcome alone, and its sensitivity and specificity lie in
+    <code>sensitivity_region</code>.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="confounders">Confounders<a class="anchor" aria-label="anchor" href="#confounders"></a></h2>
 
@@ -349,15 +403,16 @@ the true parameter values can be falsified by chance.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Tofighi, D. (2025). Partial Identification of Causal Mediation Effects Under
-Differential Misclassification. <em>Biostatistics</em>.</p>
+    <p>Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects
+Under Differential Misclassification of the Mediator. Manuscript in preparation.</p>
 <p>McKay, M. D., Beckman, R. J., &amp; Conover, W. J. (1979). A comparison of three
 methods for selecting values of input variables in the analysis of output from
-a computer code. <em>Technometrics</em>, 21(2), 239-245.</p>
+a computer code. <em>Technometrics</em>, 21(2), 239-245.
+<a href="https://doi.org/10.1080/00401706.1979.10489755" class="external-link">doi:10.1080/00401706.1979.10489755</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="check_compatibility.html">check_compatibility</a></code>, <code><a href="sensitivity_plot.html">sensitivity_plot</a></code>,
+    <div class="dont-index"><p><code><a href="bound_ci.html">bound_ci</a></code>, <code><a href="check_compatibility.html">check_compatibility</a></code>, <code><a href="sensitivity_plot.html">sensitivity_plot</a></code>,
   <code><a href="falsification_summary.html">falsification_summary</a></code></p></div>
     </div>
 
@@ -457,7 +512,7 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.3 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 1.85 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>

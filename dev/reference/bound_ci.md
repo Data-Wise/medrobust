@@ -97,6 +97,7 @@ remove the first problem.
 
 Imbens, G. W. and Manski, C. F. (2004). Confidence Intervals for
 Partially Identified Parameters. *Econometrica*, 72(6), 1845-1857.
+[doi:10.1111/j.1468-0262.2004.00555.x](https://doi.org/10.1111/j.1468-0262.2004.00555.x)
 
 ## See also
 

@@ -142,10 +142,9 @@ An S7 object of class `power_analysis_result` containing:
 ## Examples
 
 ``` r
-# Computes bounds for many simulated data sets, so it is slow; it is wrapped in
-# \dontrun{} to keep checks fast. Reduce sample_sizes / n_sim to run quickly.
-if (FALSE) { # \dontrun{
-# Exposure misclassification with moderate effects
+# \donttest{
+# Exposure misclassification with moderate effects. Very few samples and a coarse
+# search, to run quickly; use n_sim = 100 or more and a larger n_grid.
 result <- power_analysis(
   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
@@ -156,12 +155,44 @@ result <- power_analysis(
     psi_sp_range = c(1.0, 1.0)
   ),
   misclass_type = "exposure",
-  sample_sizes = c(500, 1000, 2000),
+  sample_sizes = c(500, 1000),
   target_width = 0.3,
-  n_sim = 100
+  n_sim = 5, n_grid = 10, parallel = FALSE, verbose = FALSE
 )
 
 print(result)
+#> 
+#> ====================================================================== 
+#> SIMULATED BOUNDS BY SAMPLE SIZE
+#> ====================================================================== 
+#> 
+#> Effect: NIE 
+#> True effect value: 1.032 
+#> Misclassified variable: Exposure 
+#> 
+#> ---------------------------------------------------------------------- 
+#> RESULTS
+#> ---------------------------------------------------------------------- 
+#> 
+#>     n n_usable excludes_null coverage mean_width median_width    sd_width
+#>   500        5           0.8        0 0.01355737  0.012719589 0.007685643
+#>  1000        5           1.0        0 0.01139962  0.008772863 0.005644974
+#>  mean_lower mean_upper
+#>    1.020316   1.033873
+#>    1.048788   1.060188
+#> 
+#> n_usable:      samples that gave bounds; the other columns use only these
+#> excludes_null: share of samples whose bounds do not contain 1. It is
+#>                not statistical power: it can be high when the true effect is 1.
+#> coverage:      share of samples whose bounds contain the true effect
+#> 
+#> Smallest tested sample size with median width <= 0.3: n = 500 (5 usable samples)
+#> 
+#> ====================================================================== 
+#> Use plot() to see the curves
+#> ====================================================================== 
+#> 
 plot(result)
-} # }
+
+# }
 ```

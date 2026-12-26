@@ -86,20 +86,17 @@ region may be non-informative (Sn + Sp &lt;= 1).</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-sn-range">sn0_range<a class="anchor" aria-label="anchor" href="#arg-sn-range"></a></dt>
-<dd><p>Numeric vector of length 2: [min, max] for baseline sensitivity</p></dd>
+<dl><dt id="arg-sn-range-sp-range">sn0_range, sp0_range<a class="anchor" aria-label="anchor" href="#arg-sn-range-sp-range"></a></dt>
+<dd><p>Numeric vectors of length 2, c(min, max), for baseline
+sensitivity and specificity (when Y=0). Both values must lie in [0, 1], with min
+less than max; to fix a value, use a very narrow range.</p></dd>
 
 
-<dt id="arg-sp-range">sp0_range<a class="anchor" aria-label="anchor" href="#arg-sp-range"></a></dt>
-<dd><p>Numeric vector of length 2: [min, max] for baseline specificity</p></dd>
-
-
-<dt id="arg-psi-sn-range">psi_sn_range<a class="anchor" aria-label="anchor" href="#arg-psi-sn-range"></a></dt>
-<dd><p>Numeric vector of length 2: [min, max] for sensitivity OR</p></dd>
-
-
-<dt id="arg-psi-sp-range">psi_sp_range<a class="anchor" aria-label="anchor" href="#arg-psi-sp-range"></a></dt>
-<dd><p>Numeric vector of length 2: [min, max] for specificity OR</p></dd>
+<dt id="arg-psi-sn-range-psi-sp-range">psi_sn_range, psi_sp_range<a class="anchor" aria-label="anchor" href="#arg-psi-sn-range-psi-sp-range"></a></dt>
+<dd><p>Numeric vectors of length 2, c(min, max), for the
+odds ratios that make sensitivity and specificity depend on Y. Both must be
+positive; min and max may be equal, and <code>c(1, 1)</code> means no dependence on Y.
+<code><a href="bound_ne.html">bound_ne</a></code> defines them.</p></dd>
 
 </dl></div>
     <div class="section level2">

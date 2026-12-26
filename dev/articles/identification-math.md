@@ -2,10 +2,11 @@
 
 ## Overview
 
-`medrobust` derives partial-identification bounds for natural direct and
-indirect effects (NDE/NIE) when the mediator $`M`$ or the exposure $`A`$
-is subject to **differential misclassification** — measurement error
-whose sensitivity/specificity depend on the outcome $`Y`$. This vignette
+`medrobust` derives partial-identification bounds (Manski, 2003) for
+natural direct and indirect effects (NDE/NIE; Pearl, 2001; VanderWeele,
+2015) when the mediator $`M`$ or the exposure $`A`$ is subject to
+**differential misclassification** — measurement error whose
+sensitivity/specificity depend on the outcome $`Y`$. This vignette
 documents the identification mathematics the package implements:
 
 1.  the target estimand and its **g-computation**;
@@ -22,7 +23,7 @@ verification evidence behind them.
 For binary $`A`$, $`M`$, $`Y`$ with confounders $`C`$, the natural
 effects compare three counterfactual outcome means $`E[Y(a, M(a'))]`$.
 The mediator is binary, so the inner expectation over $`M`$ is exact,
-and we average over $`C`$:
+and we average over $`C`$ (VanderWeele, 2015):
 
 ``` math
 E[Y(a, M(a'))]
@@ -83,7 +84,9 @@ $`z_1=\pi(1-g_1)`$, $`z_0=(1-\pi)(1-g_0)`$ (the $`Y=0`$ block):
 = \begin{pmatrix}P_{01}\\ P_{00}\end{pmatrix},
 ```
 
-where $`P_{ym^*}=P(Y=y, M^*=m^*\mid a,c)`$. Each block is solvable iff
+where $`P_{ym^*}=P(Y=y, M^*=m^*\mid a,c)`$. This is the matrix
+correction for misclassification (Barron, 1977), applied within each
+outcome stratum. Each block is solvable iff
 
 ``` math
 \det(A_y) = Sn_y + Sp_y - 1 \neq 0.
@@ -278,8 +281,19 @@ effect.
 
 ## References
 
-- Tofighi, D. (2025). *Partial identification under differential
-  misclassification.* (In preparation.)
+- Barron, B. A. (1977). The effects of misclassification on the
+  estimation of relative risk. *Biometrics*, **33**(2), 414–418.
+  <https://doi.org/10.2307/2529795>
+- Imbens, G. W., & Manski, C. F. (2004). Confidence intervals for
+  partially identified parameters. *Econometrica*, **72**(6), 1845–1857.
+  <https://doi.org/10.1111/j.1468-0262.2004.00555.x>
 - Manski, C. F. (2003). *Partial Identification of Probability
-  Distributions.*
-- VanderWeele, T. J. (2015). *Explanation in Causal Inference.*
+  Distributions.* Springer.
+- Pearl, J. (2001). Direct and indirect effects. *Proceedings of the
+  17th Conference on Uncertainty in Artificial Intelligence*, 411–420.
+  Reprinted in 2022: <https://doi.org/10.1145/3501714.3501736>
+- Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal
+  Mediation Effects Under Differential Misclassification of the
+  Mediator. *Manuscript in preparation.* (Misclassified mediator only.)
+- VanderWeele, T. J. (2015). *Explanation in Causal Inference: Methods
+  for Mediation and Interaction.* Oxford University Press.
