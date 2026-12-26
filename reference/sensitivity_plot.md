@@ -80,8 +80,15 @@ The function creates different plot types to visualize sensitivity
 analysis:
 
 **Bounds plot**: Shows how the lower and upper bounds vary as a function
-of one sensitivity parameter, with other parameters held fixed or
-averaged.
+of one sensitivity parameter. At each value, the band runs from the
+lowest to the highest effect among the compatible sets, over all values
+of the other parameters. The searches `"lhs"` (the default) and
+`"sobol"` of
+[`bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+use each value only once, so neighboring values are grouped (at most 20
+groups) and the band is drawn in steps; the caption says so. The band
+covers only the points evaluated, so the full bounds at a value can be
+wider. Use `grid_method = "regular"` for a band at exact values.
 
 **Heatmap**: Shows the width of the identification region (upper -
 lower) as a function of two sensitivity parameters simultaneously.
@@ -169,7 +176,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.55 seconds
+#> Time elapsed: 2.87 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

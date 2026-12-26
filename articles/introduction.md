@@ -771,8 +771,10 @@ Figure 3: Bounds vs. baseline sensitivity (sn0)
 
 These plots show:
 
-- **Ribbons**: Range of bounds across all compatible parameter sets for
-  each parameter value
+- **Ribbons**: Lowest to highest effect across the compatible parameter
+  sets at each parameter value. The default search uses each value only
+  once, so neighboring values are grouped and the ribbon is drawn in
+  steps
 - **Dashed lines**: Upper and lower bounds
 - **Horizontal lines**: Naive estimates (assuming no misclassification)
   and null values

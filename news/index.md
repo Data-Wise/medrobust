@@ -23,6 +23,14 @@
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) did before.
   On the RR scale [`summary()`](https://rdrr.io/r/base/summary.html)
   says that they are odds ratios.
+- [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
+  now draws a band with a width for the searches that use each parameter
+  value once: `"lhs"` (the default) and `"sobol"`
+  ([\#67](https://github.com/data-wise/medrobust/issues/67)). It drew a
+  jagged line of zero width, because it took the lowest and highest
+  effect at each exact value. It now groups neighboring values, at most
+  20 groups, and the caption says so. Plots of a `"regular"` or
+  `"adaptive"` search are unchanged.
 
 ### Documentation
 
