@@ -27,7 +27,7 @@ vignette: >
 
 The `medrobust` package provides tools for bounding causal mediation effects when variables are mismeasured. To demonstrate these methods, the package includes (or allows you to generate) a synthetic dataset based on the **Health Effects of Arsenic Longitudinal Study (HEALS)**.
 
-This vignette explains the logic, sources, and code used to generate this dataset. The true exposure is included, so the effect of differential recall on an estimate can be seen directly. The data cannot be used for bounds; see the last section.
+This vignette explains the logic, sources, and code used to generate this dataset. The true exposure is included, so the effect of differential recall on an estimate can be seen directly. The data are not suited to bounds; see below.
 
 ## Data Logic and Sources
 
@@ -112,7 +112,7 @@ generate_heals_data <- function(N = 450, seed = 2025) {
   M <- rbinom(N, 1, probs_M)
 
   # Outcome (Y): CVD
-  # Linked to True Arsenic (Argos et al. 2010) and Mediator
+  # Linked to True Arsenic (Chen et al. 2011) and Mediator
   # True NDE target OR approx 1.68
   logits_Y <- -5.8 + 0.5 * A_true + 0.6 * M + 0.08 * age + 0.5 * smoking + 0.1 * male
   probs_Y <- 1 / (1 + exp(-logits_Y))
@@ -206,12 +206,13 @@ cat(sprintf("True Arsenic Exposure: %.1f%%\n", 100 * mean(heals_data$A_true)))
 cat(sprintf("Inflammation (sVCAM-1): %.1f%%\n", 100 * mean(heals_data$M)))
 ```
 
-## Not for computing bounds
+## Not suited to bounds
 
-`bound_ne()` gives no bounds for these data. With any of the confounders, some cells have
-fewer than the 5 rows needed. Without confounders, no parameter set we tried was compatible,
-because all cases with an elevated mediator report exposure. For bounds with a misclassified
-exposure, see the [NHANES example](nhanes_pa-bounds.html).
+These data are too small for `bound_ne()`. With the confounders as supplied, some cells have
+fewer than the 5 rows needed. Without confounders, parameter sets are compatible only when the
+sensitivity in cases is almost exactly 1, because all cases with an elevated mediator report
+exposure, and the bounds are then very wide. For bounds with a misclassified exposure, see the
+[NHANES example](nhanes_pa-bounds.html).
 
 ## Saving the Dataset
 

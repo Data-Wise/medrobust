@@ -31,8 +31,8 @@ An S7 object of class \code{falsification_summary}. Read its properties with
   \item{n_evaluated, n_compatible, n_falsified}{Numbers of parameter sets}
   \item{by_parameter}{Parameter-specific falsification rates (if by_parameter=TRUE)}
   \item{joint_falsification}{2D falsification patterns}
-  \item{most_constrained, least_constrained}{The two parameters with the highest and
-    the lowest mean falsification rate over the bins; empty when all means are
+  \item{most_constrained, least_constrained}{Up to two parameters each, with the highest
+    and the lowest mean falsification rate over the bins; empty when all means are
     equal. They are always equal for the default search of \code{\link{bound_ne}} when
     \code{n_bins} divides the number of evaluated sets, because each bin then holds
     as many sets. Compare the rates across the bins in \code{by_parameter} instead}

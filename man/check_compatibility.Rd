@@ -79,8 +79,8 @@ with the observed data by checking testable implications. Returns detailed
 diagnostics about which constraints are satisfied or violated.
 }
 \details{
-The testable implications are derived in the article at
-\url{https://data-wise.github.io/medrobust/articles/identification-math.html}.
+The testable implications are described in the article at
+\url{https://data-wise.github.io/medrobust/articles/methodology.html}.
 For mediator misclassification, it checks whether the
 observed data can be explained by any true causal parameters given the specified
 misclassification mechanism. For exposure misclassification, it checks the

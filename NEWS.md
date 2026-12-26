@@ -112,13 +112,13 @@
 * `?bound_ne` now states the default sensitivity region, the data requirements, the
   definitions of the effects and the assumptions. `?simulate_dm_data` says that
   `baseline_M` and `baseline_Y` are log-odds, not probabilities. `?heals_data` gives
-  the effects the data show and says that they cannot be used for bounds.
+  the effects the data show and says that they are not suited to bounds.
 * Return values are described as S7 objects with their actual properties. The
   bootstrap functions, `extract_falsified_region()` and the plot and summary methods
   have examples, and internal functions no longer have help pages.
 * `falsification_summary()` ranks no parameters when all have the same mean rate, as
-  they do for the default search with the default number of bins. It listed the same
-  parameter as both most and least constrained.
+  they do for the default search with the default number of bins. A parameter is no longer listed as
+  both most and least constrained.
 * The website now has two parts: the released version at
   <https://data-wise.github.io/medrobust/> and the development version under
   [/dev/](https://data-wise.github.io/medrobust/dev/). Development functions used to

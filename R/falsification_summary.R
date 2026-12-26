@@ -20,8 +20,8 @@
 #'   \item{n_evaluated, n_compatible, n_falsified}{Numbers of parameter sets}
 #'   \item{by_parameter}{Parameter-specific falsification rates (if by_parameter=TRUE)}
 #'   \item{joint_falsification}{2D falsification patterns}
-#'   \item{most_constrained, least_constrained}{The two parameters with the highest and
-#'     the lowest mean falsification rate over the bins; empty when all means are
+#'   \item{most_constrained, least_constrained}{Up to two parameters each, with the highest
+#'     and the lowest mean falsification rate over the bins; empty when all means are
 #'     equal. They are always equal for the default search of \code{\link{bound_ne}} when
 #'     \code{n_bins} divides the number of evaluated sets, because each bin then holds
 #'     as many sets. Compare the rates across the bins in \code{by_parameter} instead}
@@ -118,11 +118,13 @@ falsification_summary <- function(bounds_object,
     avg_falsif <- sapply(param_falsif, function(x) {
       mean(x$falsification_rate, na.rm = TRUE)
     })
-    # No ranking when all rates are equal, up to rounding
-    if (diff(range(avg_falsif)) > 1e-8) {
-      most_constrained <- names(sort(avg_falsif, decreasing = TRUE))[1:2]
-      least_constrained <- names(sort(avg_falsif, decreasing = FALSE))[1:2]
-    }
+    # Equal rates, up to rounding, are not ranked, and no parameter is in both
+    avg_falsif <- round(avg_falsif, 8)
+    most_constrained <- head(names(sort(avg_falsif[avg_falsif > min(avg_falsif)],
+                                        decreasing = TRUE)), 2)
+    least_constrained <- setdiff(
+      head(names(sort(avg_falsif[avg_falsif < max(avg_falsif)])), 2), most_constrained
+    )
   }
 
   # Joint falsification patterns (2D)

@@ -22,10 +22,11 @@
 #' }
 #'
 #' @details
-#' The data show how differential recall inflates an effect estimate. They cannot be
-#' used for bounds: with any confounder some cells have too few rows, and without
-#' confounders no parameter set we tried was compatible, because all cases with
-#' an elevated mediator report exposure. For bounds with a misclassified exposure
+#' The data show how differential recall inflates an effect estimate. They are
+#' not suited to bounds. With the confounders as supplied, some cells have too few rows.
+#' Without confounders, parameter sets are compatible only when the sensitivity in cases
+#' is almost exactly 1, because all cases with an elevated mediator report exposure,
+#' and the bounds are then very wide. For bounds with a misclassified exposure
 #' use \code{\link{nhanes_pa}}.
 #'
 #' @section Data generation:

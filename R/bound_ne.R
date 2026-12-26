@@ -149,7 +149,8 @@
 #' numbers, logical values, text or a factor with these labels. Rows with a missing
 #' value in any model variable are removed. There is a warning for the exposure,
 #' mediator and outcome, but none for the confounders; \code{bounds@data_summary$n} gives
-#' the number of rows used.
+#' the number of rows used. If missing values of a factor confounder are a level of their
+#' own (see \code{\link{addNA}}), those rows are kept as a group.
 #'
 #' @section Effects and assumptions:
 #' With Y(a, M(a')) the outcome under exposure a and the mediator value under exposure
