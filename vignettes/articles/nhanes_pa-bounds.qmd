@@ -1,146 +1,182 @@
 ---
-title: "Worked example: bounds for a differentially misclassified exposure (physical inactivity)"
+title: "Worked Example: A Misclassified Exposure (Physical Inactivity)"
 author: "Davood Tofighi, Ph.D."
-date: "2026-09-26"
-description: "Worked example: bounds on direct and indirect effects when the exposure, self-reported physical inactivity in NHANES, is misclassified."
+date: "2026-12-26"
+description: "Bounds on direct and indirect associations of self-reported inactivity with cardiovascular disease in NHANES, for increasing dependence of the reporting error on the outcome."
 format:
   html:
     toc: true
     toc-depth: 3
     code-fold: false
-    code-tools: true
-    theme: cosmo
-    highlight-style: github
-    df-print: paged
 execute:
   eval: true
   echo: true
 vignette: >
-  %\VignetteIndexEntry{Worked example: bounds for a differentially misclassified exposure (physical inactivity)}
+  %\VignetteIndexEntry{Worked Example: A Misclassified Exposure (Physical Inactivity)}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
 ## The question
 
-Does **systemic inflammation** mediate the association between **physical inactivity**
-and **prevalent cardiovascular disease (CVD)**? Here the *exposure* is the problem
-variable: self-reported physical inactivity has no biomarker, relies on participant
-report, and its reporting accuracy plausibly depends on health status --- a
-*differentially misclassified* binary exposure. The mediator (laboratory hs-CRP) is, by
-contrast, measured without error. With no validation data, the natural direct (NDE) and
-indirect (NIE) effects are not point-identified --- but `medrobust` returns a **range
-of compatible effects** over a transparent sensitivity region, plus an Imbens--Manski confidence
-interval.
+Is **inflammation** part of the link between **physical inactivity** and **cardiovascular disease**?
+Activity is self-reported, and people with heart disease may report it differently. That is
+*differential misclassification of the exposure*. Inflammation is measured in the laboratory (hs-CRP)
+and treated as correct.
 
-This is the exposure-side mirror of the [gesthtn article](gesthtn-bounds.html), which instead
-misclassifies the *mediator*. The only structural change to the estimator call is
-`misclassified_variable = "exposure"`.
+We do not know how strongly reporting depends on disease. So we repeat the analysis while allowing more
+and more dependence, and see when the conclusion changes.
 
-```{r setup}
+```{r}
+#| label: setup
 library(medrobust)
 data("nhanes_pa")
-# A_star: self-reported inactivity (misclassified) | M: hs-CRP >= 3 mg/L (lab, error-free)
-# Y: prevalent CVD                                  | C1/C2/C3: age>=50, female, obese
-table(A_star = nhanes_pa$A_star, Y = nhanes_pa$Y)
 ```
 
-## A naive analysis (treats the surrogate as truth)
+| Variable | Meaning |
+|---|---|
+| `A_star` | less than 150 minutes of leisure-time activity a week, **by self-report** |
+| `M` | hs-CRP of 3 mg/L or more |
+| `Y` | ever told of coronary heart disease, angina, heart attack or stroke |
+| `C1`, `C2`, `C3` | aged 50 or older, female, obese |
 
-We compute the OR-scale natural effects from a no-interaction logistic
-specification, treating self-reported inactivity `A_star` as if it were the true
-exposure (the VanderWeele closed form, evaluated across the three confounders).
-
-```{r naive}
-Cnames <- c("C1", "C2", "C3")
-fM <- glm(reformulate(c("A_star", Cnames), "M"), data = nhanes_pa, family = binomial())
-fY <- glm(reformulate(c("A_star", "M", Cnames), "Y"), data = nhanes_pa, family = binomial())
-
-bA <- coef(fM)[["A_star"]]; b0 <- coef(fM)[[1]]
-tA <- coef(fY)[["A_star"]]; tM <- coef(fY)[["M"]]
-base <- b0 + sum(coef(fM)[Cnames] * colMeans(nhanes_pa[Cnames]))   # b0 + bC . Cbar
-lin  <- base + bA
-naive_NDE <- exp(tA)
-naive_NIE <- ((1 + exp(base)) * (1 + exp(tM + lin))) /
-             ((1 + exp(lin))  * (1 + exp(tM + base)))
-round(c(naive_NDE_OR = naive_NDE, naive_NIE_OR = naive_NIE), 3)
+```{r}
+#| label: cells
+cells <- aggregate(A_star ~ M + Y + C1 + C2 + C3, nhanes_pa,
+                   function(a) c(n = length(a), inactive = sum(a)))
+head(cells[order(cells$A_star[, "n"]), ], 3)  # smallest cells
 ```
 
 ## The sensitivity region
 
-With no validation data we posit *plausible* accuracy for self-reported inactivity:
-sensitivity and specificity each in `[0.80, 0.95]`. The differential parameter
-$\psi_{Sn} > 1$ allows reporting accuracy to depend on the outcome (respondents with
-CVD may report activity differently). We sweep the differential ceiling
-$\psi_{Sn} \in \{1, 1.5, 2, 3\}$ --- non-differential through moderate differential
-reporting.
+We assume sensitivity and specificity of 0.80 to 0.95 among people without the disease. These values are
+an assumption for illustration, not taken from a validation study. The first region has no dependence on
+disease (`psi_sn` = 1). In the next two, people with the disease report inactivity more accurately, with
+`psi_sn` up to 2 and 3. The last also allows the opposite, down to 1/3. Specificity does not depend on
+disease in any of them; that is another assumption.
 
-## Partial-identification bounds as psi_sn grows
+## The bounds
 
-```{r bounds}
-# The Imbens-Manski interval uses a bootstrap for the endpoint standard errors;
-# seed it so the table (and the reading below) is reproducible.
-set.seed(2026)
-fmt <- function(x) sprintf("%.3f", x)
-rows <- list()
-for (psi in c(1.0, 1.5, 2.0, 3.0)) {
-  region <- sensitivity_region(
-    sn0_range    = c(0.80, 0.95),
-    sp0_range    = c(0.80, 0.95),
-    psi_sn_range = c(1.0, psi),
-    psi_sp_range = c(1.0, 1.0)
-  )
-  b <- tryCatch(bound_ne(
-    data = nhanes_pa, exposure = "A_star", mediator = "M", outcome = "Y",
-    confounders = Cnames, misclassified_variable = "exposure",
-    sensitivity_region = region, n_grid = 50, effect_scale = "OR",
-    confidence_level = 0.95, ci_method = "analytic",
-    verbose = FALSE, use_adaptive_grid = TRUE
-  ), error = function(e) { message("psi ", psi, " failed: ", conditionMessage(e)); NULL })
-  if (is.null(b)) next
-  ci  <- b@analytic_ci
-  cig <- function(eff, k) {
-    v <- tryCatch(ci[[eff]][[k]], error = function(e) NA_real_)
-    if (is.null(v) || !length(v)) NA_real_ else as.numeric(v[[1]])
+For each region we combine the default search with one that covers the edges:
+
+```{r}
+#| label: bounds
+#| warning: false
+set.seed(2026)  # for the resampling behind the confidence intervals
+confounders <- c("C1", "C2", "C3")
+fits <- lapply(list(c(1, 1), c(1, 2), c(1, 3), c(1 / 3, 3)), function(psi) {
+  run <- function(...) {
+    bound_ne(
+      data = nhanes_pa, exposure = "A_star", mediator = "M", outcome = "Y",
+      confounders = confounders, misclassified_variable = "exposure",
+      sensitivity_region = sensitivity_region(
+        sn0_range = c(0.80, 0.95), sp0_range = c(0.80, 0.95),
+        psi_sn_range = psi, psi_sp_range = c(1, 1)
+      ),
+      verbose = FALSE, ...
+    )
   }
-  rows[[length(rows) + 1]] <- data.frame(
-    psi_sn = psi,
-    NDE_L = b@NDE_lower, NDE_U = b@NDE_upper,
-    NDE_ciL = cig("NDE", "ci_lower"), NDE_ciU = cig("NDE", "ci_upper"),
-    NIE_L = b@NIE_lower, NIE_U = b@NIE_upper,
-    NIE_ciL = cig("NIE", "ci_lower"), NIE_ciU = cig("NIE", "ci_upper")
+  list(psi = psi, default = run(ci_method = "analytic"),
+       edges = run(grid_method = "regular", n_grid = 10))
+})
+
+bounds <- do.call(rbind, lapply(fits, function(f) {
+  data.frame(
+    psi_sn = paste(round(f$psi, 2), collapse = " to "),
+    NDE_lower = min(f$default@NDE_lower, f$edges@NDE_lower),
+    NDE_upper = max(f$default@NDE_upper, f$edges@NDE_upper),
+    NIE_lower = min(f$default@NIE_lower, f$edges@NIE_lower),
+    NIE_upper = max(f$default@NIE_upper, f$edges@NIE_upper),
+    falsified = f$default@falsified_proportion
   )
-}
-res <- do.call(rbind, rows)
-res
+}))
+# Each region contains the one before, so its limits are at least as wide
+for (v in c("NDE_lower", "NIE_lower")) bounds[[v]] <- cummin(bounds[[v]])
+for (v in c("NDE_upper", "NIE_upper")) bounds[[v]] <- cummax(bounds[[v]])
+
+naive <- fits[[1]]$default@naive_estimates
+data.frame(bounds[1], round(bounds[-1], 3))
+round(c(naive_NDE = naive$nde, naive_NIE = naive$nie), 3)
 ```
+
+All effects are odds ratios. `falsified` is the share of parameter sets the data contradict.
+
+**One very small cell drives that share:**
+
+```{r}
+#| label: highest-share
+cells$share <- cells$A_star[, "inactive"] / cells$A_star[, "n"]
+head(cells[order(-cells$share), ], 2)  # highest shares reporting inactivity
+```
+
+Of the 11 people with the disease who are under 50, male, not obese and have low hs-CRP, 10 report
+inactivity. That rate, 0.91, cannot exceed the sensitivity, so
+without dependence on disease every sensitivity below 0.91 is ruled out. The check ignores sampling
+error, and one person more or less would change it. The bounds may therefore be too narrow, most of all
+in the first region.
+
+```{r}
+#| label: fig-sensitivity
+#| fig-cap: "Direct effect for psi_sn from 1/3 to 3 (default search)"
+#| fig-alt: "Bounds of the direct effect along psi_sn. Below 1 the band runs from 1.72 to 2.32. It falls as psi_sn grows, to about 0.82 to 1.42 at 3, and its lower limit reaches 1 near 2. The naive estimate, 1.58, lies below the band for psi_sn under 1 and above it from about 1.5."
+#| fig-width: 7
+#| fig-height: 4.5
+sensitivity_plot(fits[[4]]$default, param = "psi_sn", effect = "NDE")
+```
+
+## Can we trust the confidence intervals?
+
+Here we cannot. They rest on resampled data, and most resamples contradict the parameter sets that give
+the bounds:
+
+```{r}
+#| label: resamples
+used <- do.call(rbind, lapply(fits, function(f) {
+  ci <- f$default@analytic_ci
+  data.frame(
+    psi_sn = paste(round(f$psi, 2), collapse = " to "),
+    NDE_lower = ci$NDE[["n_used_lower"]], NDE_upper = ci$NDE[["n_used_upper"]],
+    NIE_lower = ci$NIE[["n_used_lower"]], NIE_upper = ci$NIE[["n_used_upper"]]
+  )
+}))
+used  # resamples used, of 200
+```
+
+At most `r max(used[-1])` of 200 were usable, and in one case only `r min(used[-1])`. Intervals from so few resamples are probably too
+narrow and change with the seed, so we do not report them. The bounds say what
+misclassification can do; how much chance adds is not settled by this analysis.
 
 ## Reading the result
 
-Read down the $\psi_{Sn}$ column, first the identified sets, then the intervals.
+**If reporting does not depend on disease**, the bounds for the direct effect lie *above* the naive
+estimate of `r sprintf("%.2f", naive$nde)`: here ignoring the misclassification makes the association look too small.
 
-**Direct effect.** At **non-differential to mild** reporting error
-($\psi_{Sn} \le 1.5$) the NDE identified set lies well above 1 (lower bound about 1.44 or
-higher): the direct effect of inactivity on CVD is **robust** to that much
-misclassification. As the differential ceiling rises, the lower bound falls fast --- to
-about 1.00 at $\psi_{Sn} = 2$ and below 1 at $\psi_{Sn} = 3$ --- so once reporting
-accuracy may depend strongly on the outcome, the data can no longer rule out a null direct
-effect. The Imbens--Manski interval adds sampling uncertainty: it excludes 1 at
-$\psi_{Sn} = 1$, its lower limit sits near 1 at $\psi_{Sn} = 1.5$ (above 1 in this run,
-but close enough that another bootstrap seed can move it below), and it covers 1 from
-$\psi_{Sn} = 2$ on.
+**As the dependence grows, the direct effect becomes uncertain.** Its lower limit falls from
+`r sprintf("%.2f", bounds$NDE_lower[1])` to `r sprintf("%.2f", bounds$NDE_lower[2])` when the odds of reporting inactivity correctly may be twice as high in people with
+the disease, and to `r sprintf("%.2f", bounds$NDE_lower[3])` when they may be three times as high. At that point a higher rate of reported
+inactivity among people with heart disease could be a matter of reporting alone.
 
-**Indirect effect.** The NIE (mediated through hs-CRP) is **small**: its identified set
-stays just above 1 at every $\psi_{Sn}$ (OR about 1.015 to 1.023), so misclassification
-of the exposure barely moves it. Its Imbens--Manski interval, however, has a lower limit of
-about 1.00 throughout, so sampling uncertainty cannot rule out a null indirect effect ---
-inflammation carries little of the total association in this cross-section.
+**If people with the disease report inactivity less accurately**, the direct effect could also be larger
+than any of this suggests: the upper limit rises to `r sprintf("%.2f", bounds$NDE_upper[4])`.
 
-The lesson mirrors `gesthtn` from the other side: a naive point estimate that treats the
-self-report as truth overstates certainty, while the bounds make the
-robustness-to-misclassification claim explicit and falsifiable.
+**The indirect effect is very small in all four regions**: between `r sprintf("%.3f", min(bounds$NIE_lower))` and `r sprintf("%.3f", max(bounds$NIE_upper))`. Misclassification of
+this kind barely moves it.
 
-> Note: `nhanes_pa` ships the full pooled complete-case sample (no random subsampling),
-> regenerate it from
-> `system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")`. Widen
-> `sn0_range`/`sp0_range` to probe less certainty about the reporting mechanism.
+## What the bounds do not cover
+
+- **Time order.** Everything was measured at one time. Heart disease can cause inactivity and raise
+  hs-CRP, so these are associations, not effects of inactivity.
+- **Confounding.** We adjust for three yes/no variables only. Obesity may also be a result of inactivity.
+- **Survey design.** The analysis does not use the NHANES weights, so it describes this sample, not the
+  United States population.
+- **Other error.** The disease is also self-reported, and the method assumes it is correct.
+
+The data are all complete cases from NHANES 2015 to 2018;
+`system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")` shows how they were made.
+
+## References
+
+- Centers for Disease Control and Prevention. *National Health and Nutrition Examination Survey*,
+  2015–2016 and 2017–2018. <https://www.cdc.gov/nchs/nhanes/>
+- Imbens, G. W., & Manski, C. F. (2004). Confidence intervals for partially identified parameters.
+  *Econometrica*, 72(6), 1845–1857. <https://doi.org/10.1111/j.1468-0262.2004.00555.x>

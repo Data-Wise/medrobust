@@ -200,6 +200,8 @@ help(package = "medrobust")
 Long-form articles are published on the [package website](https://data-wise.github.io/medrobust/articles/) (they are not installed as vignettes):
 
 - [Getting Started with medrobust](https://data-wise.github.io/medrobust/articles/introduction.html)
+- [Choose a Sensitivity Region and Report the Result](https://data-wise.github.io/medrobust/articles/sensitivity-region.html)
+- [Troubleshooting: No Bounds, NA and Warnings](https://data-wise.github.io/medrobust/articles/troubleshooting.html)
 - [Methodology: Partial Identification Under Differential Misclassification](https://data-wise.github.io/medrobust/articles/methodology.html)
 - [Identification Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html)
 - [Worked example: misclassified mediator (gestational hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html)
