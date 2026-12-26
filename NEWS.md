@@ -2,8 +2,60 @@
 
 * S7 property access now works under the declared R 4.1 minimum.
 
+## Results that change
+
+* `bound_ci()` takes `misclassified_variable` and `confounders` from the fitted object, and
+  both can be omitted. Omitting `misclassified_variable` used to select the exposure
+  method, also for a mediator fit, so the standard errors and the interval were wrong
+  without a message. A value that contradicts the fit is now an error. Intervals
+  from `bound_ne(ci_method = "analytic")` were not affected.
+* `grid_method = "sobol"` now reaches the whole sensitivity region. It used the bases 3, 4,
+  5 and 6, which have common factors, so its columns were linked and large parts of the
+  region were never searched at any `n_grid`. It now uses 2, 3, 5 and 7. This changes the
+  bounds of `"sobol"`, and of `"auto"` when it selects that search.
+* `power_analysis()` no longer reports "power". It counted samples whose estimated bounds
+  exclude 1, without a confidence interval, so the number was high even when the true
+  effect was 1, and `alpha` was never used.
+    * The column `power` of the result is now `excludes_null`, and the new column
+      `n_usable` counts the simulated samples that gave bounds.
+    * The recommended sample size for a target power is gone, with the
+      properties `@target_power` and `@recommended_n_power`.
+    * `alpha` and `target_power` are deprecated: they have no effect and give a warning.
+    * The default `sample_sizes` is `seq(500, 2500, by = 500)`. At 100 and 200, part
+      of the old default, many samples can have a cell with too few rows, above all when the
+      exposure is misclassified.
+    * A sample size without any usable sample no longer turns the sample size for
+      `target_width` into `NA`.
+
+* `bound_ci()` removes rows with missing values, as `bound_ne()` does. A missing confounder
+  value made the interval `NA` or too narrow, also with `ci_method = "analytic"`. It
+  stops when the data or the column names do not match the fit.
+
+## New messages
+
+* `bound_ci()` returns the number of resamples behind each endpoint (`n_used_lower` and
+  `n_used_upper`) and warns when more than 10% could not be used (part of #31). Resamples that
+  falsify the parameter set of a bound were dropped without a message. The warning
+  also appears for `bound_ne(ci_method = "analytic")`, which now says so too if the
+  intervals cannot be computed.
+* `bound_ne()` warns that `cache`, `cache_dir` and `stratify_by` have no effect. They never
+  did, except that `stratify_by` removed the rows in which that variable was missing;
+  it no longer does.
+* `sensitivity_plot()` stops for `plot_type = "heatmap"` and `"contour"`, which gave an empty
+  plot, and for more than one `param`. It warns that `color_scheme` and extra
+  arguments have no effect.
+* `simulate_dm_data()` warns about parameter names it does not use, such as `p_A`.
+
 ## Bug fixes
 
+* `simulate_dm_data()` gave `NaN` true effects when `confounder_params` named only some of
+  its elements. The others now get their documented defaults there too.
+* The figure of `falsification_summary()` keeps room for its panels at ordinary sizes; the
+  four parameter panels had no height. Its subtitle explains the white and gray tiles.
+* `plot()` of a `power_analysis()` result no longer prints a `TableGrob` block, and its
+  labels are no longer cut off.
+* The progress message of `bound_ne()` gives the number of parameter sets the search
+  evaluates. It printed `n_grid^4` for every search.
 * `sensitivity_plot()` now draws the naive estimates, and `summary()` of a
   `bound_ne()` result prints them (#66). Both looked them up under the wrong
   names, so the lines and the numbers were left out without a message.

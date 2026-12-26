@@ -840,7 +840,7 @@ method(print, power_analysis_result) <- function(x, ...) {
   
   cat("\n")
   cat(strrep("=", 70), "\n")
-  cat("POWER ANALYSIS RESULTS\n")
+  cat("SIMULATED BOUNDS BY SAMPLE SIZE\n")
   cat(strrep("=", 70), "\n\n")
   
   cat("Effect:", x@simulation_params$effect, "\n")
@@ -849,34 +849,28 @@ method(print, power_analysis_result) <- function(x, ...) {
       tools::toTitleCase(x@simulation_params$misclass_type), "\n\n")
   
   cat(strrep("-", 70), "\n")
-  cat("POWER CURVE\n")
+  cat("RESULTS\n")
   cat(strrep("-", 70), "\n\n")
   
   print(x@power_curve, row.names = FALSE)
   
-  cat("\n")
-  cat(strrep("-", 70), "\n")
-  cat("RECOMMENDATIONS\n")
-  cat(strrep("-", 70), "\n\n")
-  
-  if (!is.na(x@recommended_n_power)) {
-    cat("To achieve power >=", x@target_power, ":\n")
-    cat("  Recommended sample size: n =", x@recommended_n_power, "\n\n")
-  } else {
-    cat("Target power", x@target_power, "not achieved at any tested sample size\n")
-    cat("  Consider: larger sample sizes or stronger effects\n\n")
-  }
+  cat("\nn_usable:      samples that gave bounds; the other columns use only these\n")
+  cat("excludes_null: share of samples whose bounds do not contain 1. It is\n")
+  cat("               not statistical power: it can be high when the true effect is 1.\n")
+  cat("coverage:      share of samples whose bounds contain the true effect\n\n")
   
   if (!is.null(x@target_width) && !is.na(x@recommended_n_width)) {
-    cat("To achieve bound width <=", x@target_width, ":\n")
-    cat("  Recommended sample size: n =", x@recommended_n_width, "\n\n")
+    cat("Smallest tested sample size with median width <= ", x@target_width, ": n = ",
+        x@recommended_n_width, " (",
+        x@power_curve$n_usable[match(x@recommended_n_width, x@power_curve$n)],
+        " usable samples)\n\n", sep = "")
   } else if (!is.null(x@target_width)) {
-    cat("Target width", x@target_width, "not achieved at any tested sample size\n")
+    cat("Median width was above", x@target_width, "at every tested sample size\n")
     cat("  Consider: larger sample sizes or narrower sensitivity region\n\n")
   }
   
   cat(strrep("=", 70), "\n")
-  cat("Use plot() to visualize power and width curves\n")
+  cat("Use plot() to see the curves\n")
   cat(strrep("=", 70), "\n\n")
   
   invisible(x)
@@ -897,20 +891,17 @@ method(plot, power_analysis_result) <- function(x, ...) {
     stop("ggplot2 required for plotting")
   }
   
-  # Power curve
+  # Share of samples whose bounds exclude no effect
   p1 <- ggplot2::ggplot(x@power_curve, 
-                       ggplot2::aes(x = n, y = power)) +
+                       ggplot2::aes(x = n, y = excludes_null)) +
     ggplot2::geom_line(linewidth = 1, color = "steelblue") +
     ggplot2::geom_point(size = 3, color = "steelblue") +
-    ggplot2::geom_hline(yintercept = x@target_power, 
-                       linetype = "dashed", color = "red") +
     ggplot2::scale_y_continuous(limits = c(0, 1), 
                                labels = function(x) paste0(100*x, "%")) +
     ggplot2::labs(
-      title = "Power Curve",
-      subtitle = paste("Target power =", x@target_power),
+      title = "Bounds exclude no effect (not statistical power)",
       x = "Sample Size",
-      y = "Power (Proportion Rejecting Null)"
+      y = "Samples"
     ) +
     ggplot2::theme_bw()
   
@@ -923,10 +914,10 @@ method(plot, power_analysis_result) <- function(x, ...) {
                                      ymax = median_width + sd_width),
                         alpha = 0.2, fill = "coral") +
     ggplot2::labs(
-      title = "Bound Width",
-      subtitle = "Median +/- SD across simulations",
+      title = paste("Width of the", x@simulation_params$effect,
+                    "bounds: median +/- SD across samples"),
       x = "Sample Size",
-      y = paste("Bound Width (", x@simulation_params$effect, ")")
+      y = "Width"
     ) +
     ggplot2::theme_bw()
   
@@ -940,20 +931,19 @@ method(plot, power_analysis_result) <- function(x, ...) {
                        ggplot2::aes(x = n, y = coverage)) +
     ggplot2::geom_line(linewidth = 1, color = "darkgreen") +
     ggplot2::geom_point(size = 3, color = "darkgreen") +
-    ggplot2::geom_hline(yintercept = 0.95, linetype = "dashed", color = "red") +
     ggplot2::scale_y_continuous(limits = c(0, 1),
                                labels = function(x) paste0(100*x, "%")) +
     ggplot2::labs(
-      title = "Coverage Rate",
-      subtitle = "Proportion of bounds containing true effect",
+      title = "Bounds contain the true effect",
       x = "Sample Size",
-      y = "Coverage"
+      y = "Samples"
     ) +
     ggplot2::theme_bw()
   
   # Combine plots
   if (requireNamespace("gridExtra", quietly = TRUE)) {
-    combined <- gridExtra::grid.arrange(p1, p2, p3, ncol = 1)
+    # Draws the figure, so do not print the object too
+    return(invisible(gridExtra::grid.arrange(p1, p2, p3, ncol = 1)))
   } else if (requireNamespace("patchwork", quietly = TRUE)) {
     combined <- p1 / p2 / p3
   } else {
@@ -1109,14 +1099,14 @@ method(as.list, simulated_dm_data) <- function(x, ...) {
 method(summary, power_analysis_result) <- function(object, ...) {
   print(object)
   
-  cat("\nDetailed Power Curve Statistics:\n")
+  cat("\nDetailed Statistics:\n")
   cat(strrep("-", 70), "\n\n")
   
   summary_df <- object@power_curve
-  summary_df$power_pct <- paste0(round(100 * summary_df$power, 1), "%")
+  summary_df$excludes_null_pct <- paste0(round(100 * summary_df$excludes_null, 1), "%")
   summary_df$coverage_pct <- paste0(round(100 * summary_df$coverage, 1), "%")
   
-  print(summary_df[, c("n", "power_pct", "coverage_pct", "median_width", 
+  print(summary_df[, c("n", "n_usable", "excludes_null_pct", "coverage_pct", "median_width", 
                        "mean_lower", "mean_upper")])
   
   invisible(object)
@@ -1137,9 +1127,7 @@ method(as.list, power_analysis_result) <- function(x, ...) {
   list(
     power_curve = x@power_curve,
     true_effect = x@true_effect,
-    target_power = x@target_power,
     target_width = x@target_width,
-    recommended_n_power = x@recommended_n_power,
     recommended_n_width = x@recommended_n_width,
     simulation_params = x@simulation_params
   )

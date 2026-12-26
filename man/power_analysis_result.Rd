@@ -4,25 +4,21 @@
 \alias{power_analysis_result}
 \title{Power Analysis Result Class}
 \arguments{
-\item{power_curve}{Data frame with power and width by sample size}
+\item{power_curve}{Data frame with one row per sample size; see
+\code{\link{power_analysis}} for the columns}
 
 \item{true_effect}{True effect value used in simulations}
 
-\item{target_power}{Target power level for sample size recommendations}
+\item{target_width}{Target bound width, or \code{NULL}}
 
-\item{target_width}{Target bound width for sample size recommendations}
-
-\item{recommended_n_power}{Recommended sample size to achieve target power}
-
-\item{recommended_n_width}{Recommended sample size to achieve target width}
+\item{recommended_n_width}{Smallest sample size whose median width meets the target}
 
 \item{simulation_params}{List of simulation parameters used}
 }
 \value{
-An S7 object of class \code{power_analysis_result} holding the power and
-  bound-width curves across sample sizes and the recommended sample sizes for
-  the target power and width.
+An S7 object of class \code{power_analysis_result} holding the
+  simulated behavior of the bounds at each sample size.
 }
 \description{
-S7 class for storing power analysis results for partial identification bounds.
+S7 class for the result of \code{\link{power_analysis}}.
 }

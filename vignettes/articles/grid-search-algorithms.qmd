@@ -78,7 +78,7 @@ below). At the default `n_grid = 50` it evaluates 2,500 points in a few seconds.
 
 Despite its name, this method does not use a Sobol' sequence. It uses a simple
 radical-inverse (van der Corput) sequence with a different base for each parameter
-(bases 3 to 6), a Halton-type design with $\lceil n_{grid}^2 \rceil$ points. Like LHS it
+(bases 2, 3, 5 and 7), a Halton design with $\lceil n_{grid}^2 \rceil$ points. Like LHS it
 is deterministic and evaluates no corners.
 
 ### Adaptive refinement (`"adaptive"`)
@@ -140,7 +140,7 @@ library(medrobust)
 
 test_data <- simulate_dm_data(
   n = 1000,
-  true_params = list(beta_AM = 0.5, theta_AY = 0.3, theta_MY = 0.8, p_A = 0.5),
+  true_params = list(beta_AM = 0.5, theta_AY = 0.3, theta_MY = 0.8),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
   misclass_type = "exposure",
   confounders = 2,

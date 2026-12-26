@@ -212,6 +212,16 @@ prepare_data <- function(data, exposure, mediator, outcome,
   na.omit(data)
 }
 
+#' Warn That Supplied Arguments Have No Effect
+#' @keywords internal
+#' @noRd
+warn_no_effect <- function(args, fun) {
+  if (length(args) == 0) return(invisible())
+  warning(paste0("'", args, "'", collapse = ", "),
+          if (length(args) == 1) " has" else " have", " no effect in ", fun, ".",
+          call. = FALSE)
+}
+
 #' Missing Values, Including NaN and a Missing Factor Level
 #' @keywords internal
 #' @noRd

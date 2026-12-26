@@ -75,3 +75,16 @@ test_that("adaptive refinement stays inside the sensitivity region", {
   expect_lte(max(pts[, "sp0"]), 0.99 + 1e-12)
   expect_gte(min(pts[, "sn0"]), 0.6 - 1e-12)
 })
+
+test_that("every panel of the figure has height on a small device", {
+  skip_if_not_installed("gridExtra")
+  grDevices::pdf(NULL, width = 7, height = 5)
+  withr::defer(grDevices::dev.off())
+  figure <- falsification_summary(fs_fit())@plot
+  share <- as.numeric(figure$heights) / sum(as.numeric(figure$heights))
+  # What is left for the panels after titles, strips, axes and legends
+  left <- mapply(function(plot, share) {
+    5 * share - sum(grid::convertHeight(plot$heights, "in", valueOnly = TRUE))
+  }, figure$grobs, share)
+  expect_gt(min(left), 0.3)
+})

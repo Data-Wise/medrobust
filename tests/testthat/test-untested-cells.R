@@ -178,7 +178,8 @@ test_that("bound_ci() applies the limit stored in the bounds", {
   ci <- function(b) bound_ci(b, d, "A", "M_star", "Y", "C1", "mediator", n_boot = 5, seed = 1)
   expect_null(ci(b)$NIE_reason)
   b@min_cell_size <- 900L
-  expect_match(ci(b)$NIE_reason, "endpoint_se_na")
+  expect_warning(low <- ci(b), class = "medrobust_lost_resamples")
+  expect_match(low$NIE_reason, "endpoint_se_na")
 })
 
 test_that("the bootstrap is skipped when nothing was tested, and passes the limit on", {

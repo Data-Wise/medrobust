@@ -14,6 +14,8 @@
 #'     \item \code{baseline_M}: Baseline probability of M when A=0 (optional)
 #'     \item \code{baseline_Y}: Baseline probability of Y when A=0, M=0 (optional)
 #'   }
+#'   Other names have no effect and give a warning. In particular, the prevalence of the
+#'   exposure cannot be set: it is 0.4 when all confounders are 0.
 #' @param dm_params Named list of misclassification parameters:
 #'   \itemize{
 #'     \item \code{sn0}: Baseline sensitivity (Y=0)
@@ -25,7 +27,8 @@
 #'   indicate which variable is misclassified. Default is "exposure".
 #' @param confounders Integer. Number of confounding variables to include.
 #'   Default is 1. Set to 0 for no confounders.
-#' @param confounder_params Named list controlling confounder generation:
+#' @param confounder_params Named list controlling confounder generation. Elements
+#'   left out get their default:
 #'   \itemize{
 #'     \item \code{type}: "binary" or "continuous". Default is "binary".
 #'     \item \code{effect_on_A}: Effect size on exposure (log-odds). Default is 0.3.
@@ -126,7 +129,7 @@ simulate_dm_data <- function(n = 500,
   misclass_type <- match.arg(misclass_type)
 
   # Validate inputs
-  validate_simulation_inputs(n, true_params, dm_params, confounders)
+  validate_simulation_inputs(n, true_params, dm_params, confounders, confounder_params)
 
   # Extract parameters with defaults
   beta_AM <- true_params$beta_AM
@@ -150,10 +153,14 @@ simulate_dm_data <- function(n = 500,
   }
 
   # Set defaults for confounder params
-  conf_type <- if (is.null(confounder_params$type)) "binary" else confounder_params$type
-  alpha_C <- if (is.null(confounder_params$effect_on_A)) 0.3 else confounder_params$effect_on_A
-  beta_C <- if (is.null(confounder_params$effect_on_M)) 0.3 else confounder_params$effect_on_M
-  theta_C <- if (is.null(confounder_params$effect_on_Y)) 0.3 else confounder_params$effect_on_Y
+  confounder_params <- utils::modifyList(
+    list(type = "binary", effect_on_A = 0.3, effect_on_M = 0.3, effect_on_Y = 0.3),
+    Filter(Negate(is.null), as.list(confounder_params))
+  )
+  conf_type <- confounder_params$type
+  alpha_C <- confounder_params$effect_on_A
+  beta_C <- confounder_params$effect_on_M
+  theta_C <- confounder_params$effect_on_Y
 
   # Initialize data frame
   data <- data.frame(id = 1:n)
@@ -497,7 +504,8 @@ summarize_misclassification <- function(true_var, obs_var, outcome,
 #'
 #' @keywords internal
 #' @noRd
-validate_simulation_inputs <- function(n, true_params, dm_params, confounders) {
+validate_simulation_inputs <- function(n, true_params, dm_params, confounders,
+                                       confounder_params = NULL) {
 
   if (n < 50) {
     warning("Sample size is very small (n < 50). Results may be unstable.")
@@ -526,6 +534,25 @@ validate_simulation_inputs <- function(n, true_params, dm_params, confounders) {
 
   if (confounders < 0 || confounders > 10) {
     stop("confounders must be between 0 and 10")
+  }
+
+  known <- list(
+    true_params = c(required_true, "baseline_M", "baseline_Y"),
+    dm_params = required_dm,
+    confounder_params = c("type", "effect_on_A", "effect_on_M", "effect_on_Y")
+  )
+  unknown <- c(setdiff(names(true_params), known$true_params),
+               setdiff(names(dm_params), known$dm_params),
+               setdiff(names(confounder_params), known$confounder_params))
+  if (length(unknown) > 0) {
+    warning(structure(
+      class = c("medrobust_unknown_params", "warning", "condition"),
+      list(message = paste0("simulate_dm_data() does not use: ",
+                            paste(unknown, collapse = ", "),
+                            ". The parameters it knows are ",
+                            paste(unlist(known), collapse = ", "), "."),
+           call = NULL)
+    ))
   }
 
   invisible(TRUE)

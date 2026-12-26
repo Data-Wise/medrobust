@@ -121,7 +121,7 @@ The typical analysis follows these steps:
 5. **Visualize results** using plot() and sensitivity_plot()
 6. **Perform inference** via bootstrap
 7. **Use generic methods** (summary, print, as.data.frame, as.list)
-8. **Power analysis** (optional: plan future studies)
+8. **Bound width by sample size** (optional: plan future studies)
 
 ## Example 1: Exposure Misclassification
 
@@ -141,8 +141,7 @@ set.seed(123)
 true_params <- list(
   beta_AM = log(1.5), # Effect of A on M (OR = 1.5)
   theta_AY = log(1.3), # Direct effect of A on Y (OR = 1.3)
-  theta_MY = log(1.4), # Effect of M on Y (OR = 1.4)
-  p_A = 0.4 # Marginal probability of A
+  theta_MY = log(1.4) # Effect of M on Y (OR = 1.4)
 )
 
 # Misclassification parameters (differential)
@@ -445,18 +444,21 @@ These plots show:
 - **Horizontal lines**: Naive estimates (assuming no misclassification) and null values
 - **How bounds vary**: As misclassification parameters change
 
-## Power Analysis
+## Planning: Bound Width by Sample Size
 
-Power analysis helps determine the sample size needed to detect mediation effects despite measurement error.
+`power_analysis()` simulates data sets of several sizes and shows how wide the bounds are
+at each. Despite its name, it does not compute statistical power: it uses the estimated
+bounds without a confidence interval, so do not choose a sample size from the share of
+samples whose bounds exclude 1.
 
 ### Planning a Study
 
 ```{r}
 #| label: power-analysis-basic
-#| tbl-cap: "Power analysis results for different sample sizes"
+#| tbl-cap: "Simulated bounds for different sample sizes"
 #| message: false
 
-# Conduct power analysis
+# Simulate the bounds at each sample size
 power_result <- power_analysis(
   true_params = list(
     beta_AM = log(1.5), # A → M effect
@@ -482,7 +484,7 @@ power_result <- power_analysis(
 print(power_result)
 ```
 
-### Understanding Power Results
+### Results as a Data Frame
 
 ```{r}
 #| label: power-summary
@@ -496,41 +498,28 @@ power_df <- as.data.frame(power_result)
 print(power_df)
 ```
 
-### Visualizing Power Curves
+### Plot
 
 ```{r}
 #| label: fig-power-curve
-#| fig-cap: "Statistical power as a function of sample size"
+#| fig-cap: "Simulated behavior of the bounds by sample size"
 #| fig-width: 8
 #| fig-height: 6
 #| message: false
 
-# Plot power curves
 plot(power_result)
 ```
 
-The power plot shows:
+The three panels show, for each sample size:
 
-- **Power curves**: Probability of detecting effects at different sample sizes
-- **Target power line**: Common threshold at 0.80 (80% power)
-- **Separate curves**: For NIE and NDE effects
-- **Planning insight**: Sample size needed to achieve desired power
+- **Bounds exclude no effect**: the share of samples whose bounds do not contain 1. This is
+  not power; it can be high even when the true effect is 1.
+- **Width**: the median width of the bounds, plus or minus one standard deviation.
+- **Bounds contain the true effect**: the bounds are not confidence intervals, so this share
+  can be far below 95%.
 
-### Interpreting Power Analysis Results
-
-The `power_analysis()` function computes:
-
-- **Power**: Probability that confidence intervals exclude the null value
-- **Coverage**: Actual coverage probability of confidence intervals
-- **Bias**: Average difference between estimates and true values
-- **MSE**: Mean squared error of estimates
-
-**Example interpretation:**
-
-If power = 0.85 for NIE at n = 1000:
-- With 1000 participants, you have 85% probability of detecting the mediation effect
-- This assumes the specified effect sizes and misclassification parameters
-- You can be confident the study is adequately powered
+The column `n_usable` counts the samples that gave bounds. The others had a cell with too few
+rows, or falsified the whole sensitivity region.
 
 ## Example 2: Mediator Misclassification
 
@@ -901,7 +890,7 @@ bounds_auto <- bound_ne(
 - `"lhs"` (default): Latin Hypercube Sampling - space-filling design that reduces evaluations by 99% while maintaining broad coverage (McKay et al., 1979)
 - `"auto"`: Automatically selects best method based on problem characteristics
 - `"regular"`: Exhaustive grid search (use for exact bounds when time permits)
-- `"sobol"`: Sobol low-discrepancy sequences (Sobol, 1967) - similar to LHS
+- `"sobol"`: Halton low-discrepancy sequence (not a Sobol' sequence, despite the name) - similar to LHS
 - `"adaptive"`: Two-stage coarse-to-fine refinement
 - `"binary"`: Binary search on parameter boundaries (efficient when bounds are monotonic)
 
@@ -915,22 +904,6 @@ bounds_auto <- bound_ne(
 | Auto    | 100-500     | 0.4-2 sec | 25-100x |
 
 **Recommendation**: Use the default `"lhs"` for most analyses. Use `"regular"` only when exact bounds are required and computational budget allows.
-
-### Caching Results
-
-For repeated analyses with the same data:
-
-```{r}
-#| label: caching-results
-#| eval: false
-#| message: false
-# Enable caching to reuse intermediate results
-bounds <- bound_ne(
-  ...,
-  cache = TRUE,
-  cache_dir = "cache/" # Optional: specify cache location
-)
-```
 
 ### Computational Complexity
 
