@@ -165,14 +165,17 @@ test_that("BCa z0 and acceleration reach bound_ne()'s bootstrap_results", {
 })
 
 test_that("BCa with no successful replicate returns NA intervals quickly", {
-  # Resamples of the n = 100 test data never yield compatible sets
+  # No resample has M_star = 1 when A = 0 and Y = 1, which rejects every
+  # specificity below 1, so none yields a compatible set
+  d <- data.frame(A = rep(c(0, 1), c(30, 40)), Y = rep(c(1, 0, 1, 0), c(10, 20, 20, 20)),
+                  M_star = c(rep(0, 10), rep(c(0, 1), 30)))
   bounds <- suppressWarnings(bound_ne(
-    setup_test_data(), "A_star", "M", "Y", c("C1", "C2"),
-    misclassified_variable = "exposure",
+    d, "A", "M_star", "Y", misclassified_variable = "mediator",
     sensitivity_region = setup_sensitivity_region(), n_grid = 10,
     grid_method = "lhs", bootstrap = TRUE, bootstrap_reps = 5,
     bootstrap_method = "bca", verbose = FALSE
   ))
+  expect_identical(bounds@reason, "infeasible_no_compatible_sets")
   br <- bounds@bootstrap_results
   expect_equal(br@n_failed, 5L)
   expect_equal(br@nie_lower_ci, c(NA_real_, NA_real_))
