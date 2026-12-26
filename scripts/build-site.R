@@ -10,7 +10,8 @@ released <- "https://data-wise.github.io/medrobust/"
 
 site_override <- function(destination, version) {
   if (destination == "root") {
-    if (length(unclass(package_version(version))[[1]]) != 3) {
+    parts <- unclass(package_version(version))[[1]]
+    if (length(parts) != 3 || parts[3] >= 9000) {
       stop("the root site needs a release version, not ", version, call. = FALSE)
     }
     return(list(development = list(mode = "release")))
@@ -20,7 +21,9 @@ site_override <- function(destination, version) {
     version, '). The released version is at <a href="', released,
     '">data-wise.github.io/medrobust</a>.</div>'
   )
+  # Source links open the dev branch, not the default branch
   list(development = list(mode = "devel"),
+       repo = list(branch = "dev"),
        template = list(includes = list(before_body = banner)))
 }
 
