@@ -200,7 +200,8 @@ bootstrap_results <- new_class(
 #' @param effect_scale Character: "OR", "RR", or "RD"
 #' @param misclassified_variable Character: "exposure" or "mediator"
 #' @param sensitivity_region Sensitivity region specification
-#' @param naive_estimates List of naive effect estimates
+#' @param naive_estimates List with the naive estimates \code{nie} and \code{nde}:
+#'   the natural effects, on \code{effect_scale}, of an analysis that ignores misclassification
 #' @param bootstrap_results Bootstrap inference results (if computed)
 #' @param data_summary Summary statistics from the data
 #' @param evaluated_sets Data frame of every parameter set the grid search

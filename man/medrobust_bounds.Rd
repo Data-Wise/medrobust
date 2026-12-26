@@ -26,7 +26,8 @@
 
 \item{sensitivity_region}{Sensitivity region specification}
 
-\item{naive_estimates}{List of naive effect estimates}
+\item{naive_estimates}{List with the naive estimates \code{nie} and \code{nde}:
+the natural effects, on \code{effect_scale}, of an analysis that ignores misclassification}
 
 \item{bootstrap_results}{Bootstrap inference results (if computed)}
 

@@ -274,71 +274,56 @@ check_data_quality <- function(data, exposure, mediator, outcome, verbose) {
 }
 
 #' Compute Naive Effects
+#'
+#' @description
+#' Natural effects of an analysis that ignores misclassification. They are
+#' computed by g-computation, on the same scale and with the same definitions as
+#' the bounds: a logistic model for the mediator, and one for the outcome with an
+#' exposure-by-mediator interaction, averaged over the observed confounders.
+#'
+#' @return List with elements nie and nde
 #' @keywords internal
 compute_naive_effects <- function(data, exposure, mediator, outcome,
                                  confounders, effect_scale) {
 
-  # Fit mediator model
-  if (is.null(confounders) || length(confounders) == 0) {
-    med_formula <- as.formula(paste(mediator, "~", exposure))
-  } else {
-    med_formula <- as.formula(paste(mediator, "~", exposure, "+",
-                                   paste(confounders, collapse = " + ")))
+  fit <- function(response, terms) {
+    glm(as.formula(paste(response, "~", paste(terms, collapse = " + "))),
+        data = data, family = binomial(link = "logit"))
   }
+  main <- c(exposure, mediator, confounders)
+  med_model <- fit(mediator, c(exposure, confounders))
+  out_model <- fit(outcome, c(main, paste0(exposure, ":", mediator)))
+  # Without variation in the exposure there is no effect to estimate
+  if (is.na(coef(med_model)[2])) return(list(nie = NA_real_, nde = NA_real_))
+  # An empty exposure-by-mediator cell leaves no interaction, the last coefficient,
+  # to estimate. Other missing coefficients are redundant confounders, which do no harm.
+  if (is.na(rev(coef(out_model))[1])) out_model <- fit(outcome, main)
 
-  med_model <- glm(med_formula, data = data, family = binomial(link = "logit"))
-
-  # Fit outcome model
-  if (is.null(confounders) || length(confounders) == 0) {
-    out_formula <- as.formula(paste(outcome, "~", exposure, "+", mediator))
-  } else {
-    out_formula <- as.formula(paste(outcome, "~", exposure, "+", mediator, "+",
-                                   paste(confounders, collapse = " + ")))
+  data <- data[stats::complete.cases(data[main]), , drop = FALSE]
+  prob <- function(model, ...) {
+    stats::predict(model, newdata = replace(data, names(c(...)), as.list(c(...))),
+                   type = "response")
   }
+  # E[Y(a, M(a_med))]
+  mean_outcome <- function(a, a_med) {
+    p_m <- prob(med_model, stats::setNames(a_med, exposure))
+    y <- function(m) prob(out_model, stats::setNames(c(a, m), c(exposure, mediator)))
+    mean(p_m * y(1) + (1 - p_m) * y(0))
+  }
+  e11 <- mean_outcome(1, 1)
+  e10 <- mean_outcome(1, 0)
+  e00 <- mean_outcome(0, 0)
 
-  out_model <- glm(out_formula, data = data, family = binomial(link = "logit"))
-
-  # Extract coefficients
-  beta_am <- coef(med_model)[exposure]
-  theta_ay <- coef(out_model)[exposure]
-  theta_my <- coef(out_model)[mediator]
-
-  # Compute effects on log-odds scale
-  nie_logodds <- beta_am * theta_my
-  nde_logodds <- theta_ay
-
-  # Convert to requested scale
+  if (effect_scale == "RD") {
+    return(list(nie = e11 - e10, nde = e10 - e00))
+  }
   if (effect_scale == "OR") {
-    nie <- exp(nie_logodds)
-    nde <- exp(nde_logodds)
-  } else if (effect_scale == "RR") {
-    # Approximate conversion (exact would require more computation)
-    nie <- exp(nie_logodds)
-    nde <- exp(nde_logodds)
-    warning("RR scale approximated as OR for naive estimates")
-  } else if (effect_scale == "RD") {
-    # Would require g-computation, not implemented for naive
-    nie <- nie_logodds
-    nde <- nde_logodds
-    warning("RD scale not implemented for naive estimates, returning log-odds")
+    odds <- function(p) p / (1 - p)
+    e11 <- odds(e11)
+    e10 <- odds(e10)
+    e00 <- odds(e00)
   }
-
-  return(list(nie = nie, nde = nde))
-}
-
-
-#' Naive Estimates That Can Stand Next to the Bounds
-#'
-#' On the RD scale `compute_naive_effects()` returns log-odds, which must not be shown beside risk differences.
-#'
-#' @return `list(nie =, nde =)`, or `NULL` when there is nothing to show.
-#' @keywords internal
-#' @noRd
-.naive_to_show <- function(bounds) {
-  if (identical(bounds@effect_scale, "RD") || length(bounds@naive_estimates) == 0) {
-    return(NULL)
-  }
-  bounds@naive_estimates
+  list(nie = e11 / e10, nde = e10 / e00)
 }
 
 
