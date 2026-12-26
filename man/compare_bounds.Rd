@@ -13,7 +13,8 @@ compare_bounds(bounds_list, labels = NULL)
 If NULL, uses names from bounds_list.}
 }
 \value{
-A data frame comparing the bounds, and optionally a plot.
+A data frame with one row per analysis: its label, the bounds of both
+  effects with their widths, and the falsified proportion.
 }
 \description{
 Compare partial identification bounds from multiple analyses (e.g., different
@@ -41,7 +42,7 @@ bounds2 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
   psi_sn_range = c(0.8, 1.5), psi_sp_range = c(0.8, 1.5)))))
 
 comparison <- compare_bounds(
-  list(conservative = bounds1, liberal = bounds2)
+  list(narrow_region = bounds1, wide_region = bounds2)
 )
 print(comparison)
 }

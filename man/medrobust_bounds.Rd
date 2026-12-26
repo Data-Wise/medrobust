@@ -30,6 +30,10 @@
 \item{naive_estimates}{List with the naive estimates \code{nie} and \code{nde}:
 the natural effects, on \code{effect_scale}, of an analysis that ignores misclassification}
 
+\item{analytic_ci}{Result of \code{\link{bound_ci}} (if computed)}
+
+\item{reason}{\code{NULL}, or why there are no bounds; see \code{\link{bound_ne}}}
+
 \item{bootstrap_results}{Bootstrap inference results (if computed)}
 
 \item{data_summary}{Summary statistics from the data}

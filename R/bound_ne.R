@@ -9,13 +9,17 @@
 #' @param exposure Character string. Name of the exposure variable (A or A*).
 #' @param mediator Character string. Name of the mediator variable (M or M*).
 #' @param outcome Character string. Name of the outcome variable (Y).
-#' @param confounders Character vector. Names of confounding variables.
+#' @param confounders Character vector. Names of confounding variables. They must be
+#'   discrete; see the section on confounders.
 #' @param misclassified_variable Character string. Either "exposure" or "mediator"
 #'   to indicate which variable is subject to misclassification.
 #' @param sensitivity_region A named list defining the sensitivity region Theta_Psi.
 #'   Should contain: \code{sn0_range}, \code{sp0_range}, \code{psi_sn_range},
 #'   \code{psi_sp_range}. Each element should be a numeric vector of length 2
-#'   giving the minimum and maximum values. If NULL, default ranges are used.
+#'   giving the minimum and maximum values; see \code{\link{sensitivity_region}} for the
+#'   rules. If NULL, the default is 0.70 to 0.95 for \code{sn0} and \code{sp0}, 0.5 to 2
+#'   for \code{psi_sn}, and exactly 1 for \code{psi_sp}: the default allows no
+#'   differential specificity.
 #' @param n_grid Integer from 10 to 200. Sets how many parameter sets are evaluated:
 #'   \code{ceiling(n_grid^2)} in all for \code{grid_method = "lhs"} (the default) and
 #'   \code{"sobol"}, and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for
@@ -87,7 +91,8 @@
 #' @param min_cell_size Whole number, at least 1. A cell with fewer rows is not
 #'   tested; see the section on confounders. Default is 5.
 #'
-#' @return An object of class \code{medrobust_bounds} containing:
+#' @return An S7 object of class \code{medrobust_bounds}. Read its properties with
+#'   \code{@}, for example \code{bounds@NIE_lower}:
 #'   \item{NIE_lower}{Lower bound for Natural Indirect Effect}
 #'   \item{NIE_upper}{Upper bound for Natural Indirect Effect}
 #'   \item{NDE_lower}{Lower bound for Natural Direct Effect}
@@ -96,6 +101,12 @@
 #'   \item{falsified_proportion}{Proportion of sensitivity region falsified;
 #'     \code{NA} when nothing was tested}
 #'   \item{effect_scale}{Scale used for reporting}
+#'   \item{misclassified_variable}{\code{"exposure"} or \code{"mediator"}}
+#'   \item{sensitivity_region}{The sensitivity region used}
+#'   \item{naive_estimates}{List with the effects \code{nie} and \code{nde} of an analysis
+#'     that ignores misclassification}
+#'   \item{analytic_ci}{Result of \code{\link{bound_ci}} if \code{ci_method = "analytic"};
+#'     otherwise an empty list}
 #'   \item{n_evaluated}{Number of parameter sets evaluated}
 #'   \item{evaluated_sets}{Every evaluated parameter set with a logical
 #'     \code{compatible} column; see \code{\link{extract_falsified_region}}}
@@ -104,27 +115,62 @@
 #'     \code{"insufficient_stratum_support"} (some cells have too few rows, so nothing
 #'     was tested) or \code{"infeasible_no_compatible_sets"} (every parameter set
 #'     evaluated was falsified)}
-#'   \item{computation_time}{Time taken for computation}
 #'   \item{call}{Original function call}
-#'   \item{data_summary}{Summary statistics of the data}
+#'   \item{data_summary}{Summary statistics of the data, and the
+#'     \code{computation_time} in seconds}
 #'   \item{bootstrap_results}{Bootstrap results if bootstrap=TRUE}
+#'   \item{min_cell_size}{The limit used for the size of a cell}
 #'
 #' @details
-#' This function implements the partial identification approach described in
-#' Tofighi, D. (2025). The method derives bounds on causal mediation effects by
+#' The method derives bounds on causal mediation effects by
 #' specifying a plausible range for misclassification parameters and using
-#' testable implications to rule out empirically inconsistent values.
+#' testable implications to rule out empirically inconsistent values. Tofighi (2026)
+#' describes it for a misclassified mediator; the article at
+#' \url{https://data-wise.github.io/medrobust/articles/identification-math.html}
+#' also derives the case of a misclassified exposure.
 #'
 #' The sensitivity region Theta_Psi is defined by four parameters:
 #' \itemize{
 #'   \item \code{sn0}: Baseline sensitivity (probability of correct classification
 #'     when Y=0)
-#'   \item \code{sp0}: Baseline specificity
-#'   \item \code{psi_sn}: Differential sensitivity parameter (odds ratio)
-#'   \item \code{psi_sp}: Differential specificity parameter (odds ratio)
+#'   \item \code{sp0}: Baseline specificity (when Y=0)
+#'   \item \code{psi_sn}: Odds of correct classification of a true 1 when Y=1, divided
+#'     by the odds when Y=0
+#'   \item \code{psi_sp}: The same ratio for a true 0
 #' }
+#' The sensitivity when Y=1 is therefore \code{plogis(qlogis(sn0) + log(psi_sn))}, and
+#' the specificity \code{plogis(qlogis(sp0) + log(psi_sp))}. Values above 1 mean better
+#' classification when Y=1.
 #'
 #' Non-differential misclassification corresponds to psi_sn = psi_sp = 1.
+#'
+#' @section Data requirements:
+#' The exposure, mediator and outcome must be binary with the values 0 and 1, stored as
+#' numbers, logical values, text or a factor with these labels. Rows with a missing
+#' value in any model variable are removed. There is a warning for the exposure,
+#' mediator and outcome, but none for the confounders; \code{bounds@data_summary$n} gives
+#' the number of rows used.
+#'
+#' @section Effects and assumptions:
+#' With Y(a, M(a')) the outcome under exposure a and the mediator value under exposure
+#' a', the effects compare these means, averaged over the confounders:
+#' \itemize{
+#'   \item Natural indirect effect (NIE): E[Y(1, M(1))] with E[Y(1, M(0))]
+#'   \item Natural direct effect (NDE): E[Y(1, M(0))] with E[Y(0, M(0))]
+#' }
+#' On the OR scale each effect is the ratio of the two odds, on the RR scale the ratio
+#' and on the RD scale the difference of the two means.
+#'
+#' The bounds describe these effects only if, within levels of the confounders:
+#' \itemize{
+#'   \item no unmeasured variable confounds exposure and outcome, mediator and outcome,
+#'     or exposure and mediator, and no confounder of mediator and outcome is
+#'     affected by the exposure (cross-world independence);
+#'   \item consistency and positivity hold;
+#'   \item only one of exposure and mediator is misclassified, its error depends on its
+#'     true value and the outcome alone, and its sensitivity and specificity lie in
+#'     \code{sensitivity_region}.
+#' }
 #'
 #' @section Confounders:
 #' The method is defined for discrete confounders. Rows are grouped by the exact
@@ -192,14 +238,15 @@
 #' }
 #'
 #' @references
-#' Tofighi, D. (2025). Partial Identification of Causal Mediation Effects Under
-#' Differential Misclassification. \emph{Biostatistics}.
+#' Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects
+#' Under Differential Misclassification of the Mediator. Manuscript in preparation.
 #'
 #' McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three
 #' methods for selecting values of input variables in the analysis of output from
 #' a computer code. \emph{Technometrics}, 21(2), 239-245.
+#' \doi{10.1080/00401706.1979.10489755}
 #'
-#' @seealso \code{\link{check_compatibility}}, \code{\link{sensitivity_plot}},
+#' @seealso \code{\link{bound_ci}}, \code{\link{check_compatibility}}, \code{\link{sensitivity_plot}},
 #'   \code{\link{falsification_summary}}
 #'
 #' @export

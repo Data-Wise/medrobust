@@ -19,8 +19,7 @@
 #'   \item{C1}{Binary. Parity (1 = one or more prior live births, 0 = none).}
 #' }
 #'
-#' @details
-#' ## Source data
+#' @section Source data:
 #' A fixed-seed (20260614) random sample of 5,000 from 3,662,426 complete cases in
 #' the 2021 U.S. National Center for Health Statistics (NCHS) Natality
 #' (birth-certificate) file, public-domain U.S.-government data obtained via the
@@ -28,7 +27,7 @@
 #' \code{combgest}, and \code{priorlive}; see
 #' \code{system.file("scripts", "prepare_gesthtn.R", package = "medrobust")}.
 #'
-#' ## Misclassification
+#' @section Misclassification:
 #' Validation of the 2003 revised birth certificate against the medical record
 #' (Dietz et al., 2015) found the gestational-hypertension item to have \emph{poor}
 #' sensitivity (< 70\%) and \emph{excellent} specificity (> 90\%); differential

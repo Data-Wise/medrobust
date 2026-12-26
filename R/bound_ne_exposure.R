@@ -1,7 +1,7 @@
 #' Bounds for Exposure Misclassification
 #'
 #' @description
-#' Internal function implementing Algorithm 5.1 from the paper for
+#' Internal function computing the bounds for
 #' differential misclassification of the exposure.
 #'
 #' @inheritParams bound_ne

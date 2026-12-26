@@ -171,7 +171,7 @@ All defined in `R/s7-classes.R` with `package = "medrobust"`, so their S3 class 
 - **Agent-instruction files**: `CLAUDE.md` (source of truth) and `AGENTS.md` (a short pointer to `CLAUDE.md` for Codex — keep it a pointer, never copy content into it) both live at the root. Each is excluded twice: `.Rbuildignore` (keeps it out of the CRAN tarball) and the *pre-build* step in `.github/workflows/pkgdown.yaml`, which deletes **every root `.md` except README/NEWS/LICENSE/cran-comments** from the CI checkout (pkgdown publishes every root `.md`; no config exclude exists). New root planning docs are therefore kept off the site automatically, but still need an `.Rbuildignore` pattern.
 - **Articles are pkgdown-only** (`^vignettes$` in `.Rbuildignore`, no `VignetteBuilder`): never write `vignette("...")` in roxygen, examples, README or articles — it fails in an installed package. Link the site article (`https://data-wise.github.io/medrobust/articles/<name>.html`, `\url{}` in Rd) instead.
 - **Two sites, one branch**: `pkgdown.yaml` publishes `main` at the site root and `dev` under `/dev/`, both on `gh-pages`. `scripts/build-site.R {root|dev}` builds one of them: it sets the pkgdown development mode, adds the development banner, and refuses a development version for the root. So `dev` must carry a `.9000` version between releases, and the version bump to a release happens on the way to `main`. Each deploy uses `clean: true` for its own part; the root deploy must keep `clean-exclude: /dev/`, or it deletes the development site. A workflow run uses the file of its own branch: `main` before 0.5.0 has the old workflow, which wipes `/dev/` when it runs.
-- **After the build**, `scripts/build-site.R` writes each article's `description:` into the page head and alt text for the example plots of the help pages (pkgdown does neither). It stops when an article has no description or the number of example plots changed. Give each article a fixed `date:`, changed only with its content.
+- **After the build**, `scripts/build-site.R` writes each article's `description:` into the page head and alt text for the example plots of the help pages (pkgdown does neither). It stops when an article has no description or a help page has another number of example plots than listed in its `example_alt`. Give each article a fixed `date:`, changed only with its content.
 
 ---
 
@@ -204,7 +204,7 @@ Ecosystem coordination managed in `~/projects/r-packages/mediation-planning/`:
 
 ## Key References
 
-- Tofighi (2025): Partial identification under differential misclassification (*Biostatistics*, in preparation)
+- Tofighi (2026): *A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator* (manuscript in preparation). Covers the mediator case only: do not cite it for exposure results; those are derived in the identification-math article
   - Manuscript source: `~/projects/research/measurement error/` (theory notes + `medrobust R package/` design notes)
 - Manski (2003): Partial identification of probability distributions
 - Carroll et al. (2006): Measurement error in nonlinear models

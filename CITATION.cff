@@ -20,17 +20,16 @@ abstract: >-
   gold-standard measurements, implements the Imbens-Manski confidence interval
   construction, and provides diagnostic tools, bootstrap inference, and
   publication-quality visualizations.
-preferred-citation:
-  type: article
-  title: "Partial Identification of Causal Mediation Effects Under Differential Misclassification"
-  authors:
-    - family-names: Tofighi
-      given-names: Davood
-  journal: "Biostatistics"
-  year: 2025
 references:
+  - type: unpublished
+    title: "A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator"
+    authors:
+      - family-names: Tofighi
+        given-names: Davood
+    year: 2026
+    status: in-preparation
   - type: book
-    title: "Partial Identification of Treatment Effects"
+    title: "Partial Identification of Probability Distributions"
     authors:
       - family-names: Manski
         given-names: Charles F.
@@ -49,4 +48,4 @@ references:
     issue: 6
     start: 1845
     end: 1857
-    doi: "10.1111/j.1468-0262.2004.00549.x"
+    doi: "10.1111/j.1468-0262.2004.00555.x"

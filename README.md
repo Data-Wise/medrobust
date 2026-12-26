@@ -128,6 +128,7 @@ sensitivity_plot(bounds, param = "psi_sn")
 
 | Function | Purpose |
 |----------|---------|
+| `sensitivity_region()` | Define the plausible range of the misclassification parameters |
 | `bound_ne()` | Compute partial identification bounds for NDE and NIE |
 | `bound_ci()` | Compute analytic Imbens–Manski confidence intervals for bounds |
 | `check_compatibility()` | Test if specific misclassification parameters are compatible with data |
@@ -136,7 +137,7 @@ sensitivity_plot(bounds, param = "psi_sn")
 | `simulate_dm_data()` | Generate synthetic data with differential misclassification |
 | `extract_bounds()` | Extract the compatible parameter sets from a bounds analysis |
 | `compare_bounds()` | Compare bounds across multiple analyses |
-| `power_analysis()` | Estimate sample size for target bound precision |
+| `power_analysis()` | Simulate the width of the bounds at several sample sizes |
 
 ## Example Output
 
@@ -206,16 +207,15 @@ Long-form articles are published on the [package website](https://data-wise.gith
 
 ## Methodological Background
 
-This package implements methods from:
-
-> Tofighi, D. (2025). "Partial Identification of Causal Mediation Effects Under Differential Misclassification." *Biostatistics*, XX(X), XXX-XXX.
-
 The package handles two scenarios:
 
-1. **Mediator Misclassification** (Section 4): When M is measured with error as M*, and error depends on Y
-2. **Exposure Misclassification** (Section 5): When A is measured with error as A*, and error depends on Y
+1. **Mediator misclassification**: M is measured with error as M*, and the error depends on Y. The method is described in:
 
-Both scenarios use testable implications to falsify incompatible misclassification parameters and derive sharp identification bounds for natural effects.
+   > Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator. Manuscript in preparation.
+
+2. **Exposure misclassification**: A is measured with error as A*, and the error depends on Y. The derivation is in the article [Identification Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html).
+
+In both, testable implications rule out misclassification parameters that the data contradict. The bounds are the lowest and highest effects over the remaining values that were evaluated.
 
 ## Use Cases
 
@@ -231,31 +231,28 @@ Both scenarios use testable implications to falsify incompatible misclassificati
 
 ## Citation
 
-If you use this package, please cite both the software and the paper:
+Please cite the package, and for bounds with a misclassified mediator also the manuscript:
 
 ```r
 citation("medrobust")
 ```
 
 ```bibtex
-@Article{tofighi2025medrobust,
-  title = {Partial Identification of Causal Mediation Effects Under
-           Differential Misclassification},
-  author = {Davood Tofighi},
-  journal = {Biostatistics},
-  year = {2025},
-  volume = {XX},
-  pages = {XXX--XXX},
-  doi = {10.1093/biostatistics/xxxxx},
-}
-
-@Manual{medrobust2025,
+@Manual{medrobust,
   title = {medrobust: Robust Causal Mediation Analysis Under
            Differential Misclassification},
   author = {Davood Tofighi},
-  year = {2025},
+  year = {2026},
   note = {R package version 0.4.4},
   url = {https://github.com/data-wise/medrobust},
+}
+
+@Unpublished{tofighi_bounding,
+  title = {A Semiparametric Bounding Framework for Causal Mediation Effects
+           Under Differential Misclassification of the Mediator},
+  author = {Davood Tofighi},
+  year = {2026},
+  note = {Manuscript in preparation},
 }
 ```
 
@@ -271,7 +268,3 @@ Contributions are welcome! Please see the [contributing guide](https://data-wise
 ## License
 
 This package is licensed under the MIT License. See the [license text](https://data-wise.github.io/medrobust/LICENSE-text.html).
-
-## Acknowledgments
-
-Development of this package was supported by [funding sources to be added].

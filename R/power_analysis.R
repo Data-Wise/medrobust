@@ -47,10 +47,9 @@
 #'   \item{simulation_params}{Parameters used for simulation}
 #'
 #' @examples
-#' # Computes bounds for many simulated data sets, so it is slow; it is wrapped in
-#' # \dontrun{} to keep checks fast. Reduce sample_sizes / n_sim to run quickly.
-#' \dontrun{
-#' # Exposure misclassification with moderate effects
+#' \donttest{
+#' # Exposure misclassification with moderate effects. Very few samples and a coarse
+#' # search, to run quickly; use n_sim = 100 or more and a larger n_grid.
 #' result <- power_analysis(
 #'   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
 #'   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
@@ -61,9 +60,9 @@
 #'     psi_sp_range = c(1.0, 1.0)
 #'   ),
 #'   misclass_type = "exposure",
-#'   sample_sizes = c(500, 1000, 2000),
+#'   sample_sizes = c(500, 1000),
 #'   target_width = 0.3,
-#'   n_sim = 100
+#'   n_sim = 5, n_grid = 10, parallel = FALSE, verbose = FALSE
 #' )
 #'
 #' print(result)

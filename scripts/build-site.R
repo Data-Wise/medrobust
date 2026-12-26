@@ -46,10 +46,21 @@ add_article_description <- function(html, description) {
   writeLines(append(x, meta, after = at), html, useBytes = TRUE)
 }
 
+bootstrap_alt <- "Histograms of the bootstrap replicates of the lower and upper NIE bound, with the original bounds as dashed lines"
+
 # pkgdown writes alt='' for every example plot. In the order of the plots on the page.
 example_alt <- list(
   bound_ne = c(
     "Bounds on the indirect and direct effects along the sensitivity odds ratio, with the naive estimates"
+  ),
+  bootstrap_width_summary = bootstrap_alt,
+  compute_bound_se = bootstrap_alt,
+  plot_bootstrap_distribution = bootstrap_alt,
+  plot.medrobust_bounds = c(
+    "Bounds on the indirect and direct effects as error bars, with the naive estimates as diamonds and a dashed line at 1"
+  ),
+  power_analysis = c(
+    "By sample size: the share of samples whose bounds exclude 1, the median width of the bounds, and the share that contains the true effect"
   ),
   falsification_summary = c(
     "Share of evaluated parameter sets that were falsified: overall, by parameter, and by pairs of parameter values"
@@ -69,10 +80,17 @@ add_example_alt <- function(html, alt) {
     stop(basename(html), " has ", length(found), " example plots, not ", length(alt),
          "; update example_alt in scripts/build-site.R", call. = FALSE)
   }
+  if (length(found) == 0) return(invisible())
   regmatches(x, empty) <- list(mapply(
     function(img, text) sub('alt=""', paste0('alt="', text, '"'), img, fixed = TRUE), found, alt
   ))
   writeLines(x, html, useBytes = TRUE)
+}
+
+add_all_example_alt <- function(reference) {
+  for (html in list.files(reference, "[.]html$", full.names = TRUE)) {
+    add_example_alt(html, example_alt[[sub("[.]html$", "", basename(html))]])
+  }
 }
 
 build_site <- function(destination) {
@@ -89,9 +107,7 @@ build_site <- function(destination) {
     html <- file.path(site, "articles", sub("[.]qmd$", ".html", basename(qmd)))
     add_article_description(html, article_description(qmd))
   }
-  for (topic in names(example_alt)) {
-    add_example_alt(file.path(site, "reference", paste0(topic, ".html")), example_alt[[topic]])
-  }
+  add_all_example_alt(file.path(site, "reference"))
 }
 
 if (sys.nframe() == 0L) {

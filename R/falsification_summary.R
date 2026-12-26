@@ -14,13 +14,18 @@
 #' @param plot Logical. If TRUE, generates visualization of falsification patterns.
 #'   Default is TRUE.
 #'
-#' @return A list of class \code{falsification_summary} containing:
+#' @return An S7 object of class \code{falsification_summary}. Read its properties with
+#'   \code{@}:
 #'   \item{overall}{Overall falsification rate}
+#'   \item{n_evaluated, n_compatible, n_falsified}{Numbers of parameter sets}
 #'   \item{by_parameter}{Parameter-specific falsification rates (if by_parameter=TRUE)}
 #'   \item{joint_falsification}{2D falsification patterns}
-#'   \item{most_constrained}{Parameters that are most falsified}
-#'   \item{least_constrained}{Parameters that are least falsified}
-#'   \item{plot}{ggplot2 object (if plot=TRUE)}
+#'   \item{most_constrained, least_constrained}{The two parameters with the highest and
+#'     the lowest mean falsification rate over the bins; empty when all means are
+#'     equal. They are always equal for the default search of \code{\link{bound_ne}} when
+#'     \code{n_bins} divides the number of evaluated sets, because each bin then holds
+#'     as many sets. Compare the rates across the bins in \code{by_parameter} instead}
+#'   \item{plot}{The figure (if plot=TRUE)}
 #'
 #' @details
 #' This function uses every parameter set \code{bound_ne()} evaluated (its
@@ -53,10 +58,10 @@
 #'   data = sim@observed, exposure = "A", mediator = "M_star", outcome = "Y",
 #'   confounders = "C1", misclassified_variable = "mediator",
 #'   sensitivity_region = list(
-#'     sn0_range = c(0.80, 0.99), sp0_range = c(0.80, 0.99),
+#'     sn0_range = c(0.60, 0.99), sp0_range = c(0.60, 0.99),
 #'     psi_sn_range = c(0.8, 1.5), psi_sp_range = c(0.8, 1.5)
 #'   ),
-#'   n_grid = 10
+#'   n_grid = 10, verbose = FALSE
 #' )
 #'
 #' falsif <- falsification_summary(bounds)  # also draws the figure
@@ -113,8 +118,11 @@ falsification_summary <- function(bounds_object,
     avg_falsif <- sapply(param_falsif, function(x) {
       mean(x$falsification_rate, na.rm = TRUE)
     })
-    most_constrained <- names(sort(avg_falsif, decreasing = TRUE))[1:2]
-    least_constrained <- names(sort(avg_falsif, decreasing = FALSE))[1:2]
+    # No ranking when all rates are equal, up to rounding
+    if (diff(range(avg_falsif)) > 1e-8) {
+      most_constrained <- names(sort(avg_falsif, decreasing = TRUE))[1:2]
+      least_constrained <- names(sort(avg_falsif, decreasing = FALSE))[1:2]
+    }
   }
 
   # Joint falsification patterns (2D)
@@ -440,6 +448,20 @@ extract_bounds <- function(bounds_object) {
 #'
 #' @return A data frame with columns \code{sn0}, \code{sp0}, \code{psi_sn} and
 #'   \code{psi_sp}, one row per falsified parameter set.
+#' @examples
+#' \donttest{
+#' bounds <- bound_ne(
+#'   data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
+#'   confounders = "C1", misclassified_variable = "mediator",
+#'   sensitivity_region = sensitivity_region(
+#'     sn0_range = c(0.50, 0.90), sp0_range = c(0.80, 0.99),
+#'     psi_sn_range = c(1, 3), psi_sp_range = c(1, 1)
+#'   ),
+#'   n_grid = 10, verbose = FALSE
+#' )
+#' falsified <- extract_falsified_region(bounds)
+#' summary(falsified)  # the falsified sets have low specificity
+#' }
 #' @export
 extract_falsified_region <- function(bounds_object) {
 
@@ -460,10 +482,13 @@ extract_falsified_region <- function(bounds_object) {
 }
 
 
-#' Test Multiple Hypotheses
+#' Check Several Parameter Sets
 #'
 #' @description
-#' Test multiple hypotheses about misclassification parameters simultaneously.
+#' Calls \code{\link{check_compatibility}} for each of several sets of misclassification
+#' parameters. Despite its name this is not a statistical test: it gives a verdict for
+#' each set, with no p-value and no control of error rates. A cell needs at least 5 rows
+#' to be tested; use \code{\link{check_compatibility}} to change that limit.
 #'
 #' @param data Data frame
 #' @param exposure Character string
@@ -486,7 +511,7 @@ extract_falsified_region <- function(bounds_object) {
 #'   misclass_type = "mediator", confounders = 1, seed = 1
 #' )
 #'
-#' # psi_list must be named: the names label the rows of the result
+#' # The names label the rows of the result
 #' test_multiple_hypotheses(
 #'   data = sim@observed, exposure = "A", mediator = "M_star", outcome = "Y",
 #'   confounders = "C1", misclassified_variable = "mediator",

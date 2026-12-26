@@ -14,10 +14,10 @@ A data frame with 450 observations and 9 variables:
     Subject to severe differential recall bias.}
   \item{A_true}{Binary. True arsenic exposure status (0 = No, 1 = Yes).
     Included for validation; not available in real studies.}
-  \item{age}{Numeric. Age in years (range: 18-75, mean ~42.8).}
+  \item{age}{Numeric. Age in years (range: 18-72, mean 42.8).}
   \item{male}{Binary. Sex (0 = Female, 1 = Male).}
   \item{smoking}{Binary. Ever smoker status (0 = Never, 1 = Ever).}
-  \item{bmi}{Numeric. Body mass index in kg/m² (mean ~19.7).}
+  \item{bmi}{Numeric. Body mass index in kg/m² (mean 19.6).}
 }
 }
 \source{
@@ -36,32 +36,42 @@ includes both observed (misclassified) and true (ground truth) arsenic exposure,
 allowing for validation of sensitivity analysis methods.
 }
 \details{
-## Data Generation
-The data were generated to mimic the HEALS cohort using published effect sizes
-and demographic profiles from:
+The data show how differential recall inflates an effect estimate. They cannot be
+used for bounds: with any confounder some cells have too few rows, and without
+confounders no parameter set we tried was compatible, because all cases with
+an elevated mediator report exposure. For bounds with a misclassified exposure
+use \code{\link{nhanes_pa}}.
+}
+\section{Data generation}{
+
+The data were generated to mimic the HEALS cohort, guided by:
 \itemize{
-  \item Ahsan et al. (2006) - Baseline demographics
-  \item Chen et al. (2007) - Arsenic-inflammation relationship
-  \item Argos et al. (2010) - Arsenic-CVD relationship (HR ~ 1.92)
+  \item Ahsan et al. (2006), baseline description of the cohort,
+    \doi{10.1038/sj.jea.7500449}
+  \item Chen et al. (2007), arsenic and soluble cell adhesion molecules,
+    \doi{10.1289/ehp.10277}
+  \item Chen et al. (2011), arsenic and cardiovascular mortality (hazard ratio 1.92 for
+    ischemic and other heart disease in the highest exposure group),
+    \doi{10.1136/bmj.d2431}
+}
 }
 
-## Measurement Error Model
+\section{Measurement error model}{
+
 Differential misclassification was introduced with:
 \itemize{
   \item Cases (Y=1): Sensitivity = 0.90, Specificity = 0.55 (over-reporting)
   \item Controls (Y=0): Sensitivity = 0.60, Specificity = 0.90
 }
-
-This creates severe recall bias where CVD cases over-report arsenic exposure,
-inflating the naive effect estimate by approximately 70%.
-
-## True vs. Naive Effects
-\itemize{
-  \item True Natural Direct Effect: OR ~ 1.68
-  \item Naive NDE (using A_star): OR ~ 2.85
-  \item Bias amplification: ~70%
 }
+
+\section{True and naive effects}{
+
+In the logistic models of the example, the odds ratio of the true exposure is 1.69
+(95\% confidence interval 0.90 to 3.20) and that of the reported exposure 4.82, which
+is 2.8 times as large.
 }
+
 \examples{
 # Load the data
 data("heals_data")
@@ -78,10 +88,5 @@ true_mod <- glm(Y ~ A_true + M + age + male + smoking + bmi,
 
 cat("Naive NDE:", round(exp(coef(naive_mod)["A_star"]), 2), "\n")
 cat("True NDE:", round(exp(coef(true_mod)["A_true"]), 2), "\n")
-
-# To compute partial-identification bounds for the (potentially
-# misclassified) exposure A_star, pass this data to bound_ne();
-# see ?bound_ne for a complete, runnable example.
-
 }
 \keyword{datasets}

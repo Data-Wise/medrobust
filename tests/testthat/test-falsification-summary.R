@@ -88,3 +88,12 @@ test_that("every panel of the figure has height on a small device", {
   }, figure$grobs, share)
   expect_gt(min(left), 0.3)
 })
+
+test_that("parameters are not ranked when their mean rates are equal", {
+  # Each bin of a Latin hypercube holds as many sets, so every mean is the overall rate
+  fs <- falsification_summary(fs_fit(), plot = FALSE)
+  expect_gt(fs@n_falsified, 0)
+  expect_length(fs@most_constrained, 0)
+  expect_length(fs@least_constrained, 0)
+  expect_output(print(fs), "none, all mean rates are equal")
+})

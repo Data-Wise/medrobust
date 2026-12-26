@@ -34,7 +34,8 @@ check_compatibility(
   \item \code{sp0}: Baseline specificity
   \item \code{psi_sn}: Differential sensitivity (odds ratio)
   \item \code{psi_sp}: Differential specificity (odds ratio)
-}}
+}
+\code{\link{bound_ne}} defines them.}
 
 \item{misclassified_variable}{Character string. Either "exposure" or "mediator"}
 
@@ -52,11 +53,14 @@ rejected by \code{bound_ne()}.}
 tested. Default is 5.}
 }
 \value{
-A list with class \code{compatibility_test} containing:
+An S7 object of class \code{compatibility_test}. Read its properties with
+  \code{@}. Test the verdict with \code{isTRUE(result@compatible)}, because it can
+  be \code{NA}:
   \item{compatible}{\code{FALSE} if a tested cell violates a constraint,
     \code{TRUE} if every cell was tested and none does, and \code{NA}, with a
     warning, if none does but some cells have too few rows to be tested}
   \item{psi}{The tested parameter set}
+  \item{sn1, sp1}{Sensitivity and specificity when Y=1, implied by \code{psi}}
   \item{n_constraints_total}{Total number of testable constraints}
   \item{n_constraints_satisfied}{Number of satisfied constraints}
   \item{n_constraints_violated}{Number of violated constraints}
@@ -67,6 +71,7 @@ A list with class \code{compatibility_test} containing:
     0 when \code{psi} is rejected before any cell is checked, as when Sn + Sp <= 1}
   \item{reason}{Why the result is not \code{TRUE}, where one reason covers it;
     \code{"insufficient_stratum_support"} when \code{compatible} is \code{NA}}
+  \item{misclassified_variable}{\code{"exposure"} or \code{"mediator"}}
 }
 \description{
 Tests whether a specific set of misclassification parameters is compatible
@@ -74,8 +79,9 @@ with the observed data by checking testable implications. Returns detailed
 diagnostics about which constraints are satisfied or violated.
 }
 \details{
-This function implements the testable implications derived in Propositions 4.1
-and 5.1 of the paper. For mediator misclassification, it checks whether the
+The testable implications are derived in the article at
+\url{https://data-wise.github.io/medrobust/articles/identification-math.html}.
+For mediator misclassification, it checks whether the
 observed data can be explained by any true causal parameters given the specified
 misclassification mechanism. For exposure misclassification, it checks the
 likelihood ratio constraints on observed probabilities.
@@ -96,31 +102,27 @@ The function is useful for:
 \donttest{
 data("gesthtn")
 
-# Test non-differential misclassification with high accuracy
-test_ndm <- check_compatibility(
-  data = gesthtn,
-  exposure = "A",
-  mediator = "M_star",
-  outcome = "Y",
-  confounders = "C1",
-  psi = list(sn0 = 0.90, sp0 = 0.95, psi_sn = 1.0, psi_sp = 1.0),
-  misclassified_variable = "mediator"
-)
+check <- function(sp0, psi_sn) {
+  check_compatibility(
+    data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
+    confounders = "C1", misclassified_variable = "mediator",
+    psi = list(sn0 = 0.90, sp0 = sp0, psi_sn = psi_sn, psi_sp = 1)
+  )
+}
 
-print(test_ndm)
+# Accurate, non-differential measurement is compatible with the data
+baseline <- check(sp0 = 0.95, psi_sn = 1)
+print(baseline)
 
-# Test strong differential misclassification
-test_strong_dm <- check_compatibility(
-  data = gesthtn,
-  exposure = "A",
-  mediator = "M_star",
-  outcome = "Y",
-  confounders = "C1",
-  psi = list(sn0 = 0.90, sp0 = 0.85, psi_sn = 3.0, psi_sp = 1.0),
-  misclassified_variable = "mediator"
-)
+# So is strong differential sensitivity
+check(sp0 = 0.95, psi_sn = 3)@compatible
 
-print(test_strong_dm)
+# A specificity of 0.85 is not
+low_specificity <- check(sp0 = 0.85, psi_sn = 1)
+print(low_specificity)
+
+# The verdict is NA when cells were too small to test, so use isTRUE()
+if (isTRUE(baseline@compatible)) cat("Compatible\n")
 }
 
 }

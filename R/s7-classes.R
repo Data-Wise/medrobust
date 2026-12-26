@@ -6,6 +6,7 @@
 #'
 #' @name s7-classes
 #' @keywords internal
+#' @noRd
 NULL
 
 #' @importFrom S7 new_class new_property class_numeric class_character class_integer class_list class_data.frame class_logical class_call class_any
@@ -22,6 +23,7 @@ NULL
 #' misclassification analysis.
 #'
 #' @keywords internal
+#' @noRd
 .sensitivity_region_class <- new_class(
   name = "sensitivity_region",
   package = "medrobust",
@@ -83,10 +85,13 @@ NULL
 #' Constructor for sensitivity_region S7 objects. Issues a warning if the
 #' region may be non-informative (Sn + Sp <= 1).
 #'
-#' @param sn0_range Numeric vector of length 2: [min, max] for baseline sensitivity
-#' @param sp0_range Numeric vector of length 2: [min, max] for baseline specificity
-#' @param psi_sn_range Numeric vector of length 2: [min, max] for sensitivity OR
-#' @param psi_sp_range Numeric vector of length 2: [min, max] for specificity OR
+#' @param sn0_range,sp0_range Numeric vectors of length 2, c(min, max), for baseline
+#'   sensitivity and specificity (when Y=0). Both values must lie in [0, 1], with min
+#'   less than max; to fix a value, use a very narrow range.
+#' @param psi_sn_range,psi_sp_range Numeric vectors of length 2, c(min, max), for the
+#'   odds ratios that make sensitivity and specificity depend on Y. Both must be
+#'   positive; min and max may be equal, and \code{c(1, 1)} means no dependence on Y.
+#'   \code{\link{bound_ne}} defines them.
 #'
 #' @return A sensitivity_region S7 object
 #' @examples
@@ -203,6 +208,8 @@ bootstrap_results <- new_class(
 #' @param sensitivity_region Sensitivity region specification
 #' @param naive_estimates List with the naive estimates \code{nie} and \code{nde}:
 #'   the natural effects, on \code{effect_scale}, of an analysis that ignores misclassification
+#' @param analytic_ci Result of \code{\link{bound_ci}} (if computed)
+#' @param reason \code{NULL}, or why there are no bounds; see \code{\link{bound_ne}}
 #' @param bootstrap_results Bootstrap inference results (if computed)
 #' @param data_summary Summary statistics from the data
 #' @param evaluated_sets Data frame of every parameter set the grid search
@@ -426,6 +433,7 @@ compatibility_test <- new_class(
 #' regions of the sensitivity space are empirically ruled out.
 #'
 #' @keywords internal
+#' @noRd
 .falsification_summary_class <- new_class(
   name = "falsification_summary",
   package = "medrobust",

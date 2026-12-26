@@ -259,6 +259,7 @@ compute_bootstrap_ci <- function(data,
 #'
 #' @return List with BCa confidence intervals
 #' @keywords internal
+#' @noRd
 compute_bca_ci <- function(boot_estimates,
                           confidence_level,
                           data,
@@ -438,9 +439,12 @@ compute_bca_ci <- function(boot_estimates,
 #' bootstrap distribution.
 #'
 #' @param bootstrap_results The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-#'   \code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}
+#'   \code{bootstrap = TRUE}
 #'
-#' @return Named vector of standard errors
+#' @return Named numeric vector with \code{nie_lower_se}, \code{nie_upper_se},
+#'   \code{nde_lower_se} and \code{nde_upper_se}: the standard deviations of the bootstrap
+#'   replicates of each bound
+#' @example man/examples/bootstrap.R
 #' @export
 compute_bound_se <- function(bootstrap_results) {
 
@@ -465,10 +469,13 @@ compute_bound_se <- function(bootstrap_results) {
 #' Compute the mean, median, and range of bound widths from bootstrap samples.
 #'
 #' @param bootstrap_results The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-#'   \code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}
+#'   \code{bootstrap = TRUE}
 #' @param effect Character string: "NIE" or "NDE"
 #'
-#' @return List with width statistics
+#' @return List with \code{mean_width}, \code{median_width}, \code{sd_width}, \code{min_width},
+#'   \code{max_width}, \code{iqr_width} and \code{quantiles} (25\%, 50\% and 75\%) of the width of
+#'   the bounds over the replicates
+#' @example man/examples/bootstrap.R
 #' @export
 bootstrap_width_summary <- function(bootstrap_results, effect = "NIE") {
 
@@ -511,11 +518,12 @@ bootstrap_width_summary <- function(bootstrap_results, effect = "NIE") {
 #' Visualize the bootstrap distribution of bounds.
 #'
 #' @param bootstrap_results The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-#'   \code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}
+#'   \code{bootstrap = TRUE}
 #' @param effect Character string: "NIE" or "NDE"
-#' @param original_bounds Original bound estimates (optional)
+#' @param original_bounds The \code{\link{bound_ne}} fit, to mark its bounds (optional)
 #'
 #' @return ggplot2 object
+#' @example man/examples/bootstrap.R
 #' @export
 plot_bootstrap_distribution <- function(bootstrap_results,
                                        effect = "NIE",
@@ -572,9 +580,9 @@ plot_bootstrap_distribution <- function(bootstrap_results,
   if (!is.null(original_bounds)) {
     p <- p +
       ggplot2::geom_vline(xintercept = orig_lower,
-                         linetype = "dashed", color = "darkblue", size = 1) +
+                         linetype = "dashed", color = "darkblue", linewidth = 1) +
       ggplot2::geom_vline(xintercept = orig_upper,
-                         linetype = "dashed", color = "darkred", size = 1)
+                         linetype = "dashed", color = "darkred", linewidth = 1)
   }
 
   return(p)

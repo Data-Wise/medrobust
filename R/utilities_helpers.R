@@ -36,6 +36,7 @@ expit <- function(x) {
 
 #' Validate Inputs
 #' @keywords internal
+#' @noRd
 validate_inputs <- function(data, exposure, mediator, outcome, confounders,
                            misclassified_variable, sensitivity_region, n_grid) {
 
@@ -93,6 +94,7 @@ validate_inputs <- function(data, exposure, mediator, outcome, confounders,
 
 #' Validate Sensitivity Region
 #' @keywords internal
+#' @noRd
 validate_sensitivity_region <- function(sens_region) {
   # If it's a list, convert to S7 sensitivity_region object
   if (is.list(sens_region) && !inherits(sens_region, "S7_object")) {
@@ -154,6 +156,7 @@ validate_sensitivity_region <- function(sens_region) {
 
 #' Get Default Sensitivity Region
 #' @keywords internal
+#' @noRd
 get_default_sensitivity_region <- function() {
   list(
     sn0_range = c(0.70, 0.95),
@@ -165,6 +168,7 @@ get_default_sensitivity_region <- function() {
 
 #' Create Parameter Grid
 #' @keywords internal
+#' @noRd
 create_parameter_grid <- function(sens_region, n_grid) {
 
   # Handle both S7 objects and lists
@@ -197,6 +201,7 @@ create_parameter_grid <- function(sens_region, n_grid) {
 
 #' Prepare Data
 #' @keywords internal
+#' @noRd
 prepare_data <- function(data, exposure, mediator, outcome,
                         confounders, stratify_by) {
 
@@ -268,6 +273,7 @@ with_safe_names <- function(data, exposure, mediator, outcome, confounders) {
 
 #' Get Data Summary
 #' @keywords internal
+#' @noRd
 get_data_summary <- function(data, exposure, mediator, outcome, confounders) {
 
   n <- nrow(data)
@@ -299,6 +305,7 @@ get_data_summary <- function(data, exposure, mediator, outcome, confounders) {
 
 #' Check Data Quality
 #' @keywords internal
+#' @noRd
 check_data_quality <- function(data, exposure, mediator, outcome, verbose) {
 
   # Check for sparse cells
@@ -334,6 +341,7 @@ check_data_quality <- function(data, exposure, mediator, outcome, verbose) {
 #'
 #' @return List with elements nie and nde
 #' @keywords internal
+#' @noRd
 compute_naive_effects <- function(data, exposure, mediator, outcome,
                                  confounders, effect_scale) {
 
@@ -395,6 +403,7 @@ compute_naive_effects <- function(data, exposure, mediator, outcome,
 #'
 #' @return List with elements nie and nde
 #' @keywords internal
+#' @noRd
 compute_effects_from_params <- function(solved_params,
                                        data,
                                        C_names,
@@ -512,6 +521,7 @@ compute_effects_from_params <- function(solved_params,
 #'
 #' @return List with elements nie and nde
 #' @keywords internal
+#' @noRd
 compute_effects_from_joint_probs <- function(P_true_list,
                                             data,
                                             C_names,
@@ -649,6 +659,7 @@ compute_effects_from_joint_probs <- function(P_true_list,
 #'
 #' @return Total causal effect
 #' @keywords internal
+#' @noRd
 compute_tce <- function(nie, nde, effect_scale = "OR") {
 
   if (effect_scale %in% c("OR", "RR")) {
@@ -676,6 +687,7 @@ compute_tce <- function(nie, nde, effect_scale = "OR") {
 #'
 #' @return Proportion mediated (PM)
 #' @keywords internal
+#' @noRd
 compute_proportion_mediated <- function(nie, nde, effect_scale = "OR") {
 
   tce <- compute_tce(nie, nde, effect_scale)
@@ -723,6 +735,7 @@ compute_proportion_mediated <- function(nie, nde, effect_scale = "OR") {
 #'
 #' @return Converted effect estimate
 #' @keywords internal
+#' @noRd
 convert_effect_scale <- function(effect,
                                  from_scale = "OR",
                                  to_scale = "RR",

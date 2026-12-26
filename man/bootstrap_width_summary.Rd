@@ -8,13 +8,36 @@ bootstrap_width_summary(bootstrap_results, effect = "NIE")
 }
 \arguments{
 \item{bootstrap_results}{The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-\code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}}
+\code{bootstrap = TRUE}}
 
 \item{effect}{Character string: "NIE" or "NDE"}
 }
 \value{
-List with width statistics
+List with \code{mean_width}, \code{median_width}, \code{sd_width}, \code{min_width},
+  \code{max_width}, \code{iqr_width} and \code{quantiles} (25\%, 50\% and 75\%) of the width of
+  the bounds over the replicates
 }
 \description{
 Compute the mean, median, and range of bound widths from bootstrap samples.
+}
+\examples{
+\donttest{
+# Bounds with a small bootstrap; use 1000 or more replicates in practice
+region <- sensitivity_region(
+  sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
+  psi_sn_range = c(1, 3), psi_sp_range = c(1, 1)
+)
+set.seed(1)
+bounds <- bound_ne(
+  data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
+  confounders = "C1", misclassified_variable = "mediator",
+  sensitivity_region = region, n_grid = 10,
+  bootstrap = TRUE, bootstrap_reps = 5, verbose = FALSE
+)
+
+bounds@bootstrap_results                                  # intervals
+compute_bound_se(bounds@bootstrap_results)                # standard errors
+bootstrap_width_summary(bounds@bootstrap_results, "NIE")  # width of the bounds
+plot_bootstrap_distribution(bounds@bootstrap_results, "NIE", bounds)
+}
 }
