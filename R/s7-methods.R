@@ -31,7 +31,12 @@ method(print, medrobust_bounds) <- function(x, ...) {
   cat("Misclassified Variable:", x@misclassified_variable, "\n\n")
 
   # Infeasible banner: no compatible parameter sets were found.
-  if (isTRUE(x@n_compatible == 0)) {
+  tested <- !identical(x@reason, "insufficient_stratum_support")
+  if (!tested) {
+    cat(sprintf("Not tested: some cells have fewer than %d rows (reason: %s)\n",
+                x@min_cell_size, x@reason))
+    cat("See the section on confounders in ?bound_ne.\n\n")
+  } else if (isTRUE(x@n_compatible == 0)) {
     reason_txt <- if (is.null(x@reason)) "no compatible parameter sets" else x@reason
     cat(sprintf("Infeasible: no compatible parameter sets (reason: %s)\n\n", reason_txt))
   }
@@ -56,10 +61,15 @@ method(print, medrobust_bounds) <- function(x, ...) {
   cat("SENSITIVITY ANALYSIS\n")
   cat(strrep("-", 70), "\n")
   cat(sprintf("  Parameter sets evaluated: %d\n", x@n_evaluated))
-  cat(sprintf("  Compatible sets:          %d (%.1f%%)\n",
-              x@n_compatible, 100 * (1 - x@falsified_proportion)))
-  cat(sprintf("  Falsified sets:           %d (%.1f%%)\n\n",
-              x@n_evaluated - x@n_compatible, 100 * x@falsified_proportion))
+  if (tested) {
+    cat(sprintf("  Compatible sets:          %d (%.1f%%)\n",
+                x@n_compatible, 100 * (1 - x@falsified_proportion)))
+    cat(sprintf("  Falsified sets:           %d (%.1f%%)\n\n",
+                x@n_evaluated - x@n_compatible, 100 * x@falsified_proportion))
+  } else {
+    cat("  Compatible sets:          not tested\n")
+    cat("  Falsified sets:           not tested\n\n")
+  }
 
   # Bootstrap CIs if available
   if (!is.null(x@bootstrap_results)) {
@@ -373,7 +383,18 @@ method(print, compatibility_test) <- function(x, ...) {
   cat(strrep("-", 70), "\n")
 
   # Result
-  if (x@compatible) {
+  if (is.na(x@compatible)) {
+    cat("RESULT: Not tested [NA]\n")
+    cat(strrep("-", 70), "\n\n")
+
+    cat("No tested cell violates a constraint, but some cells have too few rows\n")
+    cat("to be tested, so the data give no verdict on these parameters.\n\n")
+    cat("Cells not tested:", x@n_untested_cells, "\n")
+    cat("Constraints satisfied:", x@n_constraints_satisfied, "/",
+        x@n_constraints_total, "\n")
+    cat("Reason:", x@reason, "\n\n")
+
+  } else if (x@compatible) {
     cat("RESULT: Compatible [PASS]\n")
     cat(strrep("-", 70), "\n\n")
 

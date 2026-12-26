@@ -124,7 +124,8 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
 # --- single-Psi effect, MEDIATOR path ----------------------------------------
 # Mirrors the per-(a, stratum) two-2x2 solve in bound_ne_mediator.R for one Psi.
 .effect_at_psi_mediator <- function(data, A_name, M_star_name, Y_name, C_names,
-                                    sn0, sp0, psi_sn, psi_sp, effect_scale = "OR") {
+                                    sn0, sp0, psi_sn, psi_sp, effect_scale = "OR",
+                                    min_cell_size = 5L) {
   sn1 <- odds_to_prob(psi_sn * prob_to_odds(sn0))
   sp1 <- odds_to_prob(psi_sp * prob_to_odds(sp0))
   if (any(c(sn1, sp1) < 0 | c(sn1, sp1) > 1)) return(NULL)
@@ -144,7 +145,7 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
   solved <- list()
   for (a in c(0, 1)) for (s in strata$stratum_id) {
     das <- data[data[[A_name]] == a & data$stratum_id == s, , drop = FALSE]
-    if (nrow(das) < 5) return(NULL)
+    if (nrow(das) < min_cell_size) return(NULL)
     tab <- table(factor(das[[Y_name]], 0:1), factor(das[[M_star_name]], 0:1))
     P <- as.numeric(tab) / sum(tab)         # column-major: Y0M0, Y1M0, Y0M1, Y1M1
     P_00 <- P[1]; P_10 <- P[2]; P_01 <- P[3]; P_11 <- P[4]
@@ -253,32 +254,37 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders,
   # object predates the n_compatible property.
   n_compatible <- tryCatch(bounds@n_compatible, error = function(e) NA_integer_)
   if (!is.na(n_compatible) && n_compatible == 0) {
+    reason <- if (is.null(bounds@reason)) "infeasible_no_compatible_sets" else bounds@reason
     na_eff <- c(lower = NA_real_, upper = NA_real_,
                 se_lower = NA_real_, se_upper = NA_real_,
                 ci_lower = NA_real_, ci_upper = NA_real_)
     out <- list(
       NIE = na_eff, NDE = na_eff,
-      NIE_reason = "infeasible_no_compatible_sets",
-      NDE_reason = "infeasible_no_compatible_sets"
+      NIE_reason = reason,
+      NDE_reason = reason
     )
     return(out)
   }
 
   data <- binary_as_numeric(data, c(exposure, mediator, outcome))
+  model <- with_safe_names(data, exposure, mediator, outcome, confounders)
+  # An object from an older version has no min_cell_size
+  min_cell_size <- tryCatch(bounds@min_cell_size, error = function(e) 5L)
   primitive <- if (misclassified_variable == "exposure")
-    function(d, psi) .effect_at_psi_exposure(d, exposure, mediator, outcome, confounders,
+    function(d, psi) .effect_at_psi_exposure(d, model$exposure, model$mediator, model$outcome, model$confounders,
                                              psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)
   else
-    function(d, psi) .effect_at_psi_mediator(d, exposure, mediator, outcome, confounders,
-                                             psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)
+    function(d, psi) .effect_at_psi_mediator(d, model$exposure, model$mediator, model$outcome, model$confounders,
+                                             psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale,
+                                             min_cell_size)
   cs <- bounds@compatible_sets
   pick <- function(col, fun) cs[which(cs[[col]] == fun(cs[[col]]))[1], ]
   out <- list()
   for (eff in c("NIE", "NDE")) {
     w <- tolower(eff)
     lo_psi <- pick(eff, min); hi_psi <- pick(eff, max)
-    seL <- .endpoint_se(function(d) primitive(d, lo_psi), data, w, n_boot, seed)
-    seU <- .endpoint_se(function(d) primitive(d, hi_psi), data, w, n_boot, seed)
+    seL <- .endpoint_se(function(d) primitive(d, lo_psi), model$data, w, n_boot, seed)
+    seU <- .endpoint_se(function(d) primitive(d, hi_psi), model$data, w, n_boot, seed)
     L <- min(cs[[eff]]); U <- max(cs[[eff]])
     if (!is.finite(seL) || !is.finite(seU)) {
       # At least one endpoint SE is non-finite (resamples infeasible). Emit a

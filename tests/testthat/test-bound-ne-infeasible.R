@@ -9,9 +9,9 @@
 # Forcing an empty grid empirically (via realistic simulated data) is unreliable:
 # the per-Y 2x2 solve is well-conditioned and recovers valid pi/gamma across the
 # grid, so most regions stay fully compatible. A deterministic, fast trigger is a
-# data set in which every (A, confounder-stratum) cell has < 5 rows, which the
-# mediator dispatcher skips (R/bound_ne_mediator.R:83), rejecting every grid point
-# and routing through the graceful-infeasible return.
+# data set in which every (A, confounder-stratum) cell has < 5 rows, so that
+# bound_ne() tests no parameter set. test-untested-cells.R covers a region that
+# is really falsified.
 
 # A tiny balanced data set: with one binary confounder and n = 16, each of the
 # four (A in {0,1}) x (C1 in {0,1}) cells holds ~4 rows (< 5) -> all rejected.
@@ -57,7 +57,7 @@ test_that("bound_ne degrades gracefully when no compatible set exists", {
   expect_true(is.na(res@NDE_upper))
 
   # Machine-readable reason and zero compatible sets.
-  expect_identical(res@reason, "infeasible_no_compatible_sets")
+  expect_identical(res@reason, "insufficient_stratum_support")
   expect_identical(res@n_compatible, 0L)
 
   # The 'medrobust_infeasible' condition was signaled.

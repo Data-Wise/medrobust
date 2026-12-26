@@ -129,7 +129,7 @@ medrobust_bounds o-- "0..1" bootstrap_results
     -   `compatible_sets`: (data.frame) A data frame of sensitivity parameters compatible with the data.
     -   `n_compatible`: (integer) The number of compatible parameter sets found.
     -   `n_evaluated`: (integer) The total number of parameter sets evaluated.
-    -   `falsified_proportion`: (numeric) The proportion of the sensitivity space that was falsified.
+    -   `falsified_proportion`: (numeric) The proportion of the sensitivity space that was falsified; `NA` when some cells had too few rows to be tested.
     -   `effect_scale`: (character) The scale of the effects ("OR", "RR", or "RD").
     -   `misclassified_variable`: (character) The variable assumed to be misclassified ("exposure" or "mediator").
     -   `sensitivity_region`: (`sensitivity_region`) The object defining the analysis's parameter space.

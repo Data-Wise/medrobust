@@ -633,8 +633,15 @@ If NIE is bounded in `[1.2, 1.8]` on the odds ratio scale:
 
 The `check_compatibility()` function tests whether hypothesized misclassification parameters are **consistent with the observed data** using testable implications.
 
-**Compatible**: The parameters could have generated the observed data
-**Falsified**: The parameters are inconsistent with the data (violated testable constraints)
+- **Compatible**: The parameters could have generated the observed data
+- **Falsified**: The parameters are inconsistent with the data (violated testable constraints)
+- **Not tested** (`NA`): No violation was found, but some cells have too few rows to be tested
+
+Confounders are matched on their exact values, and every cell needs at least
+`min_cell_size` rows (5 by default). Group a continuous confounder before the analysis,
+for example into fifths with `cut()`. Otherwise nearly every row is its own group,
+`check_compatibility()` returns `NA`, and `bound_ne()` returns `NA` bounds with a warning.
+See the section on confounders in `?bound_ne`.
 
 ### Falsification Analysis
 

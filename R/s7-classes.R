@@ -196,7 +196,8 @@ bootstrap_results <- new_class(
 #' @param compatible_sets Data frame of parameter sets compatible with data
 #' @param n_compatible Number of compatible parameter sets
 #' @param n_evaluated Total number of parameter sets evaluated
-#' @param falsified_proportion Proportion of parameter space falsified
+#' @param falsified_proportion Proportion of parameter space falsified;
+#'   \code{NA} when no parameter set was tested
 #' @param effect_scale Character: "OR", "RR", or "RD"
 #' @param misclassified_variable Character: "exposure" or "mediator"
 #' @param sensitivity_region Sensitivity region specification
@@ -208,6 +209,7 @@ bootstrap_results <- new_class(
 #'   evaluated (\code{sn0}, \code{sp0}, \code{psi_sn}, \code{psi_sp}) with a
 #'   logical \code{compatible} column; \code{NULL} when no search ran
 #' @param call The function call that created this object
+#' @param min_cell_size Smallest number of rows for a cell to be tested
 #'
 #' @return An S7 object of class \code{medrobust_bounds} containing the partial
 #'   identification bounds for the natural direct and indirect effects, the
@@ -257,7 +259,7 @@ medrobust_bounds <- new_class(
     falsified_proportion = new_property(
       class = class_numeric,
       validator = function(value) {
-        if (value < 0 || value > 1) {
+        if (isTRUE(value < 0 || value > 1)) {
           "falsified_proportion must be in [0, 1]"
         }
       }
@@ -298,7 +300,8 @@ medrobust_bounds <- new_class(
     ),
     data_summary = new_property(class = class_list, default = NULL),
     evaluated_sets = new_property(class = class_any, default = NULL),
-    call = new_property(class = class_any, default = NULL)
+    call = new_property(class = class_any, default = NULL),
+    min_cell_size = new_property(class = class_integer, default = 5L)
   ),
   validator = function(self) {
     # Validate bound ordering. NA bounds are permitted: the graceful infeasible
@@ -324,7 +327,8 @@ medrobust_bounds <- new_class(
 #' S7 class for storing results of compatibility tests for specific
 #' misclassification parameter values.
 #'
-#' @param compatible Logical indicating if parameters are compatible with data
+#' @param compatible Logical indicating if parameters are compatible with data;
+#'   \code{NA} when some cells were not tested and no tested cell violates a constraint
 #' @param psi List of misclassification parameters tested
 #' @param sn1 Sensitivity when Y=1 (implied from psi)
 #' @param sp1 Specificity when Y=1 (implied from psi)
@@ -337,7 +341,9 @@ medrobust_bounds <- new_class(
 #' @param stratum_details List with stratum-specific details, or \code{NULL} when
 #'   they were not requested or the test exited before any stratum was checked
 #' @param misclassified_variable Character: "exposure" or "mediator"
-#' @param reason Character describing reason for incompatibility (if any)
+#' @param reason Character describing reason for incompatibility, or for a missing
+#'   verdict (if any)
+#' @param n_untested_cells Number of cells with too few rows to be tested
 #'
 #' @return An S7 object of class \code{compatibility_test} holding the outcome of the
 #'   data-compatibility (falsification) test, including the satisfied and
@@ -397,7 +403,8 @@ compatibility_test <- new_class(
     reason = new_property(
       class = class_any,
       default = NULL
-    )
+    ),
+    n_untested_cells = new_property(class = class_integer, default = 0L)
   ),
   validator = function(self) {
     if (self@n_constraints_satisfied + self@n_constraints_violated !=

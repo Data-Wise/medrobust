@@ -2,15 +2,55 @@
 
 | | |
 |---|---|
-| **Status** | draft — ready for implementation once #39 lands |
+| **Status** | implemented in part, 2026-12-26; see [What was built](#what-was-built-2026-12-26) |
 | **Created** | 2026-09-23 |
-| **Branch** | `feature/sparse-strata` (off `dev`, not yet created) |
+| **Branch** | `fix/sparse-strata` |
 | **Closes** | [#35](https://github.com/Data-Wise/medrobust/issues/35) |
 | **Depends on** | [#39](https://github.com/Data-Wise/medrobust/issues/39) (mediator γ checks in `check_compatibility()` are vacuous) — fix first |
 | **Unblocks** | [#36](https://github.com/Data-Wise/medrobust/issues/36) (regenerate `heals_data`) |
 | **From** | `archive/BRAINSTORM-sparse-strata-2026-09-23.md` (deep, arch) plus its adversarial review `archive/REVIEW-sparse-strata-2026-09-23.md` |
 | **Code cited at** | `origin/dev` a49fc7f. Line numbers here supersede the brainstorm's, several of which have drifted. |
 | **Release** | 0.5.0, with a NEWS entry |
+
+---
+
+## What was built (2026-12-26)
+
+The author approved a smaller version: report untested cells as untested, everywhere the
+result is shown. Where this section and the rest of the document differ, this section holds.
+
+**Built:** D1, D2 (`min_cell_size`), D2a, D3, D3a, Q2, and sections B, C, F and the help pages of G.
+Differences from the text below:
+
+- The helper is `thin_cells()` in `R/cell_support.R`. It decides which cells are too small. The five
+  existing copies of the grouping code were left alone, because they are correct and replacing them
+  changes nothing a user sees.
+- `bound_ne()` checks after `prepare_data()` and before dispatch; the per-set checks in the two
+  dispatchers are gone. `evaluated_sets` (added since this spec) is an empty table when nothing was tested.
+- The bootstrap is skipped when the data themselves are untested. A resample with thin cells still
+  counts as failed, without one warning each, and `min_cell_size` is passed to every resample.
+- The user guide is in `?bound_ne` and `introduction.qmd`, not `identification-math.qmd`.
+
+- `with_safe_names()` renames the model variables before dispatch. A column called `s`, `a`, `n` or
+  `stratum_id` was used in place of the internal variable of that name. The old per-set size checks
+  caught some of these cases by accident, so removing them needed a real fix.
+
+**Deferred, no behavior changed:**
+
+- Section E: `grid_method = "adaptive"` still stops when no coarse point is compatible. Thin cells no
+  longer reach it.
+- D5: the warning for cells whose observed proportion is 0 or 1. The marginal warning in
+  `check_data_quality()` stays.
+- The simulator warning for `type = "continuous"`.
+- Section D for the exposure path: `bound_ci()` still puts no limit on cell size in exposure
+  resamples. Dropping those resamples would change intervals that are valid now, so it belongs with
+  [#31](https://github.com/Data-Wise/medrobust/issues/31).
+
+**Not solved by this work.** The implications are compared with observed proportions without allowance
+for sampling error. In a small trial (12 simulated data sets, 1,000 rows, four binary confounders, a region
+of nearly zero width at the true values), `bound_ne()` rejected the truth in 10 (exposure) and 11
+(mediator) data sets; 4 and 11 of these had no cell under 5 rows. This needs its own statistical work;
+[#36](https://github.com/Data-Wise/medrobust/issues/36) is one instance of it.
 
 ---
 

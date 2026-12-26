@@ -13,7 +13,8 @@ check_compatibility(
   psi,
   misclassified_variable = c("exposure", "mediator"),
   return_details = TRUE,
-  tolerance = 1e-06
+  tolerance = 1e-06,
+  min_cell_size = 5
 )
 }
 \arguments{
@@ -46,10 +47,15 @@ applies the same constraints with no tolerance, so this function is the more
 lenient of the two there: a \code{psi} whose implied probabilities fall
 outside [0, 1] by less than \code{tolerance} is reported compatible here but
 rejected by \code{bound_ne()}.}
+
+\item{min_cell_size}{Whole number, at least 1. A cell with fewer rows is not
+tested. Default is 5.}
 }
 \value{
 A list with class \code{compatibility_test} containing:
-  \item{compatible}{Logical. TRUE if parameters are compatible}
+  \item{compatible}{\code{FALSE} if a tested cell violates a constraint,
+    \code{TRUE} if every cell was tested and none does, and \code{NA}, with a
+    warning, if none does but some cells have too few rows to be tested}
   \item{psi}{The tested parameter set}
   \item{n_constraints_total}{Total number of testable constraints}
   \item{n_constraints_satisfied}{Number of satisfied constraints}
@@ -57,6 +63,10 @@ A list with class \code{compatibility_test} containing:
   \item{violated_constraints}{Data frame of violated constraints (if any)}
   \item{implied_probabilities}{Solved true probabilities (if compatible)}
   \item{stratum_details}{Stratum-level diagnostics (if return_details=TRUE)}
+  \item{n_untested_cells}{Number of cells with fewer than \code{min_cell_size} rows;
+    0 when \code{psi} is rejected before any cell is checked, as when Sn + Sp <= 1}
+  \item{reason}{Why the result is not \code{TRUE}, where one reason covers it;
+    \code{"insufficient_stratum_support"} when \code{compatible} is \code{NA}}
 }
 \description{
 Tests whether a specific set of misclassification parameters is compatible
@@ -70,6 +80,10 @@ observed data can be explained by any true causal parameters given the specified
 misclassification mechanism. For exposure misclassification, it checks the
 likelihood ratio constraints on observed probabilities.
 
+The constraints are checked within each exact combination of confounder values.
+Group continuous confounders first; see the section on confounders in
+\code{\link{bound_ne}}, which also defines a cell.
+
 The function is useful for:
 \itemize{
   \item Testing specific hypotheses about misclassification parameters
@@ -80,30 +94,30 @@ The function is useful for:
 }
 \examples{
 \donttest{
-data("heals_data")
+data("gesthtn")
 
 # Test non-differential misclassification with high accuracy
 test_ndm <- check_compatibility(
-  data = heals_data,
-  exposure = "A_star",
-  mediator = "M",
+  data = gesthtn,
+  exposure = "A",
+  mediator = "M_star",
   outcome = "Y",
-  confounders = c("age", "male", "smoking", "bmi"),
-  psi = list(sn0 = 0.90, sp0 = 0.90, psi_sn = 1.0, psi_sp = 1.0),
-  misclassified_variable = "exposure"
+  confounders = "C1",
+  psi = list(sn0 = 0.90, sp0 = 0.95, psi_sn = 1.0, psi_sp = 1.0),
+  misclassified_variable = "mediator"
 )
 
 print(test_ndm)
 
 # Test strong differential misclassification
 test_strong_dm <- check_compatibility(
-  data = heals_data,
-  exposure = "A_star",
-  mediator = "M",
+  data = gesthtn,
+  exposure = "A",
+  mediator = "M_star",
   outcome = "Y",
-  confounders = c("age", "male", "smoking", "bmi"),
-  psi = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 3.0, psi_sp = 1.0),
-  misclassified_variable = "exposure"
+  confounders = "C1",
+  psi = list(sn0 = 0.90, sp0 = 0.85, psi_sn = 3.0, psi_sp = 1.0),
+  misclassified_variable = "mediator"
 )
 
 print(test_strong_dm)

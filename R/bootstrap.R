@@ -25,7 +25,8 @@ compute_bootstrap_ci <- function(data,
                                  n_cores,
                                  verbose,
                                  grid_method = "lhs",
-                                 bootstrap_method = "percentile") {
+                                 bootstrap_method = "percentile",
+                                 min_cell_size = 5L) {
 
   n <- nrow(data)
   alpha <- 1 - confidence_level
@@ -50,7 +51,7 @@ compute_bootstrap_ci <- function(data,
 
     # Compute bounds on bootstrap sample
     tryCatch({
-      boot_bounds <- bound_ne(
+      boot_bounds <- suppressWarnings(bound_ne(
         data = boot_data,
         exposure = exposure,
         mediator = mediator,
@@ -63,8 +64,9 @@ compute_bootstrap_ci <- function(data,
         grid_method = grid_method,  # Use same method as main analysis
         bootstrap = FALSE,  # Don't bootstrap the bootstrap
         parallel = FALSE,   # Avoid nested parallelization
-        verbose = FALSE     # Suppress output
-      )
+        verbose = FALSE,    # Suppress output
+        min_cell_size = min_cell_size
+      ), classes = "medrobust_untested")  # counted in n_failed
 
       return(c(
         nie_lower = boot_bounds@NIE_lower,
@@ -94,7 +96,7 @@ compute_bootstrap_ci <- function(data,
                            c("data", "exposure", "mediator", "outcome",
                              "confounders", "misclassified_variable",
                              "sensitivity_region", "n_grid", "effect_scale",
-                             "grid_method", "boot_iteration"),
+                             "grid_method", "min_cell_size", "boot_iteration"),
                            envir = environment())
 
     # Load required packages on workers (including medrobust)
@@ -175,7 +177,8 @@ compute_bootstrap_ci <- function(data,
       n_grid = n_grid,
       effect_scale = effect_scale,
       grid_method = grid_method,
-      verbose = verbose
+      verbose = verbose,
+      min_cell_size = min_cell_size
     )
 
   } else {
@@ -252,6 +255,7 @@ compute_bootstrap_ci <- function(data,
 #' @param effect_scale Effect scale ("OR", "RR", or "RD")
 #' @param grid_method Grid search method
 #' @param verbose Logical for verbose output
+#' @param min_cell_size Smallest number of rows for a cell to be tested
 #'
 #' @return List with BCa confidence intervals
 #' @keywords internal
@@ -267,7 +271,8 @@ compute_bca_ci <- function(boot_estimates,
                           n_grid,
                           effect_scale,
                           grid_method = "lhs",
-                          verbose) {
+                          verbose,
+                          min_cell_size = 5L) {
 
   alpha <- 1 - confidence_level
   n <- nrow(data)
@@ -289,7 +294,8 @@ compute_bca_ci <- function(boot_estimates,
     effect_scale = effect_scale,
     grid_method = grid_method,
     bootstrap = FALSE,
-    verbose = FALSE
+    verbose = FALSE,
+    min_cell_size = min_cell_size
   )
 
   theta_hat <- c(
@@ -330,7 +336,7 @@ compute_bca_ci <- function(boot_estimates,
     jack_data <- data[-jackknife_indices[i], ]
 
     tryCatch({
-      jack_bounds <- bound_ne(
+      jack_bounds <- suppressWarnings(bound_ne(
         data = jack_data,
         exposure = exposure,
         mediator = mediator,
@@ -342,8 +348,9 @@ compute_bca_ci <- function(boot_estimates,
         effect_scale = effect_scale,
         grid_method = grid_method,
         bootstrap = FALSE,
-        verbose = FALSE
-      )
+        verbose = FALSE,
+        min_cell_size = min_cell_size
+      ), classes = "medrobust_untested")
 
       jack_estimates[i, ] <- c(
         jack_bounds@NIE_lower,

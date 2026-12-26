@@ -27,7 +27,8 @@ bound_ne(
   verbose = TRUE,
   stratify_by = NULL,
   use_adaptive_grid = TRUE,
-  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary")
+  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary"),
+  min_cell_size = 5
 )
 }
 \arguments{
@@ -125,6 +126,9 @@ you increase \code{n_grid}.
 See the grid-search article at
 \url{https://data-wise.github.io/medrobust/articles/grid-search-algorithms.html}
 for a benchmark.}
+
+\item{min_cell_size}{Whole number, at least 1. A cell with fewer rows is not
+tested; see the section on confounders. Default is 5.}
 }
 \value{
 An object of class \code{medrobust_bounds} containing:
@@ -133,12 +137,17 @@ An object of class \code{medrobust_bounds} containing:
   \item{NDE_lower}{Lower bound for Natural Direct Effect}
   \item{NDE_upper}{Upper bound for Natural Direct Effect}
   \item{compatible_sets}{Data frame of compatible parameter sets}
-  \item{falsified_proportion}{Proportion of sensitivity region falsified}
+  \item{falsified_proportion}{Proportion of sensitivity region falsified;
+    \code{NA} when nothing was tested}
   \item{effect_scale}{Scale used for reporting}
   \item{n_evaluated}{Number of parameter sets evaluated}
   \item{evaluated_sets}{Every evaluated parameter set with a logical
     \code{compatible} column; see \code{\link{extract_falsified_region}}}
   \item{n_compatible}{Number of compatible parameter sets}
+  \item{reason}{\code{NULL}, or why there are no bounds:
+    \code{"insufficient_stratum_support"} (some cells have too few rows, so nothing
+    was tested) or \code{"infeasible_no_compatible_sets"} (every parameter set
+    evaluated was falsified)}
   \item{computation_time}{Time taken for computation}
   \item{call}{Original function call}
   \item{data_summary}{Summary statistics of the data}
@@ -166,6 +175,29 @@ The sensitivity region Theta_Psi is defined by four parameters:
 
 Non-differential misclassification corresponds to psi_sn = psi_sp = 1.
 }
+\section{Confounders}{
+
+The method is defined for discrete confounders. Rows are grouped by the exact
+combination of confounder values, and every cell must have at least
+\code{min_cell_size} rows. A cell is a combination of mediator, outcome and
+confounder group when the exposure is misclassified, and of exposure and
+confounder group when the mediator is.
+
+A continuous confounder puts nearly every row in its own group. Group it first,
+for example into fifths:
+\preformatted{data$age5 <- cut(data$age, quantile(data$age, 0:5 / 5), include.lowest = TRUE)}
+Fewer, wider groups leave more confounding uncontrolled; more, narrower groups
+leave fewer rows in each cell.
+
+If any cell is too small, \code{bound_ne()} evaluates no parameter set. It warns
+and returns \code{NA} bounds with \code{reason = "insufficient_stratum_support"}.
+That is not evidence against the sensitivity region.
+
+Passing this check does not rule out chance. The implications are compared with
+the observed proportions without allowance for sampling error, so in small cells
+the true parameter values can be falsified by chance.
+}
+
 \examples{
 \donttest{
 # Simulate data with a known mediator-misclassification mechanism

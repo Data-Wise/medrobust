@@ -26,9 +26,13 @@
 #'   lenient of the two there: a \code{psi} whose implied probabilities fall
 #'   outside [0, 1] by less than \code{tolerance} is reported compatible here but
 #'   rejected by \code{bound_ne()}.
+#' @param min_cell_size Whole number, at least 1. A cell with fewer rows is not
+#'   tested. Default is 5.
 #'
 #' @return A list with class \code{compatibility_test} containing:
-#'   \item{compatible}{Logical. TRUE if parameters are compatible}
+#'   \item{compatible}{\code{FALSE} if a tested cell violates a constraint,
+#'     \code{TRUE} if every cell was tested and none does, and \code{NA}, with a
+#'     warning, if none does but some cells have too few rows to be tested}
 #'   \item{psi}{The tested parameter set}
 #'   \item{n_constraints_total}{Total number of testable constraints}
 #'   \item{n_constraints_satisfied}{Number of satisfied constraints}
@@ -36,6 +40,10 @@
 #'   \item{violated_constraints}{Data frame of violated constraints (if any)}
 #'   \item{implied_probabilities}{Solved true probabilities (if compatible)}
 #'   \item{stratum_details}{Stratum-level diagnostics (if return_details=TRUE)}
+#'   \item{n_untested_cells}{Number of cells with fewer than \code{min_cell_size} rows;
+#'     0 when \code{psi} is rejected before any cell is checked, as when Sn + Sp <= 1}
+#'   \item{reason}{Why the result is not \code{TRUE}, where one reason covers it;
+#'     \code{"insufficient_stratum_support"} when \code{compatible} is \code{NA}}
 #'
 #' @details
 #' This function implements the testable implications derived in Propositions 4.1
@@ -43,6 +51,10 @@
 #' observed data can be explained by any true causal parameters given the specified
 #' misclassification mechanism. For exposure misclassification, it checks the
 #' likelihood ratio constraints on observed probabilities.
+#'
+#' The constraints are checked within each exact combination of confounder values.
+#' Group continuous confounders first; see the section on confounders in
+#' \code{\link{bound_ne}}, which also defines a cell.
 #'
 #' The function is useful for:
 #' \itemize{
@@ -54,30 +66,30 @@
 #'
 #' @examples
 #' \donttest{
-#' data("heals_data")
+#' data("gesthtn")
 #'
 #' # Test non-differential misclassification with high accuracy
 #' test_ndm <- check_compatibility(
-#'   data = heals_data,
-#'   exposure = "A_star",
-#'   mediator = "M",
+#'   data = gesthtn,
+#'   exposure = "A",
+#'   mediator = "M_star",
 #'   outcome = "Y",
-#'   confounders = c("age", "male", "smoking", "bmi"),
-#'   psi = list(sn0 = 0.90, sp0 = 0.90, psi_sn = 1.0, psi_sp = 1.0),
-#'   misclassified_variable = "exposure"
+#'   confounders = "C1",
+#'   psi = list(sn0 = 0.90, sp0 = 0.95, psi_sn = 1.0, psi_sp = 1.0),
+#'   misclassified_variable = "mediator"
 #' )
 #'
 #' print(test_ndm)
 #'
 #' # Test strong differential misclassification
 #' test_strong_dm <- check_compatibility(
-#'   data = heals_data,
-#'   exposure = "A_star",
-#'   mediator = "M",
+#'   data = gesthtn,
+#'   exposure = "A",
+#'   mediator = "M_star",
 #'   outcome = "Y",
-#'   confounders = c("age", "male", "smoking", "bmi"),
-#'   psi = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 3.0, psi_sp = 1.0),
-#'   misclassified_variable = "exposure"
+#'   confounders = "C1",
+#'   psi = list(sn0 = 0.90, sp0 = 0.85, psi_sn = 3.0, psi_sp = 1.0),
+#'   misclassified_variable = "mediator"
 #' )
 #'
 #' print(test_strong_dm)
@@ -94,10 +106,12 @@ check_compatibility <- function(data,
                                psi,
                                misclassified_variable = c("exposure", "mediator"),
                                return_details = TRUE,
-                               tolerance = 1e-6) {
+                               tolerance = 1e-6,
+                               min_cell_size = 5) {
 
   # Match arguments
   misclassified_variable <- match.arg(misclassified_variable)
+  min_cell_size <- check_min_cell_size(min_cell_size)
 
   # Validate psi parameter list
   required_params <- c("sn0", "sp0", "psi_sn", "psi_sp")
@@ -155,30 +169,48 @@ check_compatibility <- function(data,
   # Prepare data
   prepared_data <- prepare_data(data, exposure, mediator, outcome,
                                 confounders, stratify_by = NULL)
+  model <- with_safe_names(prepared_data, exposure, mediator, outcome, confounders)
 
   # Dispatch to appropriate method
   if (misclassified_variable == "mediator") {
     result <- check_compatibility_mediator(
-      data = prepared_data,
-      exposure = exposure,
-      mediator = mediator,
-      outcome = outcome,
-      confounders = confounders,
+      data = model$data,
+      exposure = model$exposure,
+      mediator = model$mediator,
+      outcome = model$outcome,
+      confounders = model$confounders,
       sn0 = sn0, sp0 = sp0, sn1 = sn1, sp1 = sp1,
       return_details = return_details,
-      tolerance = tolerance
+      tolerance = tolerance,
+      min_cell_size = min_cell_size
     )
   } else {
     result <- check_compatibility_exposure(
-      data = prepared_data,
-      exposure = exposure,
-      mediator = mediator,
-      outcome = outcome,
-      confounders = confounders,
+      data = model$data,
+      exposure = model$exposure,
+      mediator = model$mediator,
+      outcome = model$outcome,
+      confounders = model$confounders,
       sn0 = sn0, sp0 = sp0, sn1 = sn1, sp1 = sp1,
       return_details = return_details,
-      tolerance = tolerance
+      tolerance = tolerance,
+      min_cell_size = min_cell_size
     )
+  }
+
+  # Without a violation, untested cells leave the verdict open
+  support <- thin_cells(
+    prepared_data,
+    if (misclassified_variable == "exposure") c(mediator, outcome) else exposure,
+    confounders, min_cell_size
+  )
+  n_untested <- nrow(support$thin)
+  if (result$compatible && (n_untested > 0 || result$n_constraints_total == 0)) {
+    result$compatible <- NA
+    result$implied_probabilities <- NULL
+    result$reason <- "insufficient_stratum_support"
+    warn_untested("check_compatibility() found no violation, but could not test every cell, so it returns NA.",
+                  support, confounders, min_cell_size)
   }
 
   # Convert result to S7 compatibility_test object
@@ -198,7 +230,8 @@ check_compatibility <- function(data,
     implied_probabilities = result$implied_probabilities,
     stratum_details = result$stratum_details,
     misclassified_variable = misclassified_variable,
-    reason = result$reason
+    reason = result$reason,
+    n_untested_cells = n_untested
   ))
 }
 
@@ -214,7 +247,8 @@ check_compatibility_mediator <- function(data,
                                         confounders,
                                         sn0, sp0, sn1, sp1,
                                         return_details,
-                                        tolerance) {
+                                        tolerance,
+                                        min_cell_size) {
 
   # Get strata
   if (is.null(confounders) || length(confounders) == 0) {
@@ -246,12 +280,12 @@ check_compatibility_mediator <- function(data,
       data_as <- data |>
         dplyr::filter(!!sym(exposure) == a, stratum_id == s)
 
-      if (nrow(data_as) < 5) {
-        # Sparse stratum - mark as incompatible but don't count constraints
+      if (nrow(data_as) < min_cell_size) {
+        # Sparse stratum - not tested
         if (return_details) {
           stratum_details_list[[paste0("a", a, "_s", s)]] <- list(
             compatible = NA,
-            reason = "Sparse stratum (n < 5)"
+            reason = sprintf("Sparse stratum (n < %d)", min_cell_size)
           )
         }
         next
@@ -445,7 +479,8 @@ check_compatibility_exposure <- function(data,
                                         confounders,
                                         sn0, sp0, sn1, sp1,
                                         return_details,
-                                        tolerance) {
+                                        tolerance,
+                                        min_cell_size) {
 
   # Get strata
   if (is.null(confounders) || length(confounders) == 0) {
@@ -478,11 +513,11 @@ check_compatibility_exposure <- function(data,
         data_mys <- data |>
           dplyr::filter(!!sym(mediator) == m, !!sym(outcome) == y, stratum_id == s)
 
-        if (nrow(data_mys) < 5) {
+        if (nrow(data_mys) < min_cell_size) {
           if (return_details) {
             stratum_details_list[[paste0("m", m, "_y", y, "_s", s)]] <- list(
               compatible = NA,
-              reason = "Sparse cell (n < 5)"
+              reason = sprintf("Sparse cell (n < %d)", min_cell_size)
             )
           }
           next

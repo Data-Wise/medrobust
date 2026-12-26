@@ -4,7 +4,8 @@
 \alias{compatibility_test}
 \title{Compatibility Test Class}
 \arguments{
-\item{compatible}{Logical indicating if parameters are compatible with data}
+\item{compatible}{Logical indicating if parameters are compatible with data;
+\code{NA} when some cells were not tested and no tested cell violates a constraint}
 
 \item{psi}{List of misclassification parameters tested}
 
@@ -28,7 +29,10 @@ they were not requested or the test exited before any stratum was checked}
 
 \item{misclassified_variable}{Character: "exposure" or "mediator"}
 
-\item{reason}{Character describing reason for incompatibility (if any)}
+\item{reason}{Character describing reason for incompatibility, or for a missing
+verdict (if any)}
+
+\item{n_untested_cells}{Number of cells with too few rows to be tested}
 }
 \value{
 An S7 object of class \code{compatibility_test} holding the outcome of the

@@ -32,7 +32,9 @@ entries are labeled \code{H1}, \code{H2}, ... by position.}
 \item{misclassified_variable}{Character string}
 }
 \value{
-Data frame with test results for each hypothesis
+Data frame with test results for each hypothesis. \code{compatible} is
+  \code{NA} when no tested cell violates a constraint but \code{n_untested} cells have
+  too few rows to be tested; see \code{\link{check_compatibility}}.
 }
 \description{
 Test multiple hypotheses about misclassification parameters simultaneously.
