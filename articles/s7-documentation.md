@@ -21,8 +21,9 @@ The architecture is centered around a few key classes:
   space ruled out by the data.
 - `simulated_dm_data`: Holds simulated data for validation and power
   analysis.
-- `power_analysis_result`: Stores results from power analysis
-  simulations.
+- `power_analysis_result`: Stores the simulated bounds by sample size
+  from
+  [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md).
 
 This design promotes encapsulation and clear separation of concerns,
 with `medrobust_bounds` acting as the central hub. Polymorphic methods
@@ -100,8 +101,6 @@ class simulated_dm_data {
 class power_analysis_result {
   +power_curve: data.frame
   +true_effect: numeric
-  +target_power: numeric
-  +recommended_n_power: integer
   +print()
   +plot()
 }
@@ -268,7 +267,7 @@ medrobust_bounds o-- "0..1" bootstrap_results
   - `x`: A `power_analysis_result` object.
 - **Return Value**: A `ggplot` object (or a combined plot object).
 - **Example**:
-  `r # Assuming 'power_res' is a power_analysis_result object # plot(power_res) # This would generate and display power and bound width curves.`
+  `r # Assuming 'power_res' is a power_analysis_result object # plot(power_res) # This would draw the share of bounds that exclude 1, the bound width and the coverage.`
 
 ### `as.data.frame()`
 

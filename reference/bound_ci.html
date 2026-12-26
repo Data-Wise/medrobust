@@ -96,8 +96,8 @@ the true effect.</p>
 <span>  <span class="va">exposure</span>,</span>
 <span>  <span class="va">mediator</span>,</span>
 <span>  <span class="va">outcome</span>,</span>
-<span>  <span class="va">confounders</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exposure"</span>, <span class="st">"mediator"</span><span class="op">)</span>,</span>
+<span>  confounders <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  misclassified_variable <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -113,16 +113,19 @@ the true effect.</p>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>The data frame passed to <code><a href="bound_ne.html">bound_ne()</a></code>.</p></dd>
+<dd><p>The data frame passed to <code><a href="bound_ne.html">bound_ne()</a></code>. Rows with missing values
+are removed, as there. Data or column names that do not match <code>bounds</code> are an error.</p></dd>
 
 
-<dt id="arg-exposure-mediator-outcome-confounders">exposure, mediator, outcome, confounders<a class="anchor" aria-label="anchor" href="#arg-exposure-mediator-outcome-confounders"></a></dt>
+<dt id="arg-exposure-mediator-outcome">exposure, mediator, outcome<a class="anchor" aria-label="anchor" href="#arg-exposure-mediator-outcome"></a></dt>
 <dd><p>Column names, as in <code><a href="bound_ne.html">bound_ne()</a></code>.</p></dd>
 
 
-<dt id="arg-misclassified-variable">misclassified_variable<a class="anchor" aria-label="anchor" href="#arg-misclassified-variable"></a></dt>
-<dd><p>Either <code>"exposure"</code> or <code>"mediator"</code>; selects the
-recovery used to evaluate the effect at a single sensitivity parameter.</p></dd>
+<dt id="arg-confounders-misclassified-variable">confounders, misclassified_variable<a class="anchor" aria-label="anchor" href="#arg-confounders-misclassified-variable"></a></dt>
+<dd><p>The confounder names and
+<code>"exposure"</code> or <code>"mediator"</code>. Both can be omitted: <code>NULL</code> (the default)
+takes them from <code>bounds</code>. A value that differs from the one in <code>bounds</code> is
+an error.</p></dd>
 
 
 <dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
@@ -140,8 +143,11 @@ recovery used to evaluate the effect at a single sensitivity parameter.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A named list with elements <code>NIE</code> and <code>NDE</code>, each a numeric vector with
-  <code>lower</code>, <code>upper</code> (the point bounds), <code>se_lower</code>, <code>se_upper</code> (endpoint SEs), and
-  <code>ci_lower</code>, <code>ci_upper</code> (the Imbens-Manski confidence interval).</p>
+  <code>lower</code>, <code>upper</code> (the point bounds), <code>se_lower</code>, <code>se_upper</code> (endpoint SEs),
+  <code>ci_lower</code>, <code>ci_upper</code> (the Imbens-Manski confidence interval), and
+  <code>n_used_lower</code>, <code>n_used_upper</code> (the number of the <code>n_boot</code> resamples behind
+  each endpoint SE). An interval that cannot be computed is <code>NA</code>, and the
+  element <code>NIE_reason</code> or <code>NDE_reason</code> says why.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -149,6 +155,19 @@ recovery used to evaluate the effect at a single sensitivity parameter.</p></dd>
 minimizing/maximizing sensitivity parameter on resampled data (one evaluation per
 resample, with no grid search), which is far cheaper than a full bootstrap of the
 whole grid.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="resamples-that-cannot-be-used">Resamples that cannot be used<a class="anchor" aria-label="anchor" href="#resamples-that-cannot-be-used"></a></h2>
+
+
+<p>A resample gives no effect at the fixed parameter when it falsifies that parameter, or
+(under mediator misclassification) when one of its cells has too few rows. Such
+resamples are left out, so the standard error describes only the resamples in which
+the parameter is compatible. This is common, because the lowest and highest effects
+often lie at the edge of the compatible region. The elements <code>n_used_lower</code> and <code>n_used_upper</code> give the number used. If more than
+10% are lost at any endpoint, <code>bound_ci()</code> warns: the interval may then be too
+narrow and can change with the seed. A larger <code>n_boot</code> makes it more stable but
+does not remove the first problem.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -182,12 +201,13 @@ whole grid.</p>
 <span class="r-in"><span><span class="co"># Widen the raw bounds [L, U] into Imbens-Manski confidence intervals</span></span></span>
 <span class="r-in"><span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu">bound_ci</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">bounds</span>, data <span class="op">=</span> <span class="va">sim</span><span class="op">@</span><span class="va">observed</span>, exposure <span class="op">=</span> <span class="st">"A"</span>, mediator <span class="op">=</span> <span class="st">"M_star"</span>,</span></span>
-<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"Y"</span>, confounders <span class="op">=</span> <span class="st">"C1"</span>, misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span></span>
-<span class="r-in"><span>  n_boot <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"Y"</span>, n_boot <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ci</span><span class="op">$</span><span class="va">NDE</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lower     upper  se_lower  se_upper  ci_lower  ci_upper </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.3592882 1.6583075 0.1735582 0.1731216 1.0731786 1.9436975 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        lower        upper     se_lower     se_upper     ci_lower     ci_upper </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.3592882    1.6583075    0.1735582    0.1731216    1.0731786    1.9436975 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> n_used_lower n_used_upper </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   50.0000000   50.0000000 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

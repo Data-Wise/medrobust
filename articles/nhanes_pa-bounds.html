@@ -196,8 +196,33 @@ A_star    0    1
 <span>    NIE_L <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NIE_lower</span>, NIE_U <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NIE_upper</span>,</span>
 <span>    NIE_ciL <span class="op">=</span> <span class="fu">cig</span><span class="op">(</span><span class="st">"NIE"</span>, <span class="st">"ci_lower"</span><span class="op">)</span>, NIE_ciU <span class="op">=</span> <span class="fu">cig</span><span class="op">(</span><span class="st">"NIE"</span>, <span class="st">"ci_upper"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">rows</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
+they falsify the parameter set of the bound or have too few rows in a cell.
+Used of 200: NIE lower 42, NIE upper 9, NDE lower 26, NDE upper 11. The
+intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
+they falsify the parameter set of the bound or have too few rows in a cell.
+Used of 200: NIE lower 32, NIE upper 13, NDE lower 9, NDE upper 13. The
+intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
+they falsify the parameter set of the bound or have too few rows in a cell.
+Used of 200: NIE lower 32, NIE upper 8, NDE lower 11, NDE upper 9. The
+intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
+they falsify the parameter set of the bound or have too few rows in a cell.
+Used of 200: NIE lower 45, NIE upper 8, NDE lower 11, NDE upper 13. The
+intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">rows</span><span class="op">)</span></span>
 <span><span class="va">res</span></span></code></pre></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">

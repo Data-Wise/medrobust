@@ -98,9 +98,8 @@ by <code><a href="bound_ne.html">bound_ne</a></code>.</p></dd>
 
 
 <dt id="arg-param">param<a class="anchor" aria-label="anchor" href="#arg-param"></a></dt>
-<dd><p>Character vector specifying which parameter(s) to plot on the
-x-axis. Options: "psi_sn", "psi_sp", "sn0", "sp0". Can specify multiple
-for faceted plots.</p></dd>
+<dd><p>Character string: the parameter on the x-axis, one of "psi_sn"
+(default), "psi_sp", "sn0" or "sp0".</p></dd>
 
 
 <dt id="arg-effect">effect<a class="anchor" aria-label="anchor" href="#arg-effect"></a></dt>
@@ -108,10 +107,9 @@ for faceted plots.</p></dd>
 
 
 <dt id="arg-plot-type">plot_type<a class="anchor" aria-label="anchor" href="#arg-plot-type"></a></dt>
-<dd><p>Character string specifying plot type:</p><ul><li><p>"bounds" (default): Line plot showing upper and lower bounds</p></li>
-<li><p>"heatmap": 2D heatmap of bound width (requires two parameters)</p></li>
-<li><p>"contour": Contour plot of bounds (requires two parameters)</p></li>
-</ul></dd>
+<dd><p>Character string. Only "bounds" (default), a plot of the lower and
+upper bounds, is available. "heatmap" and "contour" are not implemented and
+give an error.</p></dd>
 
 
 <dt id="arg-show-naive">show_naive<a class="anchor" aria-label="anchor" href="#arg-show-naive"></a></dt>
@@ -125,8 +123,8 @@ value (effect = 1 for OR/RR, effect = 0 for RD). Default is TRUE.</p></dd>
 
 
 <dt id="arg-color-scheme">color_scheme<a class="anchor" aria-label="anchor" href="#arg-color-scheme"></a></dt>
-<dd><p>Character string specifying color palette: "default",
-"viridis", "colorblind", "grayscale".</p></dd>
+<dd><p>Not implemented. It has no effect; a value other than
+"default" gives a warning.</p></dd>
 
 
 <dt id="arg-theme">theme<a class="anchor" aria-label="anchor" href="#arg-theme"></a></dt>
@@ -135,7 +133,8 @@ value (effect = 1 for OR/RR, effect = 0 for RD). Default is TRUE.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to ggplot2 functions.</p></dd>
+<dd><p>Not used. Anything here gives a warning. To change the plot, add
+ggplot2 layers to the result.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -144,8 +143,7 @@ value (effect = 1 for OR/RR, effect = 0 for RD). Default is TRUE.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function creates different plot types to visualize sensitivity analysis:</p>
-<p><strong>Bounds plot</strong>: Shows how the lower and upper bounds vary as a function
+    <p>The plot shows how the lower and upper bounds vary as a function
 of one sensitivity parameter. At each value, the band runs from the lowest to
 the highest effect among the compatible sets, over all values of the other
 parameters. The searches <code>"lhs"</code> (the default) and <code>"sobol"</code> of
@@ -153,9 +151,6 @@ parameters. The searches <code>"lhs"</code> (the default) and <code>"sobol"</cod
 grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
 The band covers only the points evaluated, so the full bounds at a value can be
 wider. Use <code>grid_method = "regular"</code> for a band at exact values.</p>
-<p><strong>Heatmap</strong>: Shows the width of the identification region (upper - lower)
-as a function of two sensitivity parameters simultaneously.</p>
-<p><strong>Contour plot</strong>: Shows contour lines of the bounds in 2D parameter space.</p>
     </div>
 
     <div class="section level2">
@@ -182,8 +177,8 @@ as a function of two sensitivity parameters simultaneously.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for mediator misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Grid resolution: 10 points per dimension</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total parameter sets to evaluate: 10000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Using advanced grid search method: lhs </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -237,7 +232,7 @@ as a function of two sensitivity parameters simultaneously.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.59 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.66 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>

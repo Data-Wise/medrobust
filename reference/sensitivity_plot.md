@@ -28,9 +28,8 @@ sensitivity_plot(
 
 - param:
 
-  Character vector specifying which parameter(s) to plot on the x-axis.
-  Options: "psi_sn", "psi_sp", "sn0", "sp0". Can specify multiple for
-  faceted plots.
+  Character string: the parameter on the x-axis, one of "psi_sn"
+  (default), "psi_sp", "sn0" or "sp0".
 
 - effect:
 
@@ -38,13 +37,9 @@ sensitivity_plot(
 
 - plot_type:
 
-  Character string specifying plot type:
-
-  - "bounds" (default): Line plot showing upper and lower bounds
-
-  - "heatmap": 2D heatmap of bound width (requires two parameters)
-
-  - "contour": Contour plot of bounds (requires two parameters)
+  Character string. Only "bounds" (default), a plot of the lower and
+  upper bounds, is available. "heatmap" and "contour" are not
+  implemented and give an error.
 
 - show_naive:
 
@@ -58,8 +53,8 @@ sensitivity_plot(
 
 - color_scheme:
 
-  Character string specifying color palette: "default", "viridis",
-  "colorblind", "grayscale".
+  Not implemented. It has no effect; a value other than "default" gives
+  a warning.
 
 - theme:
 
@@ -68,7 +63,8 @@ sensitivity_plot(
 
 - ...:
 
-  Additional arguments passed to ggplot2 functions.
+  Not used. Anything here gives a warning. To change the plot, add
+  ggplot2 layers to the result.
 
 ## Value
 
@@ -76,25 +72,15 @@ A ggplot2 object that can be further customized or saved.
 
 ## Details
 
-The function creates different plot types to visualize sensitivity
-analysis:
-
-**Bounds plot**: Shows how the lower and upper bounds vary as a function
-of one sensitivity parameter. At each value, the band runs from the
-lowest to the highest effect among the compatible sets, over all values
-of the other parameters. The searches `"lhs"` (the default) and
-`"sobol"` of
+The plot shows how the lower and upper bounds vary as a function of one
+sensitivity parameter. At each value, the band runs from the lowest to
+the highest effect among the compatible sets, over all values of the
+other parameters. The searches `"lhs"` (the default) and `"sobol"` of
 [`bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
 use each value only once, so neighboring values are grouped (at most 20
 groups) and the band is drawn in steps; the caption says so. The band
 covers only the points evaluated, so the full bounds at a value can be
 wider. Use `grid_method = "regular"` for a band at exact values.
-
-**Heatmap**: Shows the width of the identification region (upper -
-lower) as a function of two sensitivity parameters simultaneously.
-
-**Contour plot**: Shows contour lines of the bounds in 2D parameter
-space.
 
 ## Examples
 
@@ -121,8 +107,8 @@ bounds <- bound_ne(
 #> Preparing data...
 #> 
 #> Computing bounds for mediator misclassification...
-#> Grid resolution: 10 points per dimension
-#> Total parameter sets to evaluate: 10000 
+#> Search method: lhs 
+#> Parameter sets to evaluate: 100 
 #> 
 #> Using advanced grid search method: lhs 
 #> 
@@ -176,7 +162,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.59 seconds
+#> Time elapsed: 3.66 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

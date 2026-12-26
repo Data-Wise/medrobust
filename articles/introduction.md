@@ -124,7 +124,7 @@ The typical analysis follows these steps:
 5.  **Visualize results** using plot() and sensitivity_plot()
 6.  **Perform inference** via bootstrap
 7.  **Use generic methods** (summary, print, as.data.frame, as.list)
-8.  **Power analysis** (optional: plan future studies)
+8.  **Bound width by sample size** (optional: plan future studies)
 
 ## Example 1: Exposure Misclassification
 
@@ -142,8 +142,7 @@ set.seed(123)
 true_params <- list(
   beta_AM = log(1.5), # Effect of A on M (OR = 1.5)
   theta_AY = log(1.3), # Direct effect of A on Y (OR = 1.3)
-  theta_MY = log(1.4), # Effect of M on Y (OR = 1.4)
-  p_A = 0.4 # Marginal probability of A
+  theta_MY = log(1.4) # Effect of M on Y (OR = 1.4)
 )
 
 # Misclassification parameters (differential)
@@ -622,6 +621,14 @@ ci_result <- bound_ci(
   n_boot = 100L,  # Use 1000+ for production
   level = 0.95
 )
+```
+
+    Warning: Many resamples could not be used for the confidence intervals, because
+    they falsify the parameter set of the bound or have too few rows in a cell.
+    Used of 100: NIE lower 39, NIE upper 33, NDE lower 54, NDE upper 23. The
+    intervals may be too narrow and can change with the seed; see ?bound_ci.
+
+``` r
 
 # ci_result is a list with $NIE and $NDE, each holding lower, upper, se_lower,
 # se_upper, ci_lower and ci_upper (the Imbens-Manski interval)
@@ -629,12 +636,16 @@ print(ci_result)
 ```
 
     $NIE
-         lower      upper   se_lower   se_upper   ci_lower   ci_upper
-    1.01161600 1.02378807 0.04217015 0.05050397 0.93344855 1.11740326
+           lower        upper     se_lower     se_upper     ci_lower     ci_upper
+      1.01161600   1.02378807   0.04217015   0.05050397   0.93344855   1.11740326
+    n_used_lower n_used_upper
+     39.00000000  33.00000000
 
     $NDE
-        lower     upper  se_lower  se_upper  ci_lower  ci_upper
-    1.1728607 1.8744329 0.2684890 0.4993419 0.7283274 2.7011862 
+           lower        upper     se_lower     se_upper     ci_lower     ci_upper
+       1.1728607    1.8744329    0.2684890    0.4993419    0.7283274    2.7011862
+    n_used_lower n_used_upper
+      54.0000000   23.0000000 
 
 The Imbens–Manski (2004) construction widens each endpoint by its
 bootstrap standard error rather than building a joint confidence set,
@@ -780,16 +791,19 @@ These plots show:
   and null values
 - **How bounds vary**: As misclassification parameters change
 
-## Power Analysis
+## Planning: Bound Width by Sample Size
 
-Power analysis helps determine the sample size needed to detect
-mediation effects despite measurement error.
+[`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
+simulates data sets of several sizes and shows how wide the bounds are
+at each. Despite its name, it does not compute statistical power: it
+uses the estimated bounds without a confidence interval, so do not
+choose a sample size from the share of samples whose bounds exclude 1.
 
 ### Planning a Study
 
 ``` r
 
-# Conduct power analysis
+# Simulate the bounds at each sample size
 power_result <- power_analysis(
   true_params = list(
     beta_AM = log(1.5), # A → M effect
@@ -817,7 +831,7 @@ print(power_result)
 
 
     ======================================================================
-    POWER ANALYSIS RESULTS
+    SIMULATED BOUNDS BY SAMPLE SIZE
     ======================================================================
 
     Effect: NIE
@@ -825,30 +839,28 @@ print(power_result)
     Misclassified variable: Exposure
 
     ----------------------------------------------------------------------
-    POWER CURVE
+    RESULTS
     ----------------------------------------------------------------------
 
-        n     power coverage mean_width median_width    sd_width mean_lower
-      500 0.8367347 0.122449 0.02874859   0.02641270 0.021811057   1.009165
-     1000 0.9000000 0.120000 0.02649267   0.02176752 0.020962434   1.019624
-     2000 0.8800000 0.180000 0.01637269   0.01498081 0.008830039   1.021415
-     mean_upper
-       1.037914
-       1.046116
-       1.037788
+        n n_usable excludes_null coverage mean_width median_width    sd_width
+      500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
+     1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
+     2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
+     mean_lower mean_upper
+       1.009165   1.037914
+       1.019624   1.046116
+       1.021415   1.037788
 
-    ----------------------------------------------------------------------
-    RECOMMENDATIONS
-    ----------------------------------------------------------------------
-
-    To achieve power >= 0.8 :
-      Recommended sample size: n = 500
+    n_usable:      samples that gave bounds; the other columns use only these
+    excludes_null: share of samples whose bounds do not contain 1. It is
+                   not statistical power: it can be high when the true effect is 1.
+    coverage:      share of samples whose bounds contain the true effect
 
     ======================================================================
-    Use plot() to visualize power and width curves
+    Use plot() to see the curves
     ====================================================================== 
 
-### Understanding Power Results
+### Results as a Data Frame
 
 ``` r
 
@@ -858,7 +870,7 @@ summary(power_result)
 
 
     ======================================================================
-    POWER ANALYSIS RESULTS
+    SIMULATED BOUNDS BY SAMPLE SIZE
     ======================================================================
 
     Effect: NIE
@@ -866,37 +878,39 @@ summary(power_result)
     Misclassified variable: Exposure
 
     ----------------------------------------------------------------------
-    POWER CURVE
+    RESULTS
     ----------------------------------------------------------------------
 
-        n     power coverage mean_width median_width    sd_width mean_lower
-      500 0.8367347 0.122449 0.02874859   0.02641270 0.021811057   1.009165
-     1000 0.9000000 0.120000 0.02649267   0.02176752 0.020962434   1.019624
-     2000 0.8800000 0.180000 0.01637269   0.01498081 0.008830039   1.021415
-     mean_upper
-       1.037914
-       1.046116
-       1.037788
+        n n_usable excludes_null coverage mean_width median_width    sd_width
+      500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
+     1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
+     2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
+     mean_lower mean_upper
+       1.009165   1.037914
+       1.019624   1.046116
+       1.021415   1.037788
 
-    ----------------------------------------------------------------------
-    RECOMMENDATIONS
-    ----------------------------------------------------------------------
-
-    To achieve power >= 0.8 :
-      Recommended sample size: n = 500
+    n_usable:      samples that gave bounds; the other columns use only these
+    excludes_null: share of samples whose bounds do not contain 1. It is
+                   not statistical power: it can be high when the true effect is 1.
+    coverage:      share of samples whose bounds contain the true effect
 
     ======================================================================
-    Use plot() to visualize power and width curves
+    Use plot() to see the curves
     ======================================================================
 
 
-    Detailed Power Curve Statistics:
+    Detailed Statistics:
     ----------------------------------------------------------------------
 
-         n power_pct coverage_pct median_width mean_lower mean_upper
-    1  500     83.7%        12.2%   0.02641270   1.009165   1.037914
-    2 1000       90%          12%   0.02176752   1.019624   1.046116
-    3 2000       88%          18%   0.01498081   1.021415   1.037788
+         n n_usable excludes_null_pct coverage_pct median_width mean_lower
+    1  500       49             83.7%        12.2%   0.02641270   1.009165
+    2 1000       50               90%          12%   0.02176752   1.019624
+    3 2000       50               88%          18%   0.01498081   1.021415
+      mean_upper
+    1   1.037914
+    2   1.046116
+    3   1.037788
 
 ``` r
 
@@ -905,59 +919,38 @@ power_df <- as.data.frame(power_result)
 print(power_df)
 ```
 
-         n     power coverage mean_width median_width    sd_width mean_lower
-    1  500 0.8367347 0.122449 0.02874859   0.02641270 0.021811057   1.009165
-    2 1000 0.9000000 0.120000 0.02649267   0.02176752 0.020962434   1.019624
-    3 2000 0.8800000 0.180000 0.01637269   0.01498081 0.008830039   1.021415
-      mean_upper
-    1   1.037914
-    2   1.046116
-    3   1.037788
+         n n_usable excludes_null coverage mean_width median_width    sd_width
+    1  500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
+    2 1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
+    3 2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
+      mean_lower mean_upper
+    1   1.009165   1.037914
+    2   1.019624   1.046116
+    3   1.021415   1.037788
 
-### Visualizing Power Curves
+### Plot
 
 ``` r
 
-# Plot power curves
 plot(power_result)
 ```
 
-    TableGrob (3 x 1) "arrange": 3 grobs
-      z     cells    name           grob
-    1 1 (1-1,1-1) arrange gtable[layout]
-    2 2 (2-2,1-1) arrange gtable[layout]
-    3 3 (3-3,1-1) arrange gtable[layout]
-
 ![](introduction_files/figure-html/fig-power-curve-1.png)
 
-Figure 4: Statistical power as a function of sample size
+Figure 4: Simulated behavior of the bounds by sample size
 
-The power plot shows:
+The three panels show, for each sample size:
 
-- **Power curves**: Probability of detecting effects at different sample
-  sizes
-- **Target power line**: Common threshold at 0.80 (80% power)
-- **Separate curves**: For NIE and NDE effects
-- **Planning insight**: Sample size needed to achieve desired power
+- **Bounds exclude no effect**: the share of samples whose bounds do not
+  contain 1. This is not power; it can be high even when the true effect
+  is 1.
+- **Width**: the median width of the bounds, plus or minus one standard
+  deviation.
+- **Bounds contain the true effect**: the bounds are not confidence
+  intervals, so this share can be far below 95%.
 
-### Interpreting Power Analysis Results
-
-The
-[`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
-function computes:
-
-- **Power**: Probability that confidence intervals exclude the null
-  value
-- **Coverage**: Actual coverage probability of confidence intervals
-- **Bias**: Average difference between estimates and true values
-- **MSE**: Mean squared error of estimates
-
-**Example interpretation:**
-
-If power = 0.85 for NIE at n = 1000: - With 1000 participants, you have
-85% probability of detecting the mediation effect - This assumes the
-specified effect sizes and misclassification parameters - You can be
-confident the study is adequately powered
+The column `n_usable` counts the samples that gave bounds. The others
+had a cell with too few rows, or falsified the whole sensitivity region.
 
 ## Example 2: Mediator Misclassification
 
@@ -1449,8 +1442,8 @@ bounds_auto <- bound_ne(
   characteristics
 - `"regular"`: Exhaustive grid search (use for exact bounds when time
   permits)
-- `"sobol"`: Sobol low-discrepancy sequences (Sobol, 1967) - similar to
-  LHS
+- `"sobol"`: Halton low-discrepancy sequence (not a Sobol’ sequence,
+  despite the name) - similar to LHS
 - `"adaptive"`: Two-stage coarse-to-fine refinement
 - `"binary"`: Binary search on parameter boundaries (efficient when
   bounds are monotonic)
@@ -1467,20 +1460,6 @@ bounds_auto <- bound_ne(
 **Recommendation**: Use the default `"lhs"` for most analyses. Use
 `"regular"` only when exact bounds are required and computational budget
 allows.
-
-### Caching Results
-
-For repeated analyses with the same data:
-
-``` r
-
-# Enable caching to reuse intermediate results
-bounds <- bound_ne(
-  ...,
-  cache = TRUE,
-  cache_dir = "cache/" # Optional: specify cache location
-)
-```
 
 ### Computational Complexity
 

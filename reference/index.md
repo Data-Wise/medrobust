@@ -28,7 +28,7 @@ Generate synthetic data for testing and power analysis
 - [`simulate_dm_data()`](https://data-wise.github.io/medrobust/reference/simulate_dm_data.md)
   : Simulate Data with Differential Misclassification
 - [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
-  : Power Analysis for Partial Identification Bounds
+  : Simulate the Bounds for Different Sample Sizes
 
 ## Utilities
 

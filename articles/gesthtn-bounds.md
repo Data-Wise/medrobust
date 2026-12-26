@@ -73,6 +73,14 @@ b <- bound_ne(
   sensitivity_region = region, effect_scale = "OR",
   ci_method = "analytic", ci_n_boot = 100, verbose = FALSE
 )
+```
+
+    Warning: Many resamples could not be used for the confidence intervals, because
+    they falsify the parameter set of the bound or have too few rows in a cell.
+    Used of 100: NIE lower 100, NIE upper 49, NDE lower 55, NDE upper 100. The
+    intervals may be too narrow and can change with the seed; see ?bound_ci.
+
+``` r
 
 # Identified set [L, U] for each effect (OR scale)
 c(NDE_lower = b@NDE_lower, NDE_upper = b@NDE_upper)

@@ -1,8 +1,14 @@
-# Power Analysis for Partial Identification Bounds
+# Simulate the Bounds for Different Sample Sizes
 
-Conducts simulation-based power analysis to determine the sample size
-needed to achieve a target bound width or to rule out the null
-hypothesis with high probability.
+Simulates data sets of several sizes, computes the bounds in each, and
+reports how wide they are and how often they exclude no effect. Use it
+to see what bound width to expect when planning a study.
+
+**This is not a power calculation.** The share `excludes_null` counts
+samples whose estimated bounds do not contain 1. The bounds make no
+allowance for sampling error, so there is no significance level: the
+share can be high even when the true effect is 1. Do not choose a sample
+size from it.
 
 ## Usage
 
@@ -12,10 +18,10 @@ power_analysis(
   dm_params,
   sensitivity_region,
   misclass_type = c("exposure", "mediator"),
-  sample_sizes = seq(100, 1000, by = 100),
+  sample_sizes = seq(500, 2500, by = 500),
   target_width = NULL,
-  target_power = 0.8,
-  alpha = 0.05,
+  target_power = NULL,
+  alpha = NULL,
   effect = c("NIE", "NDE"),
   n_sim = 100,
   n_grid = 30,
@@ -48,26 +54,26 @@ power_analysis(
 
 - sample_sizes:
 
-  Integer vector. Sample sizes to evaluate. Default is seq(100, 1000, by
-  = 100).
+  Integer vector. Sample sizes to evaluate. Default is
+  `seq(500, 2500, by = 500)`. In small samples many simulated data sets
+  have a cell with fewer than 5 rows and give no bounds; see the section
+  on confounders in
+  [`bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
 
 - target_width:
 
-  Numeric. Target bound width. If specified, finds minimum sample size
-  to achieve this width with high probability. Default is NULL.
+  Numeric. Target bound width. If specified, finds the smallest of
+  `sample_sizes` at which the median width is at most this. Default is
+  NULL.
 
-- target_power:
+- target_power, alpha:
 
-  Numeric. Target power for rejecting null. Default is 0.80.
-
-- alpha:
-
-  Numeric. Significance level. Default is 0.05.
+  Deprecated. They have no effect; setting either gives a warning.
 
 - effect:
 
-  Character string. Which effect to power for: "NIE" or "NDE". Default
-  is "NIE".
+  Character string. Which effect to report: "NIE" or "NDE", on the odds
+  ratio scale. Default is "NIE".
 
 - n_sim:
 
@@ -104,27 +110,25 @@ An S7 object of class `power_analysis_result` containing:
 
 - power_curve:
 
-  Data frame with power by sample size
+  Data frame with one row per sample size: `n`; `n_usable`, the number
+  of the `n_sim` samples that gave bounds (the others had a cell with
+  too few rows, or falsified every parameter set); and, over the usable
+  samples, `excludes_null`, the share whose bounds do not contain 1;
+  `coverage`, the share whose bounds contain the true effect;
+  `mean_width`, `median_width` and `sd_width`; and `mean_lower` and
+  `mean_upper`
 
 - true_effect:
 
   True effect value
 
-- target_power:
-
-  Target power level
-
 - target_width:
 
   Target bound width (if specified)
 
-- recommended_n_power:
-
-  Recommended sample size for target power
-
 - recommended_n_width:
 
-  Recommended sample size for target width
+  Smallest sample size whose median width meets the target
 
 - simulation_params:
 
@@ -138,12 +142,11 @@ An S7 object of class `power_analysis_result` containing:
 ## Examples
 
 ``` r
-# A power analysis runs many bootstrap-bound replications across several
-# sample sizes, so it is computationally intensive; it is wrapped in
+# Computes bounds for many simulated data sets, so it is slow; it is wrapped in
 # \dontrun{} to keep checks fast. Reduce sample_sizes / n_sim to run quickly.
 if (FALSE) { # \dontrun{
-# Power analysis for exposure DM with moderate effects
-power_result <- power_analysis(
+# Exposure misclassification with moderate effects
+result <- power_analysis(
   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
   sensitivity_region = list(
@@ -153,13 +156,12 @@ power_result <- power_analysis(
     psi_sp_range = c(1.0, 1.0)
   ),
   misclass_type = "exposure",
-  sample_sizes = c(200, 400, 600, 800, 1000),
+  sample_sizes = c(500, 1000, 2000),
   target_width = 0.3,
-  target_power = 0.80,
   n_sim = 100
 )
 
-print(power_result)
-plot(power_result)
+print(result)
+plot(result)
 } # }
 ```

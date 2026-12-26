@@ -108,7 +108,8 @@ over true causal parameters and misclassification mechanisms.</p>
 <li><p><code>theta_MY</code>: Effect of M on Y (log-odds scale)</p></li>
 <li><p><code>baseline_M</code>: Baseline probability of M when A=0 (optional)</p></li>
 <li><p><code>baseline_Y</code>: Baseline probability of Y when A=0, M=0 (optional)</p></li>
-</ul></dd>
+</ul><p>Other names have no effect and give a warning. In particular, the prevalence of the
+exposure cannot be set: it is 0.4 when all confounders are 0.</p></dd>
 
 
 <dt id="arg-dm-params">dm_params<a class="anchor" aria-label="anchor" href="#arg-dm-params"></a></dt>
@@ -130,7 +131,8 @@ Default is 1. Set to 0 for no confounders.</p></dd>
 
 
 <dt id="arg-confounder-params">confounder_params<a class="anchor" aria-label="anchor" href="#arg-confounder-params"></a></dt>
-<dd><p>Named list controlling confounder generation:</p><ul><li><p><code>type</code>: "binary" or "continuous". Default is "binary".</p></li>
+<dd><p>Named list controlling confounder generation. Elements
+left out get their default:</p><ul><li><p><code>type</code>: "binary" or "continuous". Default is "binary".</p></li>
 <li><p><code>effect_on_A</code>: Effect size on exposure (log-odds). Default is 0.3.</p></li>
 <li><p><code>effect_on_M</code>: Effect size on mediator (log-odds). Default is 0.3.</p></li>
 <li><p><code>effect_on_Y</code>: Effect size on outcome (log-odds). Default is 0.3.</p></li>
@@ -227,8 +229,8 @@ Default is TRUE.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for exposure misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Grid resolution: 10 points per dimension</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total parameter sets to evaluate: 10000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Pre-computing observed probabilities...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -282,7 +284,7 @@ Default is TRUE.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.62 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.7 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.054, 1.069]</span>

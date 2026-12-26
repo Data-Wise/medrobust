@@ -1,33 +1,27 @@
 # Power Analysis Result Class
 
-S7 class for storing power analysis results for partial identification
-bounds.
+S7 class for the result of
+[`power_analysis`](https://data-wise.github.io/medrobust/reference/power_analysis.md).
 
 ## Arguments
 
 - power_curve:
 
-  Data frame with power and width by sample size
+  Data frame with one row per sample size; see
+  [`power_analysis`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
+  for the columns
 
 - true_effect:
 
   True effect value used in simulations
 
-- target_power:
-
-  Target power level for sample size recommendations
-
 - target_width:
 
-  Target bound width for sample size recommendations
-
-- recommended_n_power:
-
-  Recommended sample size to achieve target power
+  Target bound width, or `NULL`
 
 - recommended_n_width:
 
-  Recommended sample size to achieve target width
+  Smallest sample size whose median width meets the target
 
 - simulation_params:
 
@@ -35,6 +29,5 @@ bounds.
 
 ## Value
 
-An S7 object of class `power_analysis_result` holding the power and
-bound-width curves across sample sizes and the recommended sample sizes
-for the target power and width.
+An S7 object of class `power_analysis_result` holding the simulated
+behavior of the bounds at each sample size.

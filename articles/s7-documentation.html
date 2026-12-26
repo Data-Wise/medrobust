@@ -135,7 +135,7 @@
 <li>
 <code>simulated_dm_data</code>: Holds simulated data for validation and power analysis.</li>
 <li>
-<code>power_analysis_result</code>: Stores results from power analysis simulations.</li>
+<code>power_analysis_result</code>: Stores the simulated bounds by sample size from <code><a href="../reference/power_analysis.html">power_analysis()</a></code>.</li>
 </ul>
 <p>This design promotes encapsulation and clear separation of concerns, with <code>medrobust_bounds</code> acting as the central hub. Polymorphic methods like <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> provide a consistent and user-friendly interface for interacting with the results.</p>
 </section><section class="level2"><h2 id="uml-class-diagram">UML Class Diagram<a class="anchor" aria-label="anchor" href="#uml-class-diagram"></a>
@@ -204,8 +204,6 @@ class simulated_dm_data {
 class power_analysis_result {
   +power_curve: data.frame
   +true_effect: numeric
-  +target_power: numeric
-  +recommended_n_power: integer
   +print()
   +plot()
 }
@@ -390,7 +388,7 @@ medrobust_bounds o-- "0..1" bootstrap_results
 <li>
 <strong>Return Value</strong>: A <code>ggplot</code> object (or a combined plot object).</li>
 <li>
-<strong>Example</strong>: <code>r     # Assuming 'power_res' is a power_analysis_result object     # plot(power_res)     # This would generate and display power and bound width curves.</code>
+<strong>Example</strong>: <code>r     # Assuming 'power_res' is a power_analysis_result object     # plot(power_res)     # This would draw the share of bounds that exclude 1, the bound width and the coverage.</code>
 </li>
 </ul></section><section class="level3"><h3 id="as-data-frame">
 <code>as.data.frame()</code><a class="anchor" aria-label="anchor" href="#as-data-frame"></a>

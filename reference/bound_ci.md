@@ -19,8 +19,8 @@ bound_ci(
   exposure,
   mediator,
   outcome,
-  confounders,
-  misclassified_variable = c("exposure", "mediator"),
+  confounders = NULL,
+  misclassified_variable = NULL,
   n_boot = 200L,
   level = 0.95,
   seed = NULL
@@ -38,16 +38,19 @@ bound_ci(
 
   The data frame passed to
   [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
+  Rows with missing values are removed, as there. Data or column names
+  that do not match `bounds` are an error.
 
-- exposure, mediator, outcome, confounders:
+- exposure, mediator, outcome:
 
   Column names, as in
   [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
 
-- misclassified_variable:
+- confounders, misclassified_variable:
 
-  Either `"exposure"` or `"mediator"`; selects the recovery used to
-  evaluate the effect at a single sensitivity parameter.
+  The confounder names and `"exposure"` or `"mediator"`. Both can be
+  omitted: `NULL` (the default) takes them from `bounds`. A value that
+  differs from the one in `bounds` is an error.
 
 - n_boot:
 
@@ -65,8 +68,10 @@ bound_ci(
 
 A named list with elements `NIE` and `NDE`, each a numeric vector with
 `lower`, `upper` (the point bounds), `se_lower`, `se_upper` (endpoint
-SEs), and `ci_lower`, `ci_upper` (the Imbens-Manski confidence
-interval).
+SEs), `ci_lower`, `ci_upper` (the Imbens-Manski confidence interval),
+and `n_used_lower`, `n_used_upper` (the number of the `n_boot` resamples
+behind each endpoint SE). An interval that cannot be computed is `NA`,
+and the element `NIE_reason` or `NDE_reason` says why.
 
 ## Details
 
@@ -74,6 +79,19 @@ Endpoint standard errors are obtained by re-evaluating the effect at the
 fixed minimizing/maximizing sensitivity parameter on resampled data (one
 evaluation per resample, with no grid search), which is far cheaper than
 a full bootstrap of the whole grid.
+
+## Resamples that cannot be used
+
+A resample gives no effect at the fixed parameter when it falsifies that
+parameter, or (under mediator misclassification) when one of its cells
+has too few rows. Such resamples are left out, so the standard error
+describes only the resamples in which the parameter is compatible. This
+is common, because the lowest and highest effects often lie at the edge
+of the compatible region. The elements `n_used_lower` and `n_used_upper`
+give the number used. If more than 10% are lost at any endpoint,
+`bound_ci()` warns: the interval may then be too narrow and can change
+with the seed. A larger `n_boot` makes it more stable but does not
+remove the first problem.
 
 ## References
 
@@ -107,11 +125,12 @@ bounds <- bound_ne(
 # Widen the raw bounds [L, U] into Imbens-Manski confidence intervals
 ci <- bound_ci(
   bounds, data = sim@observed, exposure = "A", mediator = "M_star",
-  outcome = "Y", confounders = "C1", misclassified_variable = "mediator",
-  n_boot = 50, seed = 1
+  outcome = "Y", n_boot = 50, seed = 1
 )
 ci$NDE
-#>     lower     upper  se_lower  se_upper  ci_lower  ci_upper 
-#> 1.3592882 1.6583075 0.1735582 0.1731216 1.0731786 1.9436975 
+#>        lower        upper     se_lower     se_upper     ci_lower     ci_upper 
+#>    1.3592882    1.6583075    0.1735582    0.1731216    1.0731786    1.9436975 
+#> n_used_lower n_used_upper 
+#>   50.0000000   50.0000000 
 # }
 ```

@@ -253,7 +253,7 @@ natural effects.
 ### Methodological Research
 
 - Simulation studies comparing measurement error correction methods
-- Power analysis for study design
+- Simulated bound width by sample size, for study planning
 - Teaching causal inference concepts
 
 ## Citation

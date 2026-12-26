@@ -253,7 +253,7 @@ natural effects.
 ### Methodological Research
 
 - Simulation studies comparing measurement error correction methods
-- Power analysis for study design
+- Simulated bound width by sample size, for study planning
 - Teaching causal inference concepts
 
 ## Citation
@@ -341,7 +341,7 @@ Generate synthetic data for testing and power analysis
 - [`simulate_dm_data()`](https://data-wise.github.io/medrobust/reference/simulate_dm_data.md)
   : Simulate Data with Differential Misclassification
 - [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
-  : Power Analysis for Partial Identification Bounds
+  : Simulate the Bounds for Different Sample Sizes
 
 ## Utilities
 

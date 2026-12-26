@@ -106,6 +106,30 @@ for (psi in c(1.0, 1.5, 2.0, 3.0)) {
     NIE_ciL = cig("NIE", "ci_lower"), NIE_ciU = cig("NIE", "ci_upper")
   )
 }
+```
+
+    Warning: Many resamples could not be used for the confidence intervals, because
+    they falsify the parameter set of the bound or have too few rows in a cell.
+    Used of 200: NIE lower 42, NIE upper 9, NDE lower 26, NDE upper 11. The
+    intervals may be too narrow and can change with the seed; see ?bound_ci.
+
+    Warning: Many resamples could not be used for the confidence intervals, because
+    they falsify the parameter set of the bound or have too few rows in a cell.
+    Used of 200: NIE lower 32, NIE upper 13, NDE lower 9, NDE upper 13. The
+    intervals may be too narrow and can change with the seed; see ?bound_ci.
+
+    Warning: Many resamples could not be used for the confidence intervals, because
+    they falsify the parameter set of the bound or have too few rows in a cell.
+    Used of 200: NIE lower 32, NIE upper 8, NDE lower 11, NDE upper 9. The
+    intervals may be too narrow and can change with the seed; see ?bound_ci.
+
+    Warning: Many resamples could not be used for the confidence intervals, because
+    they falsify the parameter set of the bound or have too few rows in a cell.
+    Used of 200: NIE lower 45, NIE upper 8, NDE lower 11, NDE upper 13. The
+    intervals may be too narrow and can change with the seed; see ?bound_ci.
+
+``` r
+
 res <- do.call(rbind, rows)
 res
 ```

@@ -118,8 +118,8 @@ bounds <- bound_ne(
 #> Preparing data...
 #> 
 #> Computing bounds for mediator misclassification...
-#> Grid resolution: 10 points per dimension
-#> Total parameter sets to evaluate: 10000 
+#> Search method: lhs 
+#> Parameter sets to evaluate: 100 
 #> 
 #> Using advanced grid search method: lhs 
 #> 
@@ -173,7 +173,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.46 seconds
+#> Time elapsed: 3.72 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]
@@ -181,7 +181,7 @@ bounds <- bound_ne(
 #> ============================================================ 
 #> 
 
-falsif <- falsification_summary(bounds)
+falsif <- falsification_summary(bounds)  # also draws the figure
 
 print(falsif)
 #> 
@@ -212,13 +212,5 @@ print(falsif)
 #> 
 #> ====================================================================== 
 #> 
-
-# View falsification plot
-falsif@plot
-#> TableGrob (3 x 1) "arrange": 3 grobs
-#>              z     cells    name           grob
-#> overall      1 (1-1,1-1) arrange gtable[layout]
-#> by_parameter 2 (2-2,1-1) arrange gtable[layout]
-#> joint        3 (3-3,1-1) arrange gtable[layout]
 # }
 ```

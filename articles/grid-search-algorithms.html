@@ -184,7 +184,7 @@
 <p>Divides each parameter range into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">N = \lceil n_{grid}^2 \rceil</annotation></semantics></math> intervals, draws one value in each, and permutes the columns (McKay et al., 1979). The design is generated with a fixed internal seed, so the same inputs always give the same bounds, and your own random number stream is left untouched. It evaluates no corners, and with few points (small <code>n_grid</code>) it can report bounds well inside those of a denser search (see the benchmark below). At the default <code>n_grid = 50</code> it evaluates 2,500 points in a few seconds.</p>
 </section><section class="level3"><h3 id="low-discrepancy-sequence-sobol">Low-discrepancy sequence (<code>"sobol"</code>)<a class="anchor" aria-label="anchor" href="#low-discrepancy-sequence-sobol"></a>
 </h3>
-<p>Despite its name, this method does not use a Sobol’ sequence. It uses a simple radical-inverse (van der Corput) sequence with a different base for each parameter (bases 3 to 6), a Halton-type design with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n_{grid}^2 \rceil</annotation></semantics></math> points. Like LHS it is deterministic and evaluates no corners.</p>
+<p>Despite its name, this method does not use a Sobol’ sequence. It uses a simple radical-inverse (van der Corput) sequence with a different base for each parameter (bases 2, 3, 5 and 7), a Halton design with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n_{grid}^2 \rceil</annotation></semantics></math> points. Like LHS it is deterministic and evaluates no corners.</p>
 </section><section class="level3"><h3 id="adaptive-refinement-adaptive">Adaptive refinement (<code>"adaptive"</code>)<a class="anchor" aria-label="anchor" href="#adaptive-refinement-adaptive"></a>
 </h3>
 <ol type="1">
@@ -248,7 +248,7 @@
 <span></span>
 <span><span class="va">test_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_dm_data.html">simulate_dm_data</a></span><span class="op">(</span></span>
 <span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  true_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_AM <span class="op">=</span> <span class="fl">0.5</span>, theta_AY <span class="op">=</span> <span class="fl">0.3</span>, theta_MY <span class="op">=</span> <span class="fl">0.8</span>, p_A <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  true_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_AM <span class="op">=</span> <span class="fl">0.5</span>, theta_AY <span class="op">=</span> <span class="fl">0.3</span>, theta_MY <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
 <span>  dm_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.85</span>, sp0 <span class="op">=</span> <span class="fl">0.85</span>, psi_sn <span class="op">=</span> <span class="fl">1.5</span>, psi_sp <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span>,</span>
 <span>  misclass_type <span class="op">=</span> <span class="st">"exposure"</span>,</span>
 <span>  confounders <span class="op">=</span> <span class="fl">2</span>,</span>
@@ -323,7 +323,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10000</td>
 <td style="text-align: right;">6390</td>
-<td style="text-align: right;">41.3</td>
+<td style="text-align: right;">42.0</td>
 <td style="text-align: left;">[1.050, 1.098]</td>
 <td style="text-align: left;">[0.776, 4.977]</td>
 </tr>
@@ -332,7 +332,7 @@
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">50625</td>
 <td style="text-align: right;">32185</td>
-<td style="text-align: right;">202.8</td>
+<td style="text-align: right;">217.4</td>
 <td style="text-align: left;">[1.050, 1.105]</td>
 <td style="text-align: left;">[0.779, 5.781]</td>
 </tr>
@@ -341,7 +341,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">68</td>
-<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.5</td>
 <td style="text-align: left;">[1.053, 1.078]</td>
 <td style="text-align: left;">[1.069, 2.755]</td>
 </tr>
@@ -350,7 +350,7 @@
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">2500</td>
 <td style="text-align: right;">1686</td>
-<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">11.3</td>
 <td style="text-align: left;">[1.050, 1.099]</td>
 <td style="text-align: left;">[0.870, 4.518]</td>
 </tr>
@@ -358,17 +358,17 @@
 <td style="text-align: left;">sobol</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">100</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0.4</td>
-<td style="text-align: left;">[1.052, 1.092]</td>
-<td style="text-align: left;">[1.072, 2.940]</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: left;">[1.053, 1.084]</td>
+<td style="text-align: left;">[1.016, 3.851]</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">adaptive</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10065</td>
 <td style="text-align: right;">6423</td>
-<td style="text-align: right;">40.7</td>
+<td style="text-align: right;">46.5</td>
 <td style="text-align: left;">[1.050, 1.098]</td>
 <td style="text-align: left;">[0.776, 4.977]</td>
 </tr>
@@ -377,7 +377,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10016</td>
 <td style="text-align: right;">5888</td>
-<td style="text-align: right;">38.0</td>
+<td style="text-align: right;">42.2</td>
 <td style="text-align: left;">[1.050, 1.100]</td>
 <td style="text-align: left;">[0.811, 5.032]</td>
 </tr>
@@ -386,7 +386,7 @@
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10065</td>
 <td style="text-align: right;">6423</td>
-<td style="text-align: right;">41.4</td>
+<td style="text-align: right;">46.5</td>
 <td style="text-align: left;">[1.050, 1.098]</td>
 <td style="text-align: left;">[0.776, 4.977]</td>
 </tr>

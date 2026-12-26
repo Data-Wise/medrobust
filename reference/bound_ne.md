@@ -72,7 +72,10 @@ bound_ne(
 
 - n_grid:
 
-  Integer. Number of grid points per parameter dimension. Default is 50.
+  Integer from 10 to 200. Sets how many parameter sets are evaluated:
+  `ceiling(n_grid^2)` in all for `grid_method = "lhs"` (the default) and
+  `"sobol"`, and `n_grid` values per parameter, so `n_grid^4` sets, for
+  `"regular"`. See `grid_method` for the others. Default is 50.
 
 - effect_scale:
 
@@ -88,7 +91,9 @@ bound_ne(
   Character. `"none"` (default) or `"analytic"`. If `"analytic"`,
   attaches Imbens-Manski confidence intervals (see
   [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md))
-  to the result's `@analytic_ci` slot.
+  to the result's `@analytic_ci` slot, with the number of resamples used
+  at each endpoint. A warning says when many resamples could not be
+  used.
 
 - ci_n_boot:
 
@@ -114,21 +119,18 @@ bound_ne(
 
 - parallel:
 
-  Logical. Whether to use parallel processing. Default is FALSE.
+  Logical. Whether to use parallel processing. It applies to
+  `grid_method = "regular"` and to the bootstrap with 100 or more
+  replicates. Default is FALSE.
 
 - n_cores:
 
   Integer. Number of cores for parallel processing. If NULL, uses
   detectCores() - 1. Default is NULL.
 
-- cache:
+- cache, cache_dir:
 
-  Logical. Whether to cache intermediate results. Default is FALSE.
-
-- cache_dir:
-
-  Character string. Directory for cache files. If NULL, uses temp
-  directory.
+  Not implemented. They have no effect; setting either gives a warning.
 
 - verbose:
 
@@ -136,7 +138,8 @@ bound_ne(
 
 - stratify_by:
 
-  Character vector. Additional variables to stratify by (advanced use).
+  Not implemented. It has no effect; setting it gives a warning. To
+  stratify by a variable, add it to `confounders`.
 
 - use_adaptive_grid:
 
@@ -166,9 +169,9 @@ bound_ne(
     parameter (`n_grid^4` points, including all corners). The only
     method that uses `parallel = TRUE`.
 
-  - `"sobol"`: a Halton-type low-discrepancy sequence (van der Corput in
-    bases 3 to 6) of `ceiling(n_grid^2)` points; despite the name, not a
-    Sobol' sequence. Deterministic; evaluates no corners.
+  - `"sobol"`: a Halton low-discrepancy sequence (van der Corput in
+    bases 2, 3, 5 and 7) of `ceiling(n_grid^2)` points; despite the
+    name, not a Sobol' sequence. Deterministic; evaluates no corners.
 
   - `"adaptive"`: a coarse grid, then a full `n_grid^4` grid over the
     bounding box of the compatible coarse points. Never evaluates fewer
@@ -367,8 +370,8 @@ bounds <- bound_ne(
 #> Preparing data...
 #> 
 #> Computing bounds for mediator misclassification...
-#> Grid resolution: 10 points per dimension
-#> Total parameter sets to evaluate: 10000 
+#> Search method: lhs 
+#> Parameter sets to evaluate: 100 
 #> 
 #> Using advanced grid search method: lhs 
 #> 
@@ -424,7 +427,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.48 seconds
+#> Time elapsed: 3.62 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]
@@ -528,8 +531,10 @@ summary(bounds)
 #> 5 0.9026740 0.9621810 0.9561360 0.9497378 1.177392 1.573235
 #> 
 bounds@analytic_ci$NDE   # raw [L, U] plus Imbens-Manski confidence interval
-#>      lower      upper   se_lower   se_upper   ci_lower   ci_upper 
-#> 1.27088581 1.61302492 0.08751905 0.10507136 1.12692987 1.78585183 
+#>        lower        upper     se_lower     se_upper     ci_lower     ci_upper 
+#>   1.27088581   1.61302492   0.08751905   0.10507136   1.12692987   1.78585183 
+#> n_used_lower n_used_upper 
+#>  50.00000000  50.00000000 
 
 # Visualize
 sensitivity_plot(bounds, param = "psi_sn")

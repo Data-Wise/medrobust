@@ -43,6 +43,10 @@ simulate_dm_data(
 
   - `baseline_Y`: Baseline probability of Y when A=0, M=0 (optional)
 
+  Other names have no effect and give a warning. In particular, the
+  prevalence of the exposure cannot be set: it is 0.4 when all
+  confounders are 0.
+
 - dm_params:
 
   Named list of misclassification parameters:
@@ -67,7 +71,8 @@ simulate_dm_data(
 
 - confounder_params:
 
-  Named list controlling confounder generation:
+  Named list controlling confounder generation. Elements left out get
+  their default:
 
   - `type`: "binary" or "continuous". Default is "binary".
 
@@ -172,8 +177,8 @@ bounds <- bound_ne(
 #> Preparing data...
 #> 
 #> Computing bounds for exposure misclassification...
-#> Grid resolution: 10 points per dimension
-#> Total parameter sets to evaluate: 10000 
+#> Search method: lhs 
+#> Parameter sets to evaluate: 100 
 #> 
 #> Pre-computing observed probabilities...
 #> 
@@ -227,7 +232,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 0.62 seconds
+#> Time elapsed: 0.7 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.054, 1.069]

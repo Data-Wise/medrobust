@@ -48,8 +48,8 @@ bounds1 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #> Preparing data...
 #> 
 #> Computing bounds for mediator misclassification...
-#> Grid resolution: 10 points per dimension
-#> Total parameter sets to evaluate: 10000 
+#> Search method: lhs 
+#> Parameter sets to evaluate: 100 
 #> 
 #> Using advanced grid search method: lhs 
 #> 
@@ -103,7 +103,7 @@ bounds1 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.12 seconds
+#> Time elapsed: 3.15 seconds
 #> Compatible parameter sets: 84 / 100 (84.0%)
 #> 
 #> NIE Bounds (OR scale): [1.156, 1.295]
@@ -117,8 +117,8 @@ bounds2 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #> Preparing data...
 #> 
 #> Computing bounds for mediator misclassification...
-#> Grid resolution: 10 points per dimension
-#> Total parameter sets to evaluate: 10000 
+#> Search method: lhs 
+#> Parameter sets to evaluate: 100 
 #> 
 #> Using advanced grid search method: lhs 
 #> 
@@ -172,7 +172,7 @@ bounds2 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.14 seconds
+#> Time elapsed: 3.11 seconds
 #> Compatible parameter sets: 77 / 100 (77.0%)
 #> 
 #> NIE Bounds (OR scale): [1.143, 1.315]

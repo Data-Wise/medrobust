@@ -61,7 +61,7 @@ evaluates 2,500 points in a few seconds.
 
 Despite its name, this method does not use a Sobol’ sequence. It uses a
 simple radical-inverse (van der Corput) sequence with a different base
-for each parameter (bases 3 to 6), a Halton-type design with
+for each parameter (bases 2, 3, 5 and 7), a Halton design with
 $`\lceil n_{grid}^2 \rceil`$ points. Like LHS it is deterministic and
 evaluates no corners.
 
@@ -136,7 +136,7 @@ library(medrobust)
 
 test_data <- simulate_dm_data(
   n = 1000,
-  true_params = list(beta_AM = 0.5, theta_AY = 0.3, theta_MY = 0.8, p_A = 0.5),
+  true_params = list(beta_AM = 0.5, theta_AY = 0.3, theta_MY = 0.8),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
   misclass_type = "exposure",
   confounders = 2,
@@ -190,14 +190,14 @@ knitr::kable(do.call(rbind, rows))
 
 | Method   | n_grid | Evaluated | Compatible | Seconds | NIE              | NDE              |
 |:---------|-------:|----------:|-----------:|--------:|:-----------------|:-----------------|
-| regular  |     10 |     10000 |       6390 |    41.3 | \[1.050, 1.098\] | \[0.776, 4.977\] |
-| regular  |     15 |     50625 |      32185 |   202.8 | \[1.050, 1.105\] | \[0.779, 5.781\] |
-| lhs      |     10 |       100 |         68 |     0.4 | \[1.053, 1.078\] | \[1.069, 2.755\] |
-| lhs      |     50 |      2500 |       1686 |    10.3 | \[1.050, 1.099\] | \[0.870, 4.518\] |
-| sobol    |     10 |       100 |         60 |     0.4 | \[1.052, 1.092\] | \[1.072, 2.940\] |
-| adaptive |     10 |     10065 |       6423 |    40.7 | \[1.050, 1.098\] | \[0.776, 4.977\] |
-| binary   |     10 |     10016 |       5888 |    38.0 | \[1.050, 1.100\] | \[0.811, 5.032\] |
-| auto     |     10 |     10065 |       6423 |    41.4 | \[1.050, 1.098\] | \[0.776, 4.977\] |
+| regular  |     10 |     10000 |       6390 |    42.0 | \[1.050, 1.098\] | \[0.776, 4.977\] |
+| regular  |     15 |     50625 |      32185 |   217.4 | \[1.050, 1.105\] | \[0.779, 5.781\] |
+| lhs      |     10 |       100 |         68 |     0.5 | \[1.053, 1.078\] | \[1.069, 2.755\] |
+| lhs      |     50 |      2500 |       1686 |    11.3 | \[1.050, 1.099\] | \[0.870, 4.518\] |
+| sobol    |     10 |       100 |         63 |     0.5 | \[1.053, 1.084\] | \[1.016, 3.851\] |
+| adaptive |     10 |     10065 |       6423 |    46.5 | \[1.050, 1.098\] | \[0.776, 4.977\] |
+| binary   |     10 |     10016 |       5888 |    42.2 | \[1.050, 1.100\] | \[0.811, 5.032\] |
+| auto     |     10 |     10065 |       6423 |    46.5 | \[1.050, 1.098\] | \[0.776, 4.977\] |
 
 Reading the table:
 
