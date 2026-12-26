@@ -78,6 +78,8 @@ falsification_summary <- function(bounds_object,
     stop("bounds_object must be of class 'medrobust_bounds'")
   }
 
+  stop_if_untested(bounds_object)
+
   # Extract compatible sets and sensitivity region (use @ for S7 objects)
   compat <- bounds_object@compatible_sets
   sens_region <- bounds_object@sensitivity_region
@@ -475,7 +477,9 @@ extract_falsified_region <- function(bounds_object) {
 #'   entries are labeled \code{H1}, \code{H2}, ... by position.
 #' @param misclassified_variable Character string
 #'
-#' @return Data frame with test results for each hypothesis
+#' @return Data frame with test results for each hypothesis. \code{compatible} is
+#'   \code{NA} when no tested cell violates a constraint but \code{n_untested} cells have
+#'   too few rows to be tested; see \code{\link{check_compatibility}}.
 #' @examples
 #' sim <- simulate_dm_data(
 #'   n = 2000,
@@ -528,7 +532,8 @@ test_multiple_hypotheses <- function(data,
       psi_sn = psi$psi_sn,
       psi_sp = psi$psi_sp,
       compatible = test_result@compatible,
-      n_violated = test_result@n_constraints_violated
+      n_violated = test_result@n_constraints_violated,
+      n_untested = test_result@n_untested_cells
     )
   })
 

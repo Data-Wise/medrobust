@@ -77,6 +77,8 @@
 #'   See the grid-search article at
 #'   \url{https://data-wise.github.io/medrobust/articles/grid-search-algorithms.html}
 #'   for a benchmark.
+#' @param min_cell_size Whole number, at least 1. A cell with fewer rows is not
+#'   tested; see the section on confounders. Default is 5.
 #'
 #' @return An object of class \code{medrobust_bounds} containing:
 #'   \item{NIE_lower}{Lower bound for Natural Indirect Effect}
@@ -84,12 +86,17 @@
 #'   \item{NDE_lower}{Lower bound for Natural Direct Effect}
 #'   \item{NDE_upper}{Upper bound for Natural Direct Effect}
 #'   \item{compatible_sets}{Data frame of compatible parameter sets}
-#'   \item{falsified_proportion}{Proportion of sensitivity region falsified}
+#'   \item{falsified_proportion}{Proportion of sensitivity region falsified;
+#'     \code{NA} when nothing was tested}
 #'   \item{effect_scale}{Scale used for reporting}
 #'   \item{n_evaluated}{Number of parameter sets evaluated}
 #'   \item{evaluated_sets}{Every evaluated parameter set with a logical
 #'     \code{compatible} column; see \code{\link{extract_falsified_region}}}
 #'   \item{n_compatible}{Number of compatible parameter sets}
+#'   \item{reason}{\code{NULL}, or why there are no bounds:
+#'     \code{"insufficient_stratum_support"} (some cells have too few rows, so nothing
+#'     was tested) or \code{"infeasible_no_compatible_sets"} (every parameter set
+#'     evaluated was falsified)}
 #'   \item{computation_time}{Time taken for computation}
 #'   \item{call}{Original function call}
 #'   \item{data_summary}{Summary statistics of the data}
@@ -111,6 +118,27 @@
 #' }
 #'
 #' Non-differential misclassification corresponds to psi_sn = psi_sp = 1.
+#'
+#' @section Confounders:
+#' The method is defined for discrete confounders. Rows are grouped by the exact
+#' combination of confounder values, and every cell must have at least
+#' \code{min_cell_size} rows. A cell is a combination of mediator, outcome and
+#' confounder group when the exposure is misclassified, and of exposure and
+#' confounder group when the mediator is.
+#'
+#' A continuous confounder puts nearly every row in its own group. Group it first,
+#' for example into fifths:
+#' \preformatted{data$age5 <- cut(data$age, quantile(data$age, 0:5 / 5), include.lowest = TRUE)}
+#' Fewer, wider groups leave more confounding uncontrolled; more, narrower groups
+#' leave fewer rows in each cell.
+#'
+#' If any cell is too small, \code{bound_ne()} evaluates no parameter set. It warns
+#' and returns \code{NA} bounds with \code{reason = "insufficient_stratum_support"}.
+#' That is not evidence against the sensitivity region.
+#'
+#' Passing this check does not rule out chance. The implications are compared with
+#' the observed proportions without allowance for sampling error, so in small cells
+#' the true parameter values can be falsified by chance.
 #'
 #' @examples
 #' \donttest{
@@ -190,12 +218,14 @@ bound_ne <- function(data,
                      verbose = TRUE,
                      stratify_by = NULL,
                      use_adaptive_grid = TRUE,
-                     grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary")) {
+                     grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary"),
+                     min_cell_size = 5) {
 
   # Match arguments
   grid_method <- match.arg(grid_method)
   bootstrap_method <- match.arg(bootstrap_method)
   ci_method <- match.arg(ci_method)
+  min_cell_size <- check_min_cell_size(min_cell_size)
 
   # Record start time
   start_time <- Sys.time()
@@ -230,14 +260,39 @@ bound_ne <- function(data,
   # Check for common issues
   check_data_quality(prepared_data, exposure, mediator, outcome, verbose)
 
+  # Every cell must have enough rows to be tested, whatever the parameter set
+  support <- thin_cells(
+    prepared_data,
+    if (misclassified_variable == "exposure") c(mediator, outcome) else exposure,
+    confounders, min_cell_size
+  )
+  tested <- nrow(support$thin) == 0
+
   # Dispatch to appropriate method
-  if (verbose) {
+  if (verbose && tested) {
     cat("\nComputing bounds for", misclassified_variable, "misclassification...\n")
     cat("Grid resolution:", n_grid, "points per dimension\n")
     cat("Total parameter sets to evaluate:", n_grid^4, "\n\n")
   }
 
-  if (misclassified_variable == "mediator") {
+  if (!tested) {
+    warn_untested("bound_ne() tested no parameter set, so this is not evidence against the sensitivity region.",
+                  support, confounders, min_cell_size)
+    bounds_result <- list(
+      NIE_lower = NA_real_,
+      NIE_upper = NA_real_,
+      NDE_lower = NA_real_,
+      NDE_upper = NA_real_,
+      compatible_sets = data.frame(),
+      n_compatible = 0L,
+      n_evaluated = 0L,
+      falsified_proportion = NA_real_,
+      naive_estimates = compute_naive_effects(prepared_data, exposure, mediator,
+                                              outcome, confounders, effect_scale),
+      evaluated_sets = .as_verdict_frame(list()),
+      reason = "insufficient_stratum_support"
+    )
+  } else if (misclassified_variable == "mediator") {
     bounds_result <- bound_ne_mediator(
       data = prepared_data,
       exposure = exposure,
@@ -276,7 +331,7 @@ bound_ne <- function(data,
   }
 
   # Add bootstrap CIs if requested
-  if (bootstrap) {
+  if (bootstrap && tested) {
     if (verbose) cat("\nComputing bootstrap confidence intervals...\n")
     bootstrap_results <- compute_bootstrap_ci(
       data = data,
@@ -294,7 +349,8 @@ bound_ne <- function(data,
       n_cores = n_cores,
       verbose = verbose,
       grid_method = grid_method,
-      bootstrap_method = bootstrap_method
+      bootstrap_method = bootstrap_method,
+      min_cell_size = min_cell_size
     )
     bounds_result$bootstrap_results <- bootstrap_results
   }
@@ -313,7 +369,7 @@ bound_ne <- function(data,
 
   # Convert bootstrap results to S7 class if available
   bootstrap_s7 <- NULL
-  if (bootstrap && !is.null(bootstrap_results)) {
+  if (bootstrap && tested && !is.null(bootstrap_results)) {
     bootstrap_s7 <- bootstrap_results(
       method = bootstrap_results$method,
       n_reps = as.integer(bootstrap_results$n_reps),
@@ -339,8 +395,13 @@ bound_ne <- function(data,
     signalCondition(
       structure(
         list(
-          message = "No compatible parameter sets found. Consider widening sensitivity_region.",
-          call = match.call()
+          message = if (tested) {
+            "No compatible parameter sets found. Consider widening sensitivity_region."
+          } else {
+            "No parameter set was tested: some cells have too few rows."
+          },
+          call = match.call(),
+          reason = bounds_result$reason
         ),
         class = c("medrobust_infeasible", "condition")
       )
@@ -369,6 +430,7 @@ bound_ne <- function(data,
     bootstrap_results = bootstrap_s7,
     data_summary = c(data_summary, list(computation_time = as.numeric(computation_time))),
     evaluated_sets = bounds_result$evaluated_sets,
+    min_cell_size = min_cell_size,
     call = match.call()
   )
 
@@ -387,7 +449,10 @@ bound_ne <- function(data,
     cat("COMPUTATION COMPLETE\n")
     cat(strrep("=", 60), "\n")
     cat("Time elapsed:", round(computation_time, 2), "seconds\n")
-    if (isTRUE(as.integer(bounds_result$n_compatible) == 0)) {
+    if (!tested) {
+      cat("Not tested: some cells have fewer than ", min_cell_size, " rows (reason: ",
+          bounds_result$reason, ")\n", sep = "")
+    } else if (isTRUE(as.integer(bounds_result$n_compatible) == 0)) {
       # Infeasible path: avoid a NaN% (0/0) and "NA" bound lines.
       cat("Compatible parameter sets: 0 /", bounds_result$n_evaluated, "\n")
       cat("Infeasible: no compatible parameter sets (reason: ",

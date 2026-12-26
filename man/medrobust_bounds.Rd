@@ -18,7 +18,8 @@
 
 \item{n_evaluated}{Total number of parameter sets evaluated}
 
-\item{falsified_proportion}{Proportion of parameter space falsified}
+\item{falsified_proportion}{Proportion of parameter space falsified;
+\code{NA} when no parameter set was tested}
 
 \item{effect_scale}{Character: "OR", "RR", or "RD"}
 
@@ -38,6 +39,8 @@ evaluated (\code{sn0}, \code{sp0}, \code{psi_sn}, \code{psi_sp}) with a
 logical \code{compatible} column; \code{NULL} when no search ran}
 
 \item{call}{The function call that created this object}
+
+\item{min_cell_size}{Smallest number of rows for a cell to be tested}
 }
 \value{
 An S7 object of class \code{medrobust_bounds} containing the partial

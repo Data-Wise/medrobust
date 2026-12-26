@@ -30,6 +30,24 @@
   exact value. It now groups neighboring values, at most 20 groups, and the
   caption says so. Plots of a `"regular"` or `"adaptive"` search are unchanged.
 
+* Cells with too few rows are now reported as untested (#35). Confounders are
+  matched on their exact values, so a continuous confounder leaves almost no cell
+  with the required 5 rows. `bound_ne()` then reported the whole sensitivity region as
+  falsified, and `check_compatibility()` returned `TRUE`, although neither had tested
+  the data. **Results that change:**
+    * `bound_ne()` checks the cells first. If any is too small it warns, names the
+      cells, and returns `NA` bounds with `reason = "insufficient_stratum_support"`,
+      `n_evaluated = 0` and `falsified_proportion = NA` (it was 1).
+    * `check_compatibility()` returns `TRUE` only when every cell was tested. With no
+      violation but untested cells it returns `NA` and warns, so `if (x@compatible)`
+      needs `isTRUE()`. `@n_untested_cells` counts them.
+    * `bound_ci()`, the printed output, `falsification_summary()`,
+      `sensitivity_plot()` and `test_multiple_hypotheses()` (new column
+      `n_untested`) say so too.
+    * The new argument `min_cell_size = 5` of both functions sets the limit.
+  `?bound_ne` now explains how to group continuous confounders. Bounds computed from
+  data with enough rows in every cell are unchanged.
+
 ## Documentation
 
 * The `grid_method` and `use_adaptive_grid` help in `?bound_ne` now describes what

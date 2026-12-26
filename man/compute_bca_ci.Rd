@@ -17,7 +17,8 @@ compute_bca_ci(
   n_grid,
   effect_scale,
   grid_method = "lhs",
-  verbose
+  verbose,
+  min_cell_size = 5L
 )
 }
 \arguments{
@@ -46,6 +47,8 @@ compute_bca_ci(
 \item{grid_method}{Grid search method}
 
 \item{verbose}{Logical for verbose output}
+
+\item{min_cell_size}{Smallest number of rows for a cell to be tested}
 }
 \value{
 List with BCa confidence intervals

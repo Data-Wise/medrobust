@@ -45,8 +45,8 @@ test_that("bound_ci short-circuits on an infeasible bounds object with NA endpoi
   expect_true(is.na(ci$NIE["ci_lower"]) && is.na(ci$NIE["ci_upper"]))
 
   # Each carries a machine-readable reason.
-  expect_identical(ci$NDE_reason, "infeasible_no_compatible_sets")
-  expect_identical(ci$NIE_reason, "infeasible_no_compatible_sets")
+  expect_identical(ci$NDE_reason, "insufficient_stratum_support")
+  expect_identical(ci$NIE_reason, "insufficient_stratum_support")
 })
 
 test_that(".imbens_manski_ci is NA-safe when an endpoint SE is non-finite", {

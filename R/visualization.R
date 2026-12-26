@@ -98,6 +98,7 @@ sensitivity_plot <- function(bounds_object,
   if (!is_s7_class(bounds_object, "medrobust_bounds")) {
     stop("bounds_object must be of class 'medrobust_bounds'")
   }
+  stop_if_untested(bounds_object)
 
   # Route to appropriate plot function
   if (plot_type == "bounds") {

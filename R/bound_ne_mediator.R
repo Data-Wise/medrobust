@@ -80,12 +80,6 @@ bound_ne_mediator <- function(data,
         data_as <- data |>
           dplyr::filter(!!sym(A_name) == a, stratum_id == s)
 
-        if (nrow(data_as) < 5) {
-          # Sparse stratum, skip
-          compatible <- FALSE
-          break
-        }
-
         # Compute observed joint probabilities P(Y=y, M*=m* | A=a, C=c)
         obs_probs <- data_as |>
           dplyr::group_by(!!sym(Y_name), !!sym(M_star_name)) |>
