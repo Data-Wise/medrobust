@@ -45,6 +45,13 @@ fit <- bound_ne(
 fit
 ```
 
+Printing does not show the intervals. They are here:
+
+```{r}
+#| label: intervals
+t(sapply(fit@analytic_ci[c("NDE", "NIE")], function(x) unlist(x[c("ci_lower", "ci_upper")])))
+```
+
 This is one search. Before you report, run a second one: see
 [Before you report](#before-you-report).
 
@@ -132,7 +139,7 @@ No effect is 1 on the OR and RR scales and 0 on the RD scale.
 - [ ] The region was chosen before looking at the bounds, with a source for each range.
 - [ ] Two searches were run, `"lhs"` at `n_grid = 50` and `"regular"` at `n_grid = 10` or more, and the wider
       limits are reported ([why](grid-search-algorithms.html)).
-- [ ] Intervals are given, and few resamples were lost.
+- [ ] Intervals are given, from the lowest to the highest end of the two searches, and few resamples were lost.
 - [ ] The share of contradicted parameter sets is given, as contradicted by the data, not ruled out.
 - [ ] The remaining [assumptions](identification-math.html#assumptions) are stated.
 

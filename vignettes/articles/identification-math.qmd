@@ -300,8 +300,10 @@ Three limits of this check:
 - **It ignores sampling error.** The recorded shares are estimates. In small cells the true
   error rates can be falsified by chance, so "falsified" means contradicted by these data, not
   ruled out.
-- **Small cells are not tested.** A cell with fewer than 5 rows (`min_cell_size`) is left
-  untested. `bound_ne()` then returns `NA` bounds and `check_compatibility()` returns `NA`, unless a
+- **Small cells are not tested.** The limit is 5 rows (`min_cell_size`) in each group $(m, y, c)$ for a
+  misclassified exposure, and in each group $(a, c)$ for a misclassified mediator. The outcome groups
+  within $(a, c)$ are not checked for size, so one with very few rows can falsify a parameter set by
+  chance. With a cell below the limit, `bound_ne()` returns `NA` bounds and `check_compatibility()` returns `NA`, unless a
   tested cell already contradicts the values.
 - **Compatible does not mean correct.** Usually many parameter sets satisfy the rule.
 
@@ -326,8 +328,8 @@ Two separate errors remain, and each needs its own remedy:
 | More data help? | No | Yes |
 | What to do | Compare searches, one of which covers the edges: [grid search](grid-search-algorithms.html) | Add confidence intervals |
 
-With more data, the bounds settle on an interval, not on one number. They reach a single value only when
-the region is a single parameter set.
+With more data, the bounds settle on an interval and in general not on one number, unless the region is
+a single parameter set.
 
 ## Confidence intervals
 

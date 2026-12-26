@@ -56,8 +56,8 @@
 #' @param grid_method Character string specifying which points of the sensitivity
 #'   region are evaluated. The bounds are the minimum and maximum over the compatible
 #'   points evaluated, so they are an inner approximation of the identified set: a
-#'   method that evaluates fewer points, or no corners, can only report narrower bounds.
-#'   Every method, \code{"regular"} included, tends to report wider bounds as
+#'   method that evaluates fewer points, or no corners, tends to report narrower bounds.
+#'   Every method except \code{"binary"} tends to report wider bounds as
 #'   \code{n_grid} grows. Before reporting, compare the default with a search that covers
 #'   the edges, such as \code{"regular"} with \code{n_grid = 10}, and report the wider
 #'   limits. That \code{"lhs"} gives the same bounds at a larger \code{n_grid} does not

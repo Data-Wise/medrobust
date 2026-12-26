@@ -41,7 +41,8 @@ approximation**: they can be too narrow, never too wide, for the region and the 
 - The effects are often most extreme at the edges of the region. Methods that try the edges tend to find
   wider bounds.
 - The run time grows with the number of parameter sets tried.
-- Every method, the regular grid included, tends to report wider bounds as `n_grid` grows. None is exact.
+- Except for `"binary"`, which ignores `n_grid`, every method tends to report wider bounds as `n_grid`
+  grows. None is exact.
 
 ## Points evaluated by each method
 
@@ -221,7 +222,8 @@ Reading the table:
   `r get("regular", 15, "NDE_upper")` with 50,625. The highest effect lies at an edge of the region.
 - **A small `n_grid` can change the conclusion.** With `"lhs"` at `n_grid = 10` the lower NDE limit is
   `r get("lhs", 10, "NDE_lower")`, above 1. At the default it is `r get("lhs", 50, "NDE_lower")`.
-- **The regular grid widens too**, so its limits are not exact either.
+- **The regular grid is not exact either.** From `n_grid = 10` to 15 its upper NDE limit rises. Its lower
+  limit moves in slightly, because the two grids share few points.
 - **The NIE hardly moves.** How much the search matters depends on the effect and the region.
 - **`"adaptive"`** gives the same bounds as the regular grid at the same `n_grid`, and saves no time: the
   compatible points span the whole region, so its box is the whole region.
@@ -237,8 +239,8 @@ misclassified mediator takes longer for each one than a misclassified exposure.
 2. **Add a search that covers the edges**: `"regular"` at `n_grid = 10` (10,000 parameter sets), or 15 if time
    allows. It is the only method that uses `parallel = TRUE`. At `n_grid = 50` it would try 6.25 million.
 3. **Report the wider limits**, and name both searches.
-4. **If the two differ enough to change a conclusion**, raise `n_grid` of the regular grid until the
-   conclusion stays the same.
+4. **If the two differ enough to change a conclusion**, raise `n_grid`, above all of the regular grid,
+   until the conclusion stays the same. Keep the widest limits over all searches.
 
 ```{r}
 #| label: two-searches
