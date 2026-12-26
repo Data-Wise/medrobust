@@ -28,6 +28,20 @@
   misclassification it was 2.76 where the true odds ratio is 1.27. On
   the RR scale odds ratios were returned, and on the RD scale log-odds;
   both came with a warning, which is gone. The bounds are unchanged.
+- A 0/1 exposure, mediator or outcome may be stored as a factor or
+  logical ([\#72](https://github.com/data-wise/medrobust/issues/72)).
+  Two results were wrong without a message:
+  [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
+  rejected compatible parameter sets when the exposure was a factor, and
+  [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
+  gave standard errors of 0 for logical variables under exposure
+  misclassification, so its interval was the bounds.
+  [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+  gave `NA` bounds or an unclear error for factors.
+  [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
+  and
+  [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
+  now stop when a variable has values other than 0 and 1.
 - [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
   now draws a band with a width for the searches that use each parameter
   value once: `"lhs"` (the default) and `"sobol"`
