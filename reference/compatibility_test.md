@@ -7,7 +7,8 @@ misclassification parameter values.
 
 - compatible:
 
-  Logical indicating if parameters are compatible with data
+  Logical indicating if parameters are compatible with data; `NA` when
+  some cells were not tested and no tested cell violates a constraint
 
 - psi:
 
@@ -53,7 +54,12 @@ misclassification parameter values.
 
 - reason:
 
-  Character describing reason for incompatibility (if any)
+  Character describing reason for incompatibility, or for a missing
+  verdict (if any)
+
+- n_untested_cells:
+
+  Number of cells with too few rows to be tested
 
 ## Value
 

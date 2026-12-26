@@ -31,7 +31,8 @@ bound_ne(
   verbose = TRUE,
   stratify_by = NULL,
   use_adaptive_grid = TRUE,
-  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary")
+  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary"),
+  min_cell_size = 5
 )
 ```
 
@@ -190,6 +191,11 @@ bound_ne(
   <https://data-wise.github.io/medrobust/articles/grid-search-algorithms.html>
   for a benchmark.
 
+- min_cell_size:
+
+  Whole number, at least 1. A cell with fewer rows is not tested; see
+  the section on confounders. Default is 5.
+
 ## Value
 
 An object of class `medrobust_bounds` containing:
@@ -216,7 +222,8 @@ An object of class `medrobust_bounds` containing:
 
 - falsified_proportion:
 
-  Proportion of sensitivity region falsified
+  Proportion of sensitivity region falsified; `NA` when nothing was
+  tested
 
 - effect_scale:
 
@@ -234,6 +241,13 @@ An object of class `medrobust_bounds` containing:
 - n_compatible:
 
   Number of compatible parameter sets
+
+- reason:
+
+  `NULL`, or why there are no bounds: `"insufficient_stratum_support"`
+  (some cells have too few rows, so nothing was tested) or
+  `"infeasible_no_compatible_sets"` (every parameter set evaluated was
+  falsified)
 
 - computation_time:
 
@@ -271,6 +285,32 @@ The sensitivity region Theta_Psi is defined by four parameters:
 - `psi_sp`: Differential specificity parameter (odds ratio)
 
 Non-differential misclassification corresponds to psi_sn = psi_sp = 1.
+
+## Confounders
+
+The method is defined for discrete confounders. Rows are grouped by the
+exact combination of confounder values, and every cell must have at
+least `min_cell_size` rows. A cell is a combination of mediator, outcome
+and confounder group when the exposure is misclassified, and of exposure
+and confounder group when the mediator is.
+
+A continuous confounder puts nearly every row in its own group. Group it
+first, for example into fifths:
+
+    data$age5 <- cut(data$age, quantile(data$age, 0:5 / 5), include.lowest = TRUE)
+
+Fewer, wider groups leave more confounding uncontrolled; more, narrower
+groups leave fewer rows in each cell.
+
+If any cell is too small, `bound_ne()` evaluates no parameter set. It
+warns and returns `NA` bounds with
+`reason = "insufficient_stratum_support"`. That is not evidence against
+the sensitivity region.
+
+Passing this check does not rule out chance. The implications are
+compared with the observed proportions without allowance for sampling
+error, so in small cells the true parameter values can be falsified by
+chance.
 
 ## References
 
@@ -384,7 +424,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.19 seconds
+#> Time elapsed: 3.48 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

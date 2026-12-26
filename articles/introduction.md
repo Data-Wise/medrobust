@@ -1133,9 +1133,22 @@ The
 function tests whether hypothesized misclassification parameters are
 **consistent with the observed data** using testable implications.
 
-**Compatible**: The parameters could have generated the observed data
-**Falsified**: The parameters are inconsistent with the data (violated
-testable constraints)
+- **Compatible**: The parameters could have generated the observed data
+- **Falsified**: The parameters are inconsistent with the data (violated
+  testable constraints)
+- **Not tested** (`NA`): No violation was found, but some cells have too
+  few rows to be tested
+
+Confounders are matched on their exact values, and every cell needs at
+least `min_cell_size` rows (5 by default). Group a continuous confounder
+before the analysis, for example into fifths with
+[`cut()`](https://rdrr.io/r/base/cut.html). Otherwise nearly every row
+is its own group,
+[`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
+returns `NA`, and
+[`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+returns `NA` bounds with a warning. See the section on confounders in
+[`?bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
 
 ### Falsification Analysis
 

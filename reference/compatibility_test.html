@@ -79,7 +79,8 @@ misclassification parameter values.</p>
 
 
 <dl><dt id="arg-compatible">compatible<a class="anchor" aria-label="anchor" href="#arg-compatible"></a></dt>
-<dd><p>Logical indicating if parameters are compatible with data</p></dd>
+<dd><p>Logical indicating if parameters are compatible with data;
+<code>NA</code> when some cells were not tested and no tested cell violates a constraint</p></dd>
 
 
 <dt id="arg-psi">psi<a class="anchor" aria-label="anchor" href="#arg-psi"></a></dt>
@@ -125,7 +126,12 @@ they were not requested or the test exited before any stratum was checked</p></d
 
 
 <dt id="arg-reason">reason<a class="anchor" aria-label="anchor" href="#arg-reason"></a></dt>
-<dd><p>Character describing reason for incompatibility (if any)</p></dd>
+<dd><p>Character describing reason for incompatibility, or for a missing
+verdict (if any)</p></dd>
+
+
+<dt id="arg-n-untested-cells">n_untested_cells<a class="anchor" aria-label="anchor" href="#arg-n-untested-cells"></a></dt>
+<dd><p>Number of cells with too few rows to be tested</p></dd>
 
 </dl></div>
     <div class="section level2">

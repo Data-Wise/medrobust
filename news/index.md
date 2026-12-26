@@ -14,6 +14,7 @@
   ([\#66](https://github.com/data-wise/medrobust/issues/66)). Both
   looked them up under the wrong names, so the lines and the numbers
   were left out without a message.
+
 - The naive estimates of
   [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
   now measure the same effects as the bounds
@@ -28,6 +29,7 @@
   misclassification it was 2.76 where the true odds ratio is 1.27. On
   the RR scale odds ratios were returned, and on the RD scale log-odds;
   both came with a warning, which is gone. The bounds are unchanged.
+
 - A 0/1 exposure, mediator or outcome may be stored as a factor or
   logical ([\#72](https://github.com/data-wise/medrobust/issues/72)).
   Two results were wrong without a message:
@@ -42,6 +44,7 @@
   and
   [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
   now stop when a variable has values other than 0 and 1.
+
 - [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
   now draws a band with a width for the searches that use each parameter
   value once: `"lhs"` (the default) and `"sobol"`
@@ -50,6 +53,42 @@
   effect at each exact value. It now groups neighboring values, at most
   20 groups, and the caption says so. Plots of a `"regular"` or
   `"adaptive"` search are unchanged.
+
+- Cells with too few rows are now reported as untested
+  ([\#35](https://github.com/data-wise/medrobust/issues/35)).
+  Confounders are matched on their exact values, so a continuous
+  confounder leaves almost no cell with the required 5 rows.
+  [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+  then reported the whole sensitivity region as falsified, and
+  [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
+  returned `TRUE`, although neither had tested the data. **Results that
+  change:**
+
+  - [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+    checks the cells first. If any is too small it warns, names the
+    cells, and returns `NA` bounds with
+    `reason = "insufficient_stratum_support"`, `n_evaluated = 0` and
+    `falsified_proportion = NA` (it was 1).
+  - [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
+    returns `TRUE` only when every cell was tested. With no violation
+    but untested cells it returns `NA` and warns, so `if (x@compatible)`
+    needs [`isTRUE()`](https://rdrr.io/r/base/Logic.html).
+    `@n_untested_cells` counts them.
+  - [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md),
+    the printed output,
+    [`falsification_summary()`](https://data-wise.github.io/medrobust/reference/falsification_summary.md),
+    [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
+    and
+    [`test_multiple_hypotheses()`](https://data-wise.github.io/medrobust/reference/test_multiple_hypotheses.md)
+    (new column `n_untested`) say so too.
+  - The new argument `min_cell_size = 5` of both functions sets the
+    limit. A column called `s`, `a`, `n` or `stratum_id`, names the code
+    also uses internally, no longer affects the result. Before, for
+    example, a confounder or other model variable called `a` gave bounds
+    of 1 under mediator misclassification.
+    [`?bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+    now explains how to group continuous confounders. Bounds computed
+    from data with enough rows in every cell are unchanged.
 
 ### Documentation
 

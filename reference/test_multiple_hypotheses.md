@@ -51,7 +51,10 @@ test_multiple_hypotheses(
 
 ## Value
 
-Data frame with test results for each hypothesis
+Data frame with test results for each hypothesis. `compatible` is `NA`
+when no tested cell violates a constraint but `n_untested` cells have
+too few rows to be tested; see
+[`check_compatibility`](https://data-wise.github.io/medrobust/reference/check_compatibility.md).
 
 ## Examples
 
@@ -72,7 +75,7 @@ test_multiple_hypotheses(
     poor     = list(sn0 = 0.6, sp0 = 0.6, psi_sn = 1, psi_sp = 1)
   )
 )
-#>   hypothesis sn0 sp0 psi_sn psi_sp compatible n_violated
-#> 1   accurate 0.9 0.9      1      1       TRUE          0
-#> 2       poor 0.6 0.6      1      1      FALSE          2
+#>   hypothesis sn0 sp0 psi_sn psi_sp compatible n_violated n_untested
+#> 1   accurate 0.9 0.9      1      1       TRUE          0          0
+#> 2       poor 0.6 0.6      1      1      FALSE          2          0
 ```

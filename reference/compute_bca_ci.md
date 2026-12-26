@@ -20,7 +20,8 @@ compute_bca_ci(
   n_grid,
   effect_scale,
   grid_method = "lhs",
-  verbose
+  verbose,
+  min_cell_size = 5L
 )
 ```
 
@@ -77,6 +78,10 @@ compute_bca_ci(
 - verbose:
 
   Logical for verbose output
+
+- min_cell_size:
+
+  Smallest number of rows for a cell to be tested
 
 ## Value
 

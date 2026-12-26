@@ -1250,7 +1250,15 @@ Use summary() for detailed diagnostics
 </ul></section><section class="level3"><h3 id="compatibility-testing">Compatibility Testing<a class="anchor" aria-label="anchor" href="#compatibility-testing"></a>
 </h3>
 <p>The <code><a href="../reference/check_compatibility.html">check_compatibility()</a></code> function tests whether hypothesized misclassification parameters are <strong>consistent with the observed data</strong> using testable implications.</p>
-<p><strong>Compatible</strong>: The parameters could have generated the observed data <strong>Falsified</strong>: The parameters are inconsistent with the data (violated testable constraints)</p>
+<ul>
+<li>
+<strong>Compatible</strong>: The parameters could have generated the observed data</li>
+<li>
+<strong>Falsified</strong>: The parameters are inconsistent with the data (violated testable constraints)</li>
+<li>
+<strong>Not tested</strong> (<code>NA</code>): No violation was found, but some cells have too few rows to be tested</li>
+</ul>
+<p>Confounders are matched on their exact values, and every cell needs at least <code>min_cell_size</code> rows (5 by default). Group a continuous confounder before the analysis, for example into fifths with <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>. Otherwise nearly every row is its own group, <code><a href="../reference/check_compatibility.html">check_compatibility()</a></code> returns <code>NA</code>, and <code><a href="../reference/bound_ne.html">bound_ne()</a></code> returns <code>NA</code> bounds with a warning. See the section on confounders in <code><a href="../reference/bound_ne.html">?bound_ne</a></code>.</p>
 </section><section class="level3"><h3 id="falsification-analysis">Falsification Analysis<a class="anchor" aria-label="anchor" href="#falsification-analysis"></a>
 </h3>
 <p>The sensitivity analysis automatically performs falsification:</p>

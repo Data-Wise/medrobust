@@ -133,7 +133,8 @@ medrobust_bounds o-- "0..1" bootstrap_results
   - `n_evaluated`: (integer) The total number of parameter sets
     evaluated.
   - `falsified_proportion`: (numeric) The proportion of the sensitivity
-    space that was falsified.
+    space that was falsified; `NA` when some cells had too few rows to
+    be tested.
   - `effect_scale`: (character) The scale of the effects (“OR”, “RR”, or
     “RD”).
   - `misclassified_variable`: (character) The variable assumed to be

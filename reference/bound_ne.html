@@ -101,7 +101,8 @@ to differential misclassification. The method does not require validation data.<
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  stratify_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  use_adaptive_grid <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lhs"</span>, <span class="st">"auto"</span>, <span class="st">"regular"</span>, <span class="st">"adaptive"</span>, <span class="st">"sobol"</span>, <span class="st">"binary"</span><span class="op">)</span></span>
+<span>  grid_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lhs"</span>, <span class="st">"auto"</span>, <span class="st">"regular"</span>, <span class="st">"adaptive"</span>, <span class="st">"sobol"</span>, <span class="st">"binary"</span><span class="op">)</span>,</span>
+<span>  min_cell_size <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -246,6 +247,11 @@ you increase <code>n_grid</code>.</p><ul><li><p><code>"lhs"</code> (default): La
 <a href="https://data-wise.github.io/medrobust/articles/grid-search-algorithms.html">https://data-wise.github.io/medrobust/articles/grid-search-algorithms.html</a>
 for a benchmark.</p></dd>
 
+
+<dt id="arg-min-cell-size">min_cell_size<a class="anchor" aria-label="anchor" href="#arg-min-cell-size"></a></dt>
+<dd><p>Whole number, at least 1. A cell with fewer rows is not
+tested; see the section on confounders. Default is 5.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -266,7 +272,8 @@ for a benchmark.</p></dd>
 <dd><p>Data frame of compatible parameter sets</p></dd>
 
   <dt>falsified_proportion</dt>
-<dd><p>Proportion of sensitivity region falsified</p></dd>
+<dd><p>Proportion of sensitivity region falsified;
+    <code>NA</code> when nothing was tested</p></dd>
 
   <dt>effect_scale</dt>
 <dd><p>Scale used for reporting</p></dd>
@@ -280,6 +287,12 @@ for a benchmark.</p></dd>
 
   <dt>n_compatible</dt>
 <dd><p>Number of compatible parameter sets</p></dd>
+
+  <dt>reason</dt>
+<dd><p><code>NULL</code>, or why there are no bounds:
+    <code>"insufficient_stratum_support"</code> (some cells have too few rows, so nothing
+    was tested) or <code>"infeasible_no_compatible_sets"</code> (every parameter set
+    evaluated was falsified)</p></dd>
 
   <dt>computation_time</dt>
 <dd><p>Time taken for computation</p></dd>
@@ -306,6 +319,25 @@ testable implications to rule out empirically inconsistent values.</p>
 <li><p><code>psi_sn</code>: Differential sensitivity parameter (odds ratio)</p></li>
 <li><p><code>psi_sp</code>: Differential specificity parameter (odds ratio)</p></li>
 </ul><p>Non-differential misclassification corresponds to psi_sn = psi_sp = 1.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="confounders">Confounders<a class="anchor" aria-label="anchor" href="#confounders"></a></h2>
+
+
+<p>The method is defined for discrete confounders. Rows are grouped by the exact
+combination of confounder values, and every cell must have at least
+<code>min_cell_size</code> rows. A cell is a combination of mediator, outcome and
+confounder group when the exposure is misclassified, and of exposure and
+confounder group when the mediator is.</p>
+<p>A continuous confounder puts nearly every row in its own group. Group it first,
+for example into fifths:</p><div class="sourceCode"><pre><code><span><span class="va">data</span><span class="op">$</span><span class="va">age5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">age</span>, <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">age</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">5</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><p>Fewer, wider groups leave more confounding uncontrolled; more, narrower groups
+leave fewer rows in each cell.</p>
+<p>If any cell is too small, <code>bound_ne()</code> evaluates no parameter set. It warns
+and returns <code>NA</code> bounds with <code>reason = "insufficient_stratum_support"</code>.
+That is not evidence against the sensitivity region.</p>
+<p>Passing this check does not rule out chance. The implications are compared with
+the observed proportions without allowance for sampling error, so in small cells
+the true parameter values can be falsified by chance.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -417,7 +449,7 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.19 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.48 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>

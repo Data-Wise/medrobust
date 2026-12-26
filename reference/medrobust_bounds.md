@@ -35,7 +35,8 @@ and indirect effects under differential misclassification.
 
 - falsified_proportion:
 
-  Proportion of parameter space falsified
+  Proportion of parameter space falsified; `NA` when no parameter set
+  was tested
 
 - effect_scale:
 
@@ -71,6 +72,10 @@ and indirect effects under differential misclassification.
 - call:
 
   The function call that created this object
+
+- min_cell_size:
+
+  Smallest number of rows for a cell to be tested
 
 ## Value
 
