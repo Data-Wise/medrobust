@@ -222,12 +222,12 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
   # Add naive estimates if available and requested
   if (show_naive && !is.null(bounds_object@naive_estimates)) {
     if (effect %in% c("NIE", "both")) {
-      p <- p + ggplot2::geom_hline(yintercept = bounds_object@naive_estimates$NIE,
+      p <- p + ggplot2::geom_hline(yintercept = bounds_object@naive_estimates$nie,
                                    linetype = "solid", color = "steelblue",
                                    alpha = 0.5, linewidth = 0.5)
     }
     if (effect %in% c("NDE", "both")) {
-      p <- p + ggplot2::geom_hline(yintercept = bounds_object@naive_estimates$NDE,
+      p <- p + ggplot2::geom_hline(yintercept = bounds_object@naive_estimates$nde,
                                    linetype = "solid", color = "coral",
                                    alpha = 0.5, linewidth = 0.5)
     }

@@ -2,6 +2,13 @@
 
 * S7 property access now works under the declared R 4.1 minimum.
 
+## Bug fixes
+
+* `sensitivity_plot()` now draws the naive estimates, and `summary()` of a
+  `bound_ne()` result prints them (#66). Both looked them up under the wrong
+  names, so the lines and the numbers were left out without a message. The
+  estimates and the bounds are unchanged.
+
 ## Documentation
 
 * The `grid_method` and `use_adaptive_grid` help in `?bound_ne` now describes what

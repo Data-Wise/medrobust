@@ -127,8 +127,8 @@ method(summary, medrobust_bounds) <- function(object, ...) {
   # Naive estimates if available
   if (!is.null(object@naive_estimates)) {
     cat("Naive Estimates (no measurement error correction):\n")
-    cat(sprintf("  NIE: %.4f\n", object@naive_estimates$NIE))
-    cat(sprintf("  NDE: %.4f\n\n", object@naive_estimates$NDE))
+    cat(sprintf("  NIE: %.4f\n", object@naive_estimates$nie))
+    cat(sprintf("  NDE: %.4f\n\n", object@naive_estimates$nde))
   }
 
   # Data summary if available
