@@ -212,9 +212,9 @@ installed as vignettes):
   Result](https://data-wise.github.io/medrobust/articles/sensitivity-region.html)
 - [Troubleshooting: No Bounds, NA and
   Warnings](https://data-wise.github.io/medrobust/articles/troubleshooting.html)
-- [Methodology: Partial Identification Under Differential
-  Misclassification](https://data-wise.github.io/medrobust/articles/methodology.html)
-- [Identification
+- [Reference
+  Card](https://data-wise.github.io/medrobust/articles/refcard.html)
+- [Method and Identification
   Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html)
 - [Worked example: misclassified mediator (gestational
   hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html)
@@ -233,8 +233,8 @@ The package handles two scenarios:
     > Mediator. Manuscript in preparation.
 
 2.  **Exposure misclassification**: A is measured with error as A\*, and
-    the error depends on Y. The derivation is in the article
-    [Identification
+    the error depends on Y. The derivation is in the article [Method and
+    Identification
     Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html).
 
 In both, testable implications rule out misclassification parameters

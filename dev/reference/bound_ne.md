@@ -159,10 +159,13 @@ bound_ne(
   Character string specifying which points of the sensitivity region are
   evaluated. The bounds are the minimum and maximum over the compatible
   points evaluated, so they are an inner approximation of the identified
-  set: a method that evaluates fewer points, or no corners, can only
-  report narrower bounds. Every method, `"regular"` included, tends to
-  report wider bounds as `n_grid` grows, so before reporting, check that
-  the bounds stop changing when you increase `n_grid`.
+  set: a method that evaluates fewer points, or no corners, tends to
+  report narrower bounds. Every method except `"binary"` tends to report
+  wider bounds as `n_grid` grows. Before reporting, compare the default
+  with a search that covers the edges, such as `"regular"` with
+  `n_grid = 10`, and report the wider limits. That `"lhs"` gives the
+  same bounds at a larger `n_grid` does not show that they are wide
+  enough.
 
   - `"lhs"` (default): Latin hypercube sample of `ceiling(n_grid^2)`
     points (McKay et al., 1979; 2,500 at the default `n_grid = 50`),
@@ -499,7 +502,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 2.97 seconds
+#> Time elapsed: 2.75 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

@@ -37,17 +37,16 @@ diagnostics about which constraints are satisfied or violated."><meta property="
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -203,7 +202,7 @@ tested. Default is 5.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The testable implications are described in the article at
-<a href="https://data-wise.github.io/medrobust/articles/methodology.html">https://data-wise.github.io/medrobust/articles/methodology.html</a>.
+<a href="https://data-wise.github.io/medrobust/articles/identification-math.html">https://data-wise.github.io/medrobust/articles/identification-math.html</a>.
 For mediator misclassification, it checks whether the
 observed data can be explained by any true causal parameters given the specified
 misclassification mechanism. For exposure misclassification, it checks the

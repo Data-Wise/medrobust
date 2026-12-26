@@ -33,17 +33,16 @@
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -79,10 +78,12 @@
         <dd><p>From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result.</p>
         </dd><dt><a href="troubleshooting.html">Troubleshooting: No Bounds, NA and Warnings</a></dt>
         <dd><p>What it means when all parameter sets are falsified, when nothing was tested, when a result is NA, or when resamples are lost, and what to do.</p>
+        </dd><dt><a href="refcard.html">Reference Card</a></dt>
+        <dd><p>One page: the calls, the arguments that matter, how to read the result, and the checks to make before reporting.</p>
       </dd></dl></div>
     <div class="section ">
       <h3>Bounds</h3>
-      <div class="section-desc"><p>Sensitivity region, worked examples and test data</p></div>
+      <div class="section-desc"><p>Sensitivity region and worked examples</p></div>
 
       <dl><dt><a href="sensitivity-region.html">Choose a Sensitivity Region and Report the Result</a></dt>
         <dd><p>How to turn published sensitivity and specificity into a sensitivity region, which direction the differential parameters take, and what to report.</p>
@@ -90,21 +91,15 @@
         <dd><p>Bounds on the direct and indirect effects of maternal age on preterm birth when gestational hypertension on the birth certificate is misclassified.</p>
         </dd><dt><a href="nhanes_pa-bounds.html">Worked Example: A Misclassified Exposure (Physical Inactivity)</a></dt>
         <dd><p>Bounds on direct and indirect associations of self-reported inactivity with cardiovascular disease in NHANES, for increasing dependence of the reporting error on the outcome.</p>
-        </dd><dt><a href="heals-synthetic-data.html">Synthetic HEALS Data: Ground Truth with Differential Measurement Error</a></dt>
-        <dd><p>A synthetic dataset with known differential measurement error, and how it was generated.</p>
       </dd></dl></div>
     <div class="section ">
       <h3>How it works</h3>
       <div class="section-desc"></div>
 
-      <dl><dt><a href="identification-math.html">Identification Mathematics: Recovering Latent Effects under Differential Misclassification</a></dt>
-        <dd><p>How the latent probabilities, and from them the natural direct and indirect effects, are recovered when the exposure or mediator is misclassified.</p>
-        </dd><dt><a href="methodology.html">Methodology: Partial Identification Under Differential Misclassification</a></dt>
-        <dd><p>Summary of the method: the misclassification model, the testable implications, the bounds and their confidence intervals.</p>
-        </dd><dt><a href="grid-search-algorithms.html">Advanced Grid Search Algorithms</a></dt>
-        <dd><p>How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds have settled.</p>
-        </dd><dt><a href="s7-documentation.html">S7 Class Design and Usage in medrobust</a></dt>
-        <dd><p>The S7 classes that medrobust functions return, their properties, and their methods.</p>
+      <dl><dt><a href="identification-math.html">Method and Identification Mathematics</a></dt>
+        <dd><p>The effects, the assumptions, how the true probabilities are recovered from misclassified data, which error rates the data can contradict, and how the bounds and intervals are built.</p>
+        </dd><dt><a href="grid-search-algorithms.html">Grid Search: Which Parameter Sets Are Tried</a></dt>
+        <dd><p>How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds are wide enough.</p>
       </dd></dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

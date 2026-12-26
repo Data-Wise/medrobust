@@ -37,17 +37,16 @@ to differential misclassification. The method does not require validation data."
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -232,10 +231,12 @@ Adaptive refinement does not reduce the number of evaluations (see
 <dd><p>Character string specifying which points of the sensitivity
 region are evaluated. The bounds are the minimum and maximum over the compatible
 points evaluated, so they are an inner approximation of the identified set: a
-method that evaluates fewer points, or no corners, can only report narrower bounds.
-Every method, <code>"regular"</code> included, tends to report wider bounds as
-<code>n_grid</code> grows, so before reporting, check that the bounds stop changing when
-you increase <code>n_grid</code>.</p><ul><li><p><code>"lhs"</code> (default): Latin hypercube sample of <code>ceiling(n_grid^2)</code>
+method that evaluates fewer points, or no corners, tends to report narrower bounds.
+Every method except <code>"binary"</code> tends to report wider bounds as
+<code>n_grid</code> grows. Before reporting, compare the default with a search that covers
+the edges, such as <code>"regular"</code> with <code>n_grid = 10</code>, and report the wider
+limits. That <code>"lhs"</code> gives the same bounds at a larger <code>n_grid</code> does not
+show that they are wide enough.</p><ul><li><p><code>"lhs"</code> (default): Latin hypercube sample of <code>ceiling(n_grid^2)</code>
     points (McKay et al., 1979; 2,500 at the default <code>n_grid = 50</code>), from a
     fixed internal design, so the bounds are reproducible. It evaluates no corners,
     and with few points (small <code>n_grid</code>) its bounds can be much narrower than
@@ -515,7 +516,7 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 2.97 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 2.75 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>

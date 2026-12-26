@@ -1,28 +1,29 @@
-# Advanced Grid Search Algorithms
+# Grid Search: Which Parameter Sets Are Tried
 
-## Overview
+## In short
+
+- **Run two searches and report the wider limits**: the default
+  (`"lhs"`, `n_grid = 50`) and one that covers the edges of the region
+  (`"regular"` with `n_grid = 10` or more).
+- **Do not rely on one method agreeing with itself.** In the example
+  below, `"lhs"` gives almost the same bounds with 2,500 and with 10,000
+  points, and both miss much of the range.
+
+## Why the search matters
 
 [`bound_ne()`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
-evaluates the misclassification parameters
-$`\Psi = (sn_0, sp_0, \psi_{sn}, \psi_{sp})`$ at a set of points in the
-sensitivity region, keeps the points that are compatible with the data,
-and reports the minimum and maximum of each effect over them. The
-reported bounds are therefore an **inner approximation** of the
-identified set: a point the search never evaluates cannot widen them.
-The `grid_method` argument decides which points are evaluated, and that
-choice trades run time against how close the reported bounds come to the
-full identified set.
+tries parameter sets $`\Psi = (sn_0, sp_0, \psi_{sn}, \psi_{sp})`$ from
+the sensitivity region, keeps those compatible with the data, and
+reports the lowest and highest effect over them. A parameter set that is
+never tried cannot widen the bounds. The reported bounds are therefore
+an **inner approximation**: they can be too narrow, never too wide, for
+the region and the data given.
 
-Two facts shape the choice:
-
-- The effects are often most extreme at the edges of the region, so
-  methods that evaluate the corners and edges (the regular grid) tend to
-  find the widest bounds.
-- Each evaluation solves the misclassification model once; cost grows
-  linearly with the number of points evaluated.
-- Every method, the regular grid included, tends to report wider bounds
-  as `n_grid` grows. No setting is exact, so the useful question is
-  whether the bounds have stopped changing.
+- The effects are often most extreme at the edges of the region. Methods
+  that try the edges tend to find wider bounds.
+- The run time grows with the number of parameter sets tried.
+- Except for `"binary"`, which ignores `n_grid`, every method tends to
+  report wider bounds as `n_grid` grows. None is exact.
 
 ## Points evaluated by each method
 
@@ -52,10 +53,9 @@ Divides each parameter range into $`N = \lceil n_{grid}^2 \rceil`$
 intervals, draws one value in each, and permutes the columns (McKay et
 al., 1979). The design is generated with a fixed internal seed, so the
 same inputs always give the same bounds, and your own random number
-stream is left untouched. It evaluates no corners, and with few points
-(small `n_grid`) it can report bounds well inside those of a denser
-search (see the benchmark below). At the default `n_grid = 50` it
-evaluates 2,500 points in a few seconds.
+stream is left untouched. It evaluates no corners and seldom a point
+near one, so its bounds can be well inside those of a search that covers
+the edges, even with many points (see the benchmark below).
 
 ### Low-discrepancy sequence (`"sobol"`)
 
@@ -154,11 +154,11 @@ sens_region <- sensitivity_region(
 ``` r
 
 configs <- data.frame(
-  method = c("regular", "regular", "lhs", "lhs", "sobol", "adaptive", "binary", "auto"),
-  n_grid = c(10, 15, 10, 50, 10, 10, 10, 10)
+  method = c("lhs", "lhs", "lhs", "sobol", "regular", "regular", "adaptive", "binary"),
+  n_grid = c(10, 50, 100, 50, 10, 15, 10, 10)
 )
 
-rows <- lapply(seq_len(nrow(configs)), function(k) {
+results <- lapply(seq_len(nrow(configs)), function(k) {
   set.seed(1) # "binary" draws from the session's random stream
   secs <- system.time(
     b <- bound_ne(
@@ -180,67 +180,85 @@ rows <- lapply(seq_len(nrow(configs)), function(k) {
     Evaluated = b@n_evaluated,
     Compatible = b@n_compatible,
     Seconds = round(secs, 1),
-    NIE = sprintf("[%.3f, %.3f]", b@NIE_lower, b@NIE_upper),
-    NDE = sprintf("[%.3f, %.3f]", b@NDE_lower, b@NDE_upper)
+    NIE_lower = b@NIE_lower, NIE_upper = b@NIE_upper,
+    NDE_lower = b@NDE_lower, NDE_upper = b@NDE_upper
   )
 })
+results <- do.call(rbind, results)
 
-knitr::kable(do.call(rbind, rows))
+knitr::kable(
+  results,
+  digits = 3,
+  col.names = c("Method", "`n_grid`", "Tried", "Compatible", "Seconds",
+                "NIE lower", "NIE upper", "NDE lower", "NDE upper")
+)
 ```
 
-| Method   | n_grid | Evaluated | Compatible | Seconds | NIE              | NDE              |
-|:---------|-------:|----------:|-----------:|--------:|:-----------------|:-----------------|
-| regular  |     10 |     10000 |       6390 |    29.8 | \[1.050, 1.098\] | \[0.776, 4.977\] |
-| regular  |     15 |     50625 |      32185 |   159.4 | \[1.050, 1.105\] | \[0.779, 5.781\] |
-| lhs      |     10 |       100 |         68 |     0.3 | \[1.053, 1.078\] | \[1.069, 2.755\] |
-| lhs      |     50 |      2500 |       1686 |     8.1 | \[1.050, 1.099\] | \[0.870, 4.518\] |
-| sobol    |     10 |       100 |         63 |     0.3 | \[1.053, 1.084\] | \[1.016, 3.851\] |
-| adaptive |     10 |     10065 |       6423 |    32.8 | \[1.050, 1.098\] | \[0.776, 4.977\] |
-| binary   |     10 |     10016 |       5888 |    30.1 | \[1.050, 1.100\] | \[0.811, 5.032\] |
-| auto     |     10 |     10065 |       6423 |    31.9 | \[1.050, 1.098\] | \[0.776, 4.977\] |
+| Method | `n_grid` | Tried | Compatible | Seconds | NIE lower | NIE upper | NDE lower | NDE upper |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| lhs | 10 | 100 | 68 | 0.4 | 1.053 | 1.078 | 1.069 | 2.755 |
+| lhs | 50 | 2500 | 1686 | 8.3 | 1.050 | 1.099 | 0.870 | 4.518 |
+| lhs | 100 | 10000 | 6711 | 33.7 | 1.050 | 1.097 | 0.878 | 4.564 |
+| sobol | 50 | 2500 | 1673 | 8.1 | 1.051 | 1.096 | 0.891 | 4.159 |
+| regular | 10 | 10000 | 6390 | 30.8 | 1.050 | 1.098 | 0.776 | 4.977 |
+| regular | 15 | 50625 | 32185 | 155.9 | 1.050 | 1.105 | 0.779 | 5.781 |
+| adaptive | 10 | 10065 | 6423 | 33.0 | 1.050 | 1.098 | 0.776 | 4.977 |
+| binary | 10 | 10016 | 5888 | 29.8 | 1.050 | 1.100 | 0.811 | 5.032 |
 
 Reading the table:
 
-- **LHS and `"sobol"` at `n_grid = 10`** evaluate only 100 points; their
-  bounds sit well inside the others, and here the NDE lower bound moves
-  from below 1 to above 1, which would change the conclusion.
-- **LHS at the default `n_grid = 50`** evaluates 2,500 points in a few
-  seconds, and its bounds are much closer to the dense searches.
-- **The regular grid widens too**: going from `n_grid = 10` to `15`
-  (10,000 to 50,625 points) raises the NDE upper bound. The regular grid
-  includes the corners, but it is still an inner approximation, not an
-  exact answer.
-- **`"adaptive"` and `"auto"`** (which runs adaptive on this path) cost
-  as much as the regular grid at the same `n_grid` and give the same
-  bounds: the compatible points span the whole region, so the refinement
-  box is the whole region.
+- **`"lhs"` agrees with itself and is still too narrow.** Its upper NDE
+  limit is 4.52 with 2,500 points and 4.56 with 10,000. The regular grid
+  reaches 4.98 with 10,000 points and 5.78 with 50,625. The highest
+  effect lies at an edge of the region.
+- **A small `n_grid` can change the conclusion.** With `"lhs"` at
+  `n_grid = 10` the lower NDE limit is 1.07, above 1. At the default it
+  is 0.87.
+- **The regular grid is not exact either.** From `n_grid = 10` to 15 its
+  upper NDE limit rises. Its lower limit moves in slightly, because the
+  two grids share few points.
+- **The NIE hardly moves.** How much the search matters depends on the
+  effect and the region.
+- **`"adaptive"`** gives the same bounds as the regular grid at the same
+  `n_grid`, and saves no time: the compatible points span the whole
+  region, so its box is the whole region.
 - **`"binary"`** found some corners incompatible, so it drew 10,000
-  random points. Its bounds are close to the regular grid’s and can
-  extend slightly beyond them, because the random points fall between
-  grid values.
-- Times are from the machine that built this page and scale with the
-  number of points evaluated.
+  random points, most of them near the edges.
+
+Times are from the computer that built this page. They grow with the
+number of parameter sets, and a misclassified mediator takes longer for
+each one than a misclassified exposure.
 
 ## Choosing a method
 
-- **Check that the bounds have stopped changing.** Before reporting,
-  rerun with a larger `n_grid` (for LHS, `n_grid = 100` evaluates 10,000
-  points) and confirm the bounds, and any conclusion such as whether
-  they exclude 1, stay put. If they still move, keep increasing
-  `n_grid`.
-- **`"lhs"` at the default `n_grid = 50`** is a reasonable starting
-  point: fast, reproducible, and with enough points to be close. Avoid
-  small `n_grid` with LHS or `"sobol"`.
-- **`"regular"`** adds the corners and is a useful cross-check, but its
-  cost grows as $`n_{grid}^4`$ (10,000 points at `n_grid = 10`, 6.25
-  million at 50), so it is practical only at small `n_grid`, where it is
-  coarse. It is the only method that uses `parallel = TRUE`.
-- **`"adaptive"` does not save time** in this implementation; it spends
-  the same fine grid on a smaller box.
-- **`"binary"`** probes the edges and is another cross-check, but set a
-  seed, and note that it ignores `n_grid`.
-- **`"auto"`** is not a shortcut on the exposure path: with the defaults
-  it runs the adaptive method.
+1.  **Start with the default**, `"lhs"` at `n_grid = 50`. It is
+    reproducible and spreads its points evenly. Avoid a small `n_grid`
+    with `"lhs"` or `"sobol"`.
+2.  **Add a search that covers the edges**: `"regular"` at `n_grid = 10`
+    (10,000 parameter sets), or 15 if time allows. It is the only method
+    that uses `parallel = TRUE`. At `n_grid = 50` it would try 6.25
+    million.
+3.  **Report the wider limits**, and name both searches.
+4.  **If the two differ enough to change a conclusion**, raise `n_grid`,
+    above all of the regular grid, until the conclusion stays the same.
+    Keep the widest limits over all searches.
+
+``` r
+
+wide <- results[(results$Method == "lhs" & results$n_grid == 50) |
+                  (results$Method == "regular" & results$n_grid == 10), ]
+c(NDE_lower = min(wide$NDE_lower), NDE_upper = max(wide$NDE_upper),
+  NIE_lower = min(wide$NIE_lower), NIE_upper = max(wide$NIE_upper))
+#> NDE_lower NDE_upper NIE_lower NIE_upper 
+#> 0.7759693 4.9772469 1.0500390 1.0988446
+```
+
+Here the denser regular grid still raises the upper NDE limit, to 5.78.
+The conclusion is the same: the bounds on the direct effect include 1.
+
+[Getting
+started](https://data-wise.github.io/medrobust/dev/articles/introduction.html#check-the-search)
+shows both calls in full.
 
 ## Reproducibility
 
@@ -251,80 +269,9 @@ Reading the table:
 | `"sobol"` | yes |
 | `"binary"` | only if you call [`set.seed()`](https://rdrr.io/r/base/Random.html) first |
 
-## Examples
-
-``` r
-
-# Quick look (default method)
-bounds_quick <- bound_ne(
-  data = data,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
-  misclassified_variable = "exposure",
-  sensitivity_region = sens_region,
-  n_grid = 50,
-  grid_method = "lhs"
-)
-
-# Stability check: the same search at a higher resolution
-bounds_check <- bound_ne(
-  data = data,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
-  misclassified_variable = "exposure",
-  sensitivity_region = sens_region,
-  n_grid = 100, # 10,000 LHS points
-  grid_method = "lhs"
-)
-```
-
 ## References
 
 McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of
 three methods for selecting values of input variables in the analysis of
 output from a computer code. *Technometrics*, 21(2), 239-245.
-<https://doi.org/10.2307/1268522>
-
-## Session Information
-
-``` r
-
-sessionInfo()
-#> R version 4.6.2 (2026-10-29)
-#> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 26.04.1 LTS
-#> 
-#> Matrix products: default
-#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
-#> 
-#> locale:
-#>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
-#>  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
-#>  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
-#> [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
-#> 
-#> time zone: UTC
-#> tzcode source: system (glibc)
-#> 
-#> attached base packages:
-#> [1] stats     graphics  grDevices utils     datasets  methods   base     
-#> 
-#> other attached packages:
-#> [1] medrobust_0.4.4.9000
-#> 
-#> loaded via a namespace (and not attached):
-#>  [1] vctrs_0.7.4        cli_3.6.6          knitr_1.53         rlang_1.3.0       
-#>  [5] xfun_0.64          otel_0.3.0         generics_0.1.4     S7_1.0.1          
-#>  [9] jsonlite_2.1.0     glue_1.8.1         htmltools_0.5.9    scales_1.4.0      
-#> [13] rmarkdown_2.33     grid_4.6.2         evaluate_1.0.5     tibble_3.3.1      
-#> [17] fastmap_1.2.0      yaml_2.3.12        lifecycle_1.0.5    compiler_4.6.2    
-#> [21] dplyr_1.2.1        RColorBrewer_1.1-3 pkgconfig_2.0.3    farver_2.1.2      
-#> [25] digest_0.6.39      R6_2.6.1           tidyselect_1.2.1   parallel_4.6.2    
-#> [29] pillar_1.11.1      magrittr_2.0.5     withr_3.0.3        tools_4.6.2       
-#> [33] gtable_0.3.6       ggplot2_4.0.5
-```
+<https://doi.org/10.1080/00401706.1979.10489755>

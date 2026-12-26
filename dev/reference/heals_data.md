@@ -56,10 +56,9 @@ A data frame with 450 observations and 9 variables:
 
 ## Source
 
-Synthetic data generated using methods described in the article
-"Synthetic HEALS Data: Ground Truth with Differential Measurement Error"
-on the package website:
-<https://data-wise.github.io/medrobust/articles/heals-synthetic-data.html>.
+Synthetic data. The code that generates them is in the package
+repository:
+<https://github.com/Data-Wise/medrobust/blob/main/data-raw/heals_data.R>.
 
 ## Details
 

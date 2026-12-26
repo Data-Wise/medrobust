@@ -325,5 +325,9 @@ contradicted by the data, or some cells were too small to test any. See
   self-reported physical inactivity
 - [Choose a sensitivity region and report the
   result](https://data-wise.github.io/medrobust/dev/articles/sensitivity-region.md)
-- [Methodology](https://data-wise.github.io/medrobust/dev/articles/methodology.md),
+- [Method and identification
+  mathematics](https://data-wise.github.io/medrobust/dev/articles/identification-math.md),
   the model and its assumptions
+- [Reference
+  card](https://data-wise.github.io/medrobust/dev/articles/refcard.md),
+  the calls and checks on one page

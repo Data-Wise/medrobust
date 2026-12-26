@@ -16,9 +16,15 @@
   tested, when a result is NA, or when resamples are lost, and what to
   do.
 
+- [Reference
+  Card](https://data-wise.github.io/medrobust/dev/articles/refcard.md):
+
+  One page: the calls, the arguments that matter, how to read the
+  result, and the checks to make before reporting.
+
 ### Bounds
 
-Sensitivity region, worked examples and test data
+Sensitivity region and worked examples
 
 - [Choose a Sensitivity Region and Report the
   Result](https://data-wise.github.io/medrobust/dev/articles/sensitivity-region.md):
@@ -41,37 +47,18 @@ Sensitivity region, worked examples and test data
   with cardiovascular disease in NHANES, for increasing dependence of
   the reporting error on the outcome.
 
-- [Synthetic HEALS Data: Ground Truth with Differential Measurement
-  Error](https://data-wise.github.io/medrobust/dev/articles/heals-synthetic-data.md):
-
-  A synthetic dataset with known differential measurement error, and how
-  it was generated.
-
 ### How it works
 
-- [Identification Mathematics: Recovering Latent Effects under
-  Differential
-  Misclassification](https://data-wise.github.io/medrobust/dev/articles/identification-math.md):
+- [Method and Identification
+  Mathematics](https://data-wise.github.io/medrobust/dev/articles/identification-math.md):
 
-  How the latent probabilities, and from them the natural direct and
-  indirect effects, are recovered when the exposure or mediator is
-  misclassified.
+  The effects, the assumptions, how the true probabilities are recovered
+  from misclassified data, which error rates the data can contradict,
+  and how the bounds and intervals are built.
 
-- [Methodology: Partial Identification Under Differential
-  Misclassification](https://data-wise.github.io/medrobust/dev/articles/methodology.md):
-
-  Summary of the method: the misclassification model, the testable
-  implications, the bounds and their confidence intervals.
-
-- [Advanced Grid Search
-  Algorithms](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md):
+- [Grid Search: Which Parameter Sets Are
+  Tried](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md):
 
   How bound_ne() searches the sensitivity region: what each grid_method
-  evaluates, how long it takes, and how to check that the bounds have
-  settled.
-
-- [S7 Class Design and Usage in
-  medrobust](https://data-wise.github.io/medrobust/dev/articles/s7-documentation.md):
-
-  The S7 classes that medrobust functions return, their properties, and
-  their methods.
+  evaluates, how long it takes, and how to check that the bounds are
+  wide enough.

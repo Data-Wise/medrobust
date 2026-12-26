@@ -195,7 +195,18 @@
 - The Getting started article is rewritten and takes one simulated study
   from data to a reported result. Two articles are new: how to choose a
   sensitivity region and report the result, and what to do about `NA`
-  bounds and warnings.
+  bounds and warnings. A reference card is new too.
+- The Methodology and Identification mathematics articles are now one
+  page. It adds the effects on each scale, the assumptions about the
+  error, the rule that decides which error rates the data contradict,
+  and the step from exposure probabilities to effects.
+- The grid search article and
+  [`?bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
+  no longer advise rerunning `"lhs"` with a larger `n_grid` as the
+  check. It can agree with itself while the bounds are far too narrow;
+  compare it with a search that covers the edges.
+- The articles on the HEALS data and on the S7 classes are removed from
+  the website. The code that generates `heals_data` is in `data-raw/`.
 - The two worked examples use a second search that covers the edges of
   the sensitivity region and say how many resamples the intervals rest
   on. In the gestational hypertension example, and in
@@ -211,15 +222,14 @@
   [`?bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
   now describes what each search does. The bounds are an inner
   approximation that tends to widen as `n_grid` grows, for every method
-  including `"regular"`, so the help now advises checking that the
-  bounds stop changing as `n_grid` increases. `"lhs"` (the default)
-  evaluates `ceiling(n_grid^2)` points (2,500 at the default
-  `n_grid = 50`) and no corners, so with few points it can report much
-  narrower bounds; `"adaptive"` never evaluates fewer points than
-  `"regular"`; `"sobol"` is a Halton-type sequence, not a Sobol’
-  sequence; `"binary"` does no binary search and ignores `n_grid`; and
-  on the exposure path `"auto"` runs `"adaptive"` by default. Only the
-  regular grid uses `parallel = TRUE`.
+  including `"regular"`. `"lhs"` (the default) evaluates
+  `ceiling(n_grid^2)` points (2,500 at the default `n_grid = 50`) and no
+  corners, so with few points it can report much narrower bounds;
+  `"adaptive"` never evaluates fewer points than `"regular"`; `"sobol"`
+  is a Halton-type sequence, not a Sobol’ sequence; `"binary"` does no
+  binary search and ignores `n_grid`; and on the exposure path `"auto"`
+  runs `"adaptive"` by default. Only the regular grid uses
+  `parallel = TRUE`.
 
 ## medrobust 0.4.4 (2026-09-25)
 
