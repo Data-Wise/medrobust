@@ -25,13 +25,18 @@ computing falsification rates. Default is 10.}
 Default is TRUE.}
 }
 \value{
-A list of class \code{falsification_summary} containing:
+An S7 object of class \code{falsification_summary}. Read its properties with
+  \code{@}:
   \item{overall}{Overall falsification rate}
+  \item{n_evaluated, n_compatible, n_falsified}{Numbers of parameter sets}
   \item{by_parameter}{Parameter-specific falsification rates (if by_parameter=TRUE)}
   \item{joint_falsification}{2D falsification patterns}
-  \item{most_constrained}{Parameters that are most falsified}
-  \item{least_constrained}{Parameters that are least falsified}
-  \item{plot}{ggplot2 object (if plot=TRUE)}
+  \item{most_constrained, least_constrained}{Up to two parameters each, with the highest
+    and the lowest mean falsification rate over the bins; empty when all means are
+    equal. They are always equal for the default search of \code{\link{bound_ne}} when
+    \code{n_bins} divides the number of evaluated sets, because each bin then holds
+    as many sets. Compare the rates across the bins in \code{by_parameter} instead}
+  \item{plot}{The figure (if plot=TRUE)}
 }
 \description{
 Provides a detailed summary of which regions of the sensitivity parameter
@@ -69,10 +74,10 @@ bounds <- bound_ne(
   data = sim@observed, exposure = "A", mediator = "M_star", outcome = "Y",
   confounders = "C1", misclassified_variable = "mediator",
   sensitivity_region = list(
-    sn0_range = c(0.80, 0.99), sp0_range = c(0.80, 0.99),
+    sn0_range = c(0.60, 0.99), sp0_range = c(0.60, 0.99),
     psi_sn_range = c(0.8, 1.5), psi_sp_range = c(0.8, 1.5)
   ),
-  n_grid = 10
+  n_grid = 10, verbose = FALSE
 )
 
 falsif <- falsification_summary(bounds)  # also draws the figure

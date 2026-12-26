@@ -88,3 +88,24 @@ test_that("every panel of the figure has height on a small device", {
   }, figure$grobs, share)
   expect_gt(min(left), 0.3)
 })
+
+test_that("parameters are not ranked when their mean rates are equal", {
+  # Each bin of a Latin hypercube holds as many sets, so every mean is the overall rate
+  fs <- falsification_summary(fs_fit(), plot = FALSE)
+  expect_gt(fs@n_falsified, 0)
+  expect_length(fs@most_constrained, 0)
+  expect_length(fs@least_constrained, 0)
+  expect_output(print(fs), "none, all mean rates are equal")
+})
+
+test_that("no parameter is both most and least constrained", {
+  b <- bound_ne(
+    gesthtn, "A", "M_star", "Y", "C1", "mediator",
+    list(sn0_range = c(0.5, 0.9), sp0_range = c(0.8, 0.99),
+         psi_sn_range = c(1, 3), psi_sp_range = c(1, 1)),
+    n_grid = 10, verbose = FALSE, grid_method = "sobol"
+  )
+  fs <- falsification_summary(b, n_bins = 3, plot = FALSE)
+  expect_gt(length(fs@most_constrained), 0)
+  expect_length(intersect(fs@most_constrained, fs@least_constrained), 0)
+})

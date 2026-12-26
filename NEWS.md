@@ -105,6 +105,20 @@
 
 ## Documentation
 
+* The methods paper is cited as a manuscript in preparation, for bounds with a
+  misclassified mediator. `citation()`, the README and the help pages gave a 2025
+  journal article that does not exist. The DOI of Imbens and Manski (2004) in
+  `DESCRIPTION` pointed to another paper, as did three references for `heals_data`.
+* `?bound_ne` now states the default sensitivity region, the data requirements, the
+  definitions of the effects and the assumptions. `?simulate_dm_data` says that
+  `baseline_M` and `baseline_Y` are log-odds, not probabilities. `?heals_data` gives
+  the effects the data show and says that they are not suited to bounds.
+* Return values are described as S7 objects with their actual properties. The
+  bootstrap functions, `extract_falsified_region()` and the plot and summary methods
+  have examples, and internal functions no longer have help pages.
+* `falsification_summary()` ranks no parameters when all have the same mean rate, as
+  they do for the default search with the default number of bins. A parameter is no longer listed as
+  both most and least constrained.
 * The website now has two parts: the released version at
   <https://data-wise.github.io/medrobust/> and the development version under
   [/dev/](https://data-wise.github.io/medrobust/dev/). Development functions used to
@@ -243,7 +257,8 @@
   `gesthtn` from the other side: the natural direct effect is robust to mild
   differential reporting but its Imbens–Manski interval covers the null once
   reporting accuracy is allowed to depend strongly on the outcome. See
-  `?nhanes_pa` and `vignette("nhanes_pa-bounds")`.
+  `?nhanes_pa` and the
+  [article](https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.html).
 
 # medrobust 0.3.0 (2026-06-14)
 
@@ -252,7 +267,8 @@
 * New example dataset `gesthtn`: a 5,000-row public-domain sample (NCHS Natality
   2021) illustrating partial-identification bounds for a differentially
   misclassified binary mediator (gestational hypertension on the birth
-  certificate). See `?gesthtn` and `vignette("gesthtn-bounds")`.
+  certificate). See `?gesthtn` and the
+  [article](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html).
 
 ## Robustness
 
@@ -344,7 +360,7 @@ adds confidence intervals for the partial-identification bounds.
 
 * Part of the mediationverse ecosystem for mediation analysis
 * Optionally integrates with medfit for naive estimates
-* See [Ecosystem Coordination](https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md) for guidelines
+* See the [ecosystem overview](https://data-wise.github.io/mediationverse/articles/ecosystem.html)
 
 ---
 
@@ -369,7 +385,6 @@ adds confidence intervals for the partial-identification bounds.
 
 * Comprehensive package documentation with roxygen2
 * Getting started vignette
-* Example datasets: `arsenic_synthetic` and `simulation_results`
 * S3 methods for clean output: `print.medrobust_bounds()` and `summary.medrobust_bounds()`
 
 ### Testing
@@ -380,5 +395,3 @@ adds confidence intervals for the partial-identification bounds.
 ### Notes
 
 * This is the initial development version
-* Core algorithms for testable implications and identification formulas require user implementation based on their Claude project "measurement error"
-* Placeholder implementations are marked with TODO comments

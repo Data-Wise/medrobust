@@ -27,8 +27,11 @@ simulate_dm_data(
   \item \code{beta_AM}: Effect of A on M (log-odds scale)
   \item \code{theta_AY}: Direct effect of A on Y (log-odds scale)
   \item \code{theta_MY}: Effect of M on Y (log-odds scale)
-  \item \code{baseline_M}: Baseline probability of M when A=0 (optional)
-  \item \code{baseline_Y}: Baseline probability of Y when A=0, M=0 (optional)
+  \item \code{baseline_M}: Intercept of the mediator model on the log-odds scale
+    (optional). Default is -1.5, a probability of 0.18 when A and all confounders are 0.
+  \item \code{baseline_Y}: Intercept of the outcome model on the log-odds scale
+    (optional). Default is -2, a probability of 0.12 when A, M and all confounders are 0.
+    Use \code{qlogis(p)} to set a probability \code{p}.
 }
 Other names have no effect and give a warning. In particular, the prevalence of the
 exposure cannot be set: it is 0.4 when all confounders are 0.}
@@ -50,7 +53,8 @@ Default is 1. Set to 0 for no confounders.}
 \item{confounder_params}{Named list controlling confounder generation. Elements
 left out get their default:
 \itemize{
-  \item \code{type}: "binary" or "continuous". Default is "binary".
+  \item \code{type}: "binary" or "continuous". Default is "binary". Group continuous
+    confounders before using \code{\link{bound_ne}}.
   \item \code{effect_on_A}: Effect size on exposure (log-odds). Default is 0.3.
   \item \code{effect_on_M}: Effect size on mediator (log-odds). Default is 0.3.
   \item \code{effect_on_Y}: Effect size on outcome (log-odds). Default is 0.3.
@@ -71,10 +75,13 @@ Default is TRUE.}
 Default is TRUE.}
 }
 \value{
-An S7 object of class \code{simulated_dm_data} containing:
+An S7 object of class \code{simulated_dm_data}. Read its properties with
+  \code{@}:
   \item{observed}{Data frame with observed (potentially misclassified) variables}
   \item{truth}{Data frame with true (unobserved) values (if return_truth=TRUE)}
-  \item{true_effects}{List of true causal effects (if return_params=TRUE)}
+  \item{true_effects}{List of true causal effects (if return_params=TRUE).
+    \code{NIE} and \code{NDE} are odds ratios; names ending in \code{_RR} and
+    \code{_RD} give the other scales}
   \item{generation_params}{Parameters used for data generation}
   \item{misclassification_applied}{Summary of applied misclassification}
 }

@@ -1,6 +1,7 @@
 #' Global variables used in dplyr operations
 #' @name globals
 #' @keywords internal
+#' @noRd
 NULL
 
 utils::globalVariables(c(

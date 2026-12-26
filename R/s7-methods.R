@@ -5,6 +5,7 @@
 #'
 #' @name s7-methods
 #' @keywords internal
+#' @noRd
 NULL
 
 #' @importFrom S7 method method<-
@@ -224,6 +225,44 @@ method(as.data.frame, medrobust_bounds) <- function(x, ...) {
 
   return(result)
 }
+
+#' Print, summarize and plot partial identification bounds
+#'
+#' @description
+#' Methods for the result of \code{\link{bound_ne}}:
+#' \itemize{
+#'   \item \code{print(bounds)} shows the bounds, the number of compatible parameter sets
+#'     and the bootstrap intervals, if any.
+#'   \item \code{summary(bounds)} adds the sensitivity region, the naive estimates and the
+#'     first compatible parameter sets.
+#'   \item \code{plot(bounds)} draws the bounds of both effects as error bars, with the
+#'     naive estimates as diamonds and a dashed line at no effect.
+#' }
+#' None of them shows the analytic confidence intervals; use \code{bounds@analytic_ci}.
+#'
+#' @return \code{print()} and \code{summary()} return the object invisibly;
+#'   \code{plot()} returns a ggplot2 object.
+#'
+#' @examples
+#' \donttest{
+#' bounds <- bound_ne(
+#'   data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
+#'   confounders = "C1", misclassified_variable = "mediator",
+#'   sensitivity_region = sensitivity_region(
+#'     sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
+#'     psi_sn_range = c(1, 3), psi_sp_range = c(1, 1)
+#'   ),
+#'   n_grid = 10, verbose = FALSE
+#' )
+#' summary(bounds)
+#' plot(bounds)
+#' }
+#'
+#' @seealso \code{\link{bound_ne}}, \code{\link{sensitivity_plot}},
+#'   \code{\link{as.data.frame.medrobust_bounds}}
+#' @name plot.medrobust_bounds
+#' @aliases summary.medrobust_bounds print.medrobust_bounds
+NULL
 
 #' Plot method for medrobust_bounds
 #'
@@ -577,6 +616,9 @@ method(print, .falsification_summary_class) <- function(x, digits = 3, ...) {
     if (length(x@least_constrained) > 0) {
       cat("Least constrained parameters:",
           paste(x@least_constrained, collapse = ", "), "\n")
+    }
+    if (length(x@most_constrained) == 0) {
+      cat("Most and least constrained parameters: none, all mean rates are equal\n")
     }
     cat("\n")
   }

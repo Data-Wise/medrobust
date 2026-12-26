@@ -146,71 +146,64 @@ articles:
       - '`articles/s7-documentation`'
 
 reference:
-- title: Main Functions
-  desc: Core functions for partial identification and sensitivity analysis
+- title: Define the sensitivity region
+  desc: Plausible ranges for sensitivity, specificity and their dependence on the outcome
+  contents:
+  - sensitivity_region
+  - as_sensitivity_region
+
+- title: Bounds and confidence intervals
   contents:
   - bound_ne
-  - check_compatibility
-  - falsification_summary
+  - bound_ci
 
-- title: Visualization
-  desc: Functions for creating publication-ready plots
+- title: Check and diagnose
+  desc: Which misclassification parameters the data contradict
+  contents:
+  - check_compatibility
+  - test_multiple_hypotheses
+  - falsification_summary
+  - extract_falsified_region
+
+- title: Plot, extract and compare
   contents:
   - sensitivity_plot
-  - starts_with("plot_")
+  - plot.medrobust_bounds
+  - as.data.frame.medrobust_bounds
+  - extract_bounds
+  - compare_bounds
+  - format_effect
 
-- title: Data Simulation
-  desc: Generate synthetic data for testing and power analysis
+- title: Bootstrap
+  desc: For fits with bootstrap = TRUE
+  contents:
+  - compute_bound_se
+  - bootstrap_width_summary
+  - plot_bootstrap_distribution
+
+- title: Simulate and plan
   contents:
   - simulate_dm_data
   - power_analysis
 
-- title: Utilities
-  desc: Helper functions for extracting and comparing results
-  contents:
-  - extract_bounds
-  - compare_bounds
-
-- title: Classes and Constructors
-  desc: S7 classes and sensitivity-region constructors
-  contents:
-  - medrobust_bounds
-  - power_analysis_result
-  - compatibility_test
-  - sensitivity_region
-  - as_sensitivity_region
-
-- title: Falsification and Hypothesis Tests
-  desc: Falsified-region extraction and multiple-testing helpers
-  contents:
-  - extract_falsified_region
-  - new_falsification_summary
-  - test_multiple_hypotheses
-
-- title: Bootstrap and Inference
-  desc: Confidence intervals, bootstrap results, and standard-error helpers
-  contents:
-  - bound_ci
-  - bootstrap_results
-  - bootstrap_width_summary
-  - compute_bound_se
-
-- title: Methods and Formatting
-  desc: S3 methods and effect-formatting helpers
-  contents:
-  - as.data.frame.medrobust_bounds
-  - as.list.sensitivity_region
-  - print.compatibility_test
-  - summary.compatibility_test
-  - format_effect
-
 - title: Datasets
-  desc: Example and synthetic datasets
   contents:
   - gesthtn
   - nhanes_pa
   - heals_data
+
+- title: Classes and their methods
+  desc: S7 classes of the results, and further S7 methods
+  contents:
+  - medrobust_bounds
+  - bootstrap_results
+  - compatibility_test
+  - power_analysis_result
   - simulated_dm_data
+  - new_falsification_summary
+  - as.list.sensitivity_region
+  - print.compatibility_test
+  - summary.compatibility_test
 
 development:
   # main is published at the site root and dev under /dev/. scripts/build-site.R sets
