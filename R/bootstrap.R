@@ -51,12 +51,6 @@ compute_bootstrap_ci <- function(data,
 
     # Compute bounds on bootstrap sample
     tryCatch({
-      if (grid_method == "edges") {
-        found <- .edge_bounds(boot_data, exposure, mediator, outcome, confounders,
-                              misclassified_variable, sensitivity_region, effect_scale,
-                              min_cell_size)
-        return(stats::setNames(found, tolower(names(found))))
-      }
       boot_bounds <- suppressWarnings(bound_ne(
         data = boot_data,
         exposure = exposure,
@@ -88,7 +82,21 @@ compute_bootstrap_ci <- function(data,
   }
 
   # Execute bootstrap iterations
-  if (parallel && bootstrap_reps >= 100) {
+  edge_fit <- NULL
+  if (grid_method == "edges") {
+    # Resampling the counts is the same as resampling the rows, and fast
+    edge_fit <- .edge_fit(data, exposure, mediator, outcome, confounders,
+                          misclassified_variable, sensitivity_region, effect_scale)
+    boot_results <- if (is.null(edge_fit$extremes)) {
+      matrix(NA_real_, bootstrap_reps, 4)
+    } else {
+      .edge_short(.edge_draws(edge_fit$counts, bootstrap_reps), misclassified_variable,
+                  sensitivity_region, effect_scale, edge_fit$extremes, min_cell_size)
+    }
+    colnames(boot_results) <- c("nie_lower", "nie_upper", "nde_lower", "nde_upper")
+    boot_results <- list(boot_results)
+
+  } else if (parallel && bootstrap_reps >= 100) {
     # Parallel bootstrap
     if (is.null(n_cores)) {
       n_cores <- parallel::detectCores() - 1
@@ -155,11 +163,12 @@ compute_bootstrap_ci <- function(data,
   # Compute confidence intervals
   if (bootstrap_method == "percentile") {
     # Percentile method
+    probs <- c(alpha/2, 1-alpha/2)
     ci_results <- list(
-      nie_lower_ci = as.numeric(quantile(boot_nie_lower, probs = c(alpha/2, 1-alpha/2), na.rm = TRUE)),
-      nie_upper_ci = as.numeric(quantile(boot_nie_upper, probs = c(alpha/2, 1-alpha/2), na.rm = TRUE)),
-      nde_lower_ci = as.numeric(quantile(boot_nde_lower, probs = c(alpha/2, 1-alpha/2), na.rm = TRUE)),
-      nde_upper_ci = as.numeric(quantile(boot_nde_upper, probs = c(alpha/2, 1-alpha/2), na.rm = TRUE))
+      nie_lower_ci = .boot_quantile(boot_nie_lower, probs),
+      nie_upper_ci = .boot_quantile(boot_nie_upper, probs),
+      nde_lower_ci = .boot_quantile(boot_nde_lower, probs),
+      nde_upper_ci = .boot_quantile(boot_nde_upper, probs)
     )
 
   } else if (bootstrap_method == "bca" && nrow(boot_matrix) == 0) {
@@ -184,7 +193,8 @@ compute_bootstrap_ci <- function(data,
       effect_scale = effect_scale,
       grid_method = grid_method,
       verbose = verbose,
-      min_cell_size = min_cell_size
+      min_cell_size = min_cell_size,
+      edge_fit = edge_fit
     )
 
   } else {
@@ -279,7 +289,8 @@ compute_bca_ci <- function(boot_estimates,
                           effect_scale,
                           grid_method = "lhs",
                           verbose,
-                          min_cell_size = 5L) {
+                          min_cell_size = 5L,
+                          edge_fit = NULL) {
 
   alpha <- 1 - confidence_level
   n <- nrow(data)
@@ -316,7 +327,9 @@ compute_bca_ci <- function(boot_estimates,
   # z0 = Phi^{-1}(proportion of bootstrap estimates < theta_hat)
   z0 <- sapply(1:4, function(j) {
     prop_less <- mean(boot_estimates[, j] < theta_hat[j], na.rm = TRUE)
-    qnorm(prop_less)
+    # At 0 or 1 the correction would be infinite, and the percentiles below NaN
+    least <- 0.5 / nrow(boot_estimates)
+    qnorm(min(max(prop_less, least), 1 - least))
   })
 
   # Step 3: Compute acceleration (a) via jackknife
@@ -325,7 +338,9 @@ compute_bca_ci <- function(boot_estimates,
   }
 
   # For computational efficiency, use a subsample for jackknife if n > 200
-  if (n > 200) {
+  if (!is.null(edge_fit)) {
+    jackknife_n <- 0                              # done below, for every row
+  } else if (n > 200) {
     jackknife_n <- 200
     jackknife_indices <- sample(1:n, jackknife_n)
     if (verbose) {
@@ -338,18 +353,11 @@ compute_bca_ci <- function(boot_estimates,
 
   jack_estimates <- matrix(NA, nrow = jackknife_n, ncol = 4)
 
-  for (i in 1:jackknife_n) {
+  for (i in seq_len(jackknife_n)) {
     # Leave-one-out sample
     jack_data <- data[-jackknife_indices[i], ]
 
     tryCatch({
-      if (grid_method == "edges") {
-        jack_estimates[i, ] <- .edge_bounds(
-          jack_data, exposure, mediator, outcome, confounders, misclassified_variable,
-          sensitivity_region, effect_scale, min_cell_size
-        )
-        next
-      }
       jack_bounds <- suppressWarnings(bound_ne(
         data = jack_data,
         exposure = exposure,
@@ -375,6 +383,12 @@ compute_bca_ci <- function(boot_estimates,
     }, error = function(e) {
       # Leave as NA if iteration fails
     })
+  }
+
+  if (!is.null(edge_fit)) {
+    jack_estimates <- .edge_jackknife(edge_fit, misclassified_variable, sensitivity_region,
+                                      effect_scale, min_cell_size)
+    jack_estimates[!is.finite(jack_estimates)] <- NA
   }
 
   # Compute acceleration parameter
@@ -416,14 +430,10 @@ compute_bca_ci <- function(boot_estimates,
 
   # Step 5: Compute BCa confidence intervals
   ci_results <- list(
-    nie_lower_ci = as.numeric(quantile(boot_estimates[, 1],
-                              probs = adjusted_percentiles[, 1], na.rm = TRUE)),
-    nie_upper_ci = as.numeric(quantile(boot_estimates[, 2],
-                              probs = adjusted_percentiles[, 2], na.rm = TRUE)),
-    nde_lower_ci = as.numeric(quantile(boot_estimates[, 3],
-                              probs = adjusted_percentiles[, 3], na.rm = TRUE)),
-    nde_upper_ci = as.numeric(quantile(boot_estimates[, 4],
-                              probs = adjusted_percentiles[, 4], na.rm = TRUE))
+    nie_lower_ci = .boot_quantile(boot_estimates[, 1], adjusted_percentiles[, 1]),
+    nie_upper_ci = .boot_quantile(boot_estimates[, 2], adjusted_percentiles[, 2]),
+    nde_lower_ci = .boot_quantile(boot_estimates[, 3], adjusted_percentiles[, 3]),
+    nde_upper_ci = .boot_quantile(boot_estimates[, 4], adjusted_percentiles[, 4])
   )
 
   # Add BCa parameters to output
@@ -431,6 +441,13 @@ compute_bca_ci <- function(boot_estimates,
   ci_results$acceleration <- a
 
   return(ci_results)
+}
+
+
+# Quantiles of the replicates. An infinite bound cannot be interpolated.
+.boot_quantile <- function(x, probs) {
+  type <- if (any(is.infinite(x))) 1 else 7
+  as.numeric(quantile(x, probs = probs, na.rm = TRUE, type = type))
 }
 
 

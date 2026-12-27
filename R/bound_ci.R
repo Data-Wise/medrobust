@@ -309,14 +309,15 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
 .edge_ci <- function(model, type, bounds, extremes, min_cell_size, n_boot, level) {
   counts <- .cell_counts(model$data, model$exposure, model$mediator, model$outcome,
                          model$confounders)
-  drawn <- .edge_resample(counts, type, bounds@sensitivity_region, bounds@effect_scale,
-                          extremes, n_boot, min_cell_size)
+  drawn <- .edge_short(.edge_draws(counts, n_boot), type, bounds@sensitivity_region,
+                       bounds@effect_scale, extremes, min_cell_size)
   values <- .edge_values(extremes)
-  used <- colSums(is.finite(drawn))
+  used <- unname(colSums(is.finite(drawn)))
+  undefined <- is.na(values)
   se <- vapply(1:4, function(j) {
     if (extremes$infinite[j] || used[j] < 2) NA_real_ else stats::sd(drawn[is.finite(drawn[, j]), j])
   }, numeric(1))
-  used[extremes$infinite] <- NA
+  used[extremes$infinite | undefined] <- NA
 
   out <- list()
   for (eff in c("NIE", "NDE")) {
@@ -335,7 +336,8 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
                     n_used_lower = used[j[1]], n_used_upper = used[j[2]])
     reason <- c(
       if (any(infinite)) "infinite_bound: no standard error on that side",
-      if (any(is.na(se[j]) & !infinite)) {
+      if (any(undefined[j])) "no_defined_effect",
+      if (any(is.na(se[j]) & !infinite & !undefined[j])) {
         sprintf("endpoint_se_na: resamples infeasible (%d failed)",
                 as.integer(sum(n_boot - used[j], na.rm = TRUE)))
       }
@@ -388,7 +390,7 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
     stats::setNames(ci[[eff]][c("n_used_lower", "n_used_upper")],
                     paste(eff, c("lower", "upper")))
   }))
-  used <- used[!is.na(used)]                      # NA at an infinite bound
+  used <- used[!is.na(used)]                      # NA at an infinite or undefined bound
   if (all(n_boot - used <= max_lost * n_boot)) return(invisible())
   warning(structure(
     class = c("medrobust_lost_resamples", "warning", "condition"),

@@ -38,7 +38,9 @@ method(print, medrobust_bounds) <- function(x, ...) {
                 x@min_cell_size, x@reason))
     cat("See the section on confounders in ?bound_ne.\n\n")
   } else if (identical(x@reason, "no_defined_effect")) {
-    cat("No bounds: the effects are not defined at any compatible parameter set\n\n")
+    missing <- c("NIE", "NDE")[is.na(c(x@NIE_lower, x@NDE_lower))]
+    cat("No bounds for the ", paste(missing, collapse = " and "),
+        ": not defined at any compatible parameter set\n\n", sep = "")
   } else if (.no_bounds(x)) {
     reason_txt <- if (is.null(x@reason)) "no compatible parameter sets" else x@reason
     cat(sprintf("Infeasible: no compatible parameter sets (reason: %s)\n\n", reason_txt))
@@ -60,8 +62,9 @@ method(print, medrobust_bounds) <- function(x, ...) {
   cat(sprintf("  Upper Bound: %.4f\n", x@NDE_upper))
   cat(sprintf("  Width:       %.4f\n\n", x@NDE_upper - x@NDE_lower))
   if (any(extremes$infinite)) {
-    cat("A bound of 0 or Inf is the true limit: in this sensitivity region the data do\n")
-    cat("not bound the effect on that side. A narrower region may.\n\n")
+    cat("A bound of 0 or Inf is the true limit: a mean outcome reaches 0 or 1 there. Either\n")
+    cat("the sensitivity region is too wide to bound the effect on that side, or an exposure\n")
+    cat("group has no events (or only events).\n\n")
   }
 
   # Sensitivity analysis summary

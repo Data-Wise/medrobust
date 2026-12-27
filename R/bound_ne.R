@@ -195,9 +195,10 @@
 #' uses these limits, which are in \code{bounds@data_limits}.
 #' \itemize{
 #'   \item The search is numerical. It is not a proof that no lower or higher effect exists.
-#'   \item A bound of 0 or \code{Inf} on the OR or RR scale is the true limit: the region is
-#'     too wide for the data to bound the effect on that side. This happens above all
-#'     without confounders.
+#'   \item A bound of 0 or \code{Inf} on the OR or RR scale is the true limit: a mean outcome
+#'     reaches 0 or 1 there. Either the region is too wide for the data to bound the effect on
+#'     that side, which happens above all without confounders, or an exposure group has no
+#'     events.
 #'   \item The limits are the smallest and largest of several shares that vary by chance. With
 #'     many groups or few rows the bounds are therefore too narrow on average, and the region
 #'     can be reported as falsified although it contains the truth.

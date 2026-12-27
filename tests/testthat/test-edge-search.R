@@ -267,18 +267,62 @@ test_that("the hard case of the review is found", {
   expect_gt(log(b[["NIE_upper"]]), 0.384)
 })
 
-test_that("an object without the new properties still works", {
-  old <- list(NIE_lower = 1, NDE_lower = 1)
-  expect_null(.edge_property(old, "extremes"))
-  b <- bound_ne(gesthtn, "A", "M_star", "Y", "C1", "mediator", gest_region, n_grid = 10, verbose = FALSE) |>
-    suppressWarnings()
-  expect_null(b@extremes)
-  attr(b, "extremes") <- NULL
-  attr(b, "data_limits") <- NULL
-  expect_output(print(b), "Parameter sets evaluated")
-  expect_output(summary(b), "Compatible Parameter Sets")
-  expect_type(as.list(b), "list")
-  expect_s3_class(sensitivity_plot(b), "ggplot")
+test_that("an object saved by version 0.5.0 still works", {
+  # bound_ne() of 0.5.0 on gesthtn[1:1500, ], gest_region and n_grid = 10
+  old <- readRDS(test_path("fixtures", "bounds-0.5.0.rds"))
+  expect_error(S7::prop(old, "extremes"))
+  expect_output(print(old), "Parameter sets evaluated")
+  expect_output(summary(old), "Compatible Parameter Sets")
+  expect_null(as.list(old)$extremes)
+  expect_s3_class(sensitivity_plot(old), "ggplot")
+  expect_s3_class(plot(old), "ggplot")
+  expect_no_error(falsification_summary(old, plot = FALSE))
+  ci <- suppressWarnings(bound_ci(old, gesthtn[1:1500, ], "A", "M_star", "Y", n_boot = 10, seed = 1))
+  expect_equal(ci$NDE[["lower"]], old@NDE_lower)
+})
+
+test_that("a rare outcome is not mistaken for an infinite bound", {
+  # Risk 2e-5 in the unexposed and 0.5 in the exposed, whatever the mediator
+  counts <- array(c(5e5, 2e5, 5e5, 2e5, 10, 2e5, 10, 2e5), c(2, 2, 2))
+  prob <- .edge_problem(array(counts, c(2, 2, 2, 1)), "mediator", region_of(psi_sn = c(1, 1)))
+  e <- .edge_search(prob, "OR")
+  expect_false(any(e$infinite))
+  expect_equal(e$NDE[3:4], rep(50000, 2), tolerance = 1e-3)
+})
+
+test_that("data without events give NA or a stated limit, not an error", {
+  region <- region_of(c(0.6, 0.95), c(0.6, 0.95))
+  none <- rows_of(array(c(60, 50, 40, 50, 0, 0, 0, 0), c(2, 2, 2)))
+  b <- fit_edges(none, region = region, confounders = NULL)
+  expect_true(all(is.na(limits_of(b))))
+  expect_identical(b@reason, "no_defined_effect")
+  expect_equal(limits_of(fit_edges(none, region = region, confounders = NULL, scale = "RD")), rep(0, 4))
+
+  # No events among the exposed: the NIE compares 0 with 0, the NDE is 0
+  d <- rows_of(array(c(60, 50, 40, 50, 20, 0, 30, 0), c(2, 2, 2)))
+  b <- fit_edges(d, region = region, confounders = NULL)
+  expect_equal(limits_of(b), c(NA, NA, 0, 0))
+  expect_identical(b@reason, "no_defined_effect")
+  expect_output(print(b), "No bounds for the NIE")
+  ci <- bound_ci(b, d, "A", "M", "Y", n_boot = 10, seed = 1)
+  expect_true(all(is.na(ci$NIE[c("ci_lower", "ci_upper")])))
+  expect_match(ci$NIE_reason, "no_defined_effect")
+
+  # Few events: some resamples have none
+  few <- rows_of(array(c(96, 104, 60, 100, 2, 1, 1, 1), c(2, 2, 2)))
+  b <- fit_edges(few, region = region_of(c(0.6, 0.99), c(0.6, 0.99), psi_sp = c(0.5, 2)),
+                 confounders = NULL, scale = "RD")
+  expect_no_error(ci <- suppressWarnings(bound_ci(b, few, "A", "M", "Y", n_boot = 200, seed = 1)))
+  expect_true(all(is.finite(ci$NDE)))
+})
+
+test_that("an extreme next to the uninformative part is found", {
+  d <- rows_of(array(c(156, 217, 143, 193, 62, 100, 44, 85), c(2, 2, 2)))
+  b <- fit_edges(d, region = region_of(c(0.408296, 0.663082), c(0.472271, 0.898019),
+                                       c(0.558468, 1.764845), c(0.635275, 4.106147)), confounders = NULL)
+  # An allowed point that a search by slopes alone misses
+  at <- .effect_at_psi_mediator(d, "A", "M", "Y", NULL, 0.4807492, 0.52926829268293, 0.9180737, 4.106147)
+  expect_gte(b@NDE_upper, at$nde - 1e-6)
 })
 
 # --- intervals, bootstrap and plots -------------------------------------------
@@ -331,6 +375,35 @@ test_that("ci_method and both bootstrap intervals work", {
                    bootstrap_reps = 5, bootstrap_method = method)
     expect_true(all(is.finite(b@bootstrap_results@nde_lower_ci)))
     expect_true(all(is.finite(b@bootstrap_results@boot_nie_upper)))
+  }
+})
+
+test_that("exposure resamples with a cell that is too small are not used", {
+  counts <- true_counts("exposure", c(0.8, 0.85), c(0.9, 0.9), 400)
+  drawn <- counts
+  drawn[, 2, 2, 1] <- c(1, 3)
+  e <- fit_edges(rows_of(counts), "exposure", region_of(), min_cell_size = 1)@extremes
+  short <- .edge_short(list(counts, drawn), "exposure", region_of(), "OR", e, 5L)
+  expect_true(all(is.finite(short[1, ])))
+  expect_true(all(is.na(short[2, ])))
+})
+
+test_that("the bootstrap equals the full search, and copes with infinite bounds", {
+  d <- rows_of(one_group(rbind(c(0.30, 0.40), c(0.35, 0.50)), n = c(40, 30)))
+  region <- region_of(c(0.7, 0.95), c(0.8, 0.98), c(1, 1.5))
+  fit <- .edge_fit(d, "A", "M", "Y", NULL, "mediator", region, "OR")
+  jack <- .edge_jackknife(fit, "mediator", region, "OR", 1L)
+  expect_equal(nrow(jack), nrow(d))
+  left_out <- fit_edges(d[-1, ], region = region, confounders = NULL)
+  expect_equal(unname(jack[1, ]), limits_of(left_out), tolerance = 1e-5)
+
+  wide <- region_of(c(0.5, 0.95), c(0.5, 0.95), c(0.5, 2), c(0.5, 2))
+  d <- rows_of(one_group(rbind(c(0.55, 0.60), c(0.40, 0.35))))
+  for (method in c("percentile", "bca")) {
+    b <- fit_edges(d, region = wide, confounders = NULL, bootstrap = TRUE, bootstrap_reps = 20,
+                   bootstrap_method = method, parallel = TRUE)
+    expect_equal(b@bootstrap_results@nde_upper_ci, c(Inf, Inf))
+    expect_equal(b@bootstrap_results@nde_lower_ci, c(0, 0))
   }
 })
 

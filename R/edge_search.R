@@ -47,16 +47,17 @@
   q <- one / size                                  # NaN in a cell without rows
   total <- apply(size, if (type == "mediator") c(1, 3) else 3, sum)
   p <- if (type == "mediator") sweep(size, c(1, 3), total, "/") else sweep(size, 3, total, "/")
-  limit <- function(f, y) f(q[, y, ], na.rm = TRUE)
+  # Without any row at an outcome, that outcome sets no limit
+  limit <- function(f, y, none) if (all(is.nan(q[, y, ]))) none else f(q[, y, ], na.rm = TRUE)
+  cell <- function(f, y) c(f(q[, y, ]), NA)[1]
   prob <- list(
     type = type,
     p = p,
     weight = apply(size, 3, sum) / sum(size),
-    sn_min = c(limit(max, 1), limit(max, 2)),
-    sp_min = 1 - c(limit(min, 1), limit(min, 2)),
-    sn_cell = c(which.max(q[, 1, ]), which.max(q[, 2, ])),
-    sp_cell = c(which.min(q[, 1, ]), which.min(q[, 2, ])),
-    mean_y = sum(size[, 2, ]) / sum(size),
+    sn_min = c(limit(max, 1, 0), limit(max, 2, 0)),
+    sp_min = 1 - c(limit(min, 1, 1), limit(min, 2, 1)),
+    sn_cell = c(cell(which.max, 1), cell(which.max, 2)),
+    sp_cell = c(cell(which.min, 1), cell(which.min, 2)),
     region = list(sn0 = region@sn0_range, sp0 = region@sp0_range,
                   psi_sn = region@psi_sn_range, psi_sp = region@psi_sp_range)
   )
@@ -160,6 +161,7 @@
   i <- if (effect == "NIE") 1:2 else 2:3
   p <- x$means[, i, drop = FALSE]
   if (scale != "RD") {
+    p[p[, 1] == p[, 2] & (p[, 1] == 0 | p[, 1] == 1), ] <- NA    # 0 / 0
     p <- pmin(pmax(p, 1e-12), 1 - 1e-12)           # p first: keeps the dimensions
     p <- if (scale == "OR") stats::qlogis(p) else log(p)
   }
@@ -203,14 +205,16 @@
 #' @param n_starts Number of the best points from which the optimizer starts
 #' @return Data frame with one row per bound: its name, the parameter set and the
 #'   positions that attain it, both effects there, and whether it is infinite (or 0
-#'   on a ratio scale). \code{NULL} if the effect is not defined at any point.
+#'   on a ratio scale). The rows of an effect that is not defined at any point are
+#'   \code{NA}; \code{NULL} if neither effect is.
 #' @keywords internal
 #' @noRd
 .edge_search <- function(prob, scale, points = .edge_points(), n_starts = 12L) {
   bounds <- data.frame(effect = c("NIE", "NIE", "NDE", "NDE"), sign = c(1, -1, 1, -1))
   start <- lapply(c(NIE = "NIE", NDE = "NDE"), function(e) .edge_objective(points, prob, scale, e))
-  if (all(is.na(start$NIE))) return(NULL)
+  if (all(is.na(unlist(start)))) return(NULL)
 
+  cut <- .edge_uninformative(prob)
   best <- vapply(1:4, function(j) {
     effect <- bounds$effect[j]
     sign <- bounds$sign[j]
@@ -230,6 +234,7 @@
     }
     values <- sign * start[[effect]]
     from <- utils::head(order(values, na.last = NA), n_starts)
+    if (length(from) == 0) return(rep(NA_real_, 4))
     at <- points[from[1], ]
     value <- values[from[1]]
     for (i in from) {
@@ -243,6 +248,17 @@
         at <- fit$par
       }
     }
+    # The part left out as uninformative ends inside the cube, where slopes mislead
+    if (cut) {
+      inside <- function(u) objective(pmin(1, pmax(0, u)))
+      for (round in 1:3) {
+        fit <- stats::optim(at, inside, method = "Nelder-Mead", control = list(maxit = 1000))
+        if (fit$value < value) {
+          value <- fit$value
+          at <- pmin(1, pmax(0, fit$par))
+        }
+      }
+    }
     at
   }, numeric(4))
 
@@ -252,10 +268,14 @@
   effects <- .edge_effects(means, scale)
   own <- ifelse(bounds$effect == "NIE", effects$NIE, effects$NDE)
 
-  # A mean that runs into 0 or 1 makes a ratio 0 or infinite
-  near <- 1e-4 * min(prob$mean_y, 1 - prob$mean_y)
-  means[means < near] <- 0
-  means[means > 1 - near] <- 1
+  # A mean that runs into 0 or 1 makes a ratio 0 or infinite. It must be far closer to
+  # 0 or 1 than at most points: a rare outcome alone is not a reason.
+  typical <- .edge_means(.edge_map(points, prob), prob)
+  typical <- typical$means[typical$informative & typical$defined, , drop = FALSE]
+  for (j in 1:3) {
+    means[which(means[, j] < 1e-4 * stats::median(typical[, j])), j] <- 0
+    means[which(1 - means[, j] < 1e-4 * stats::median(1 - typical[, j])), j] <- 1
+  }
   limit <- .edge_effects(means, scale)
   limit <- ifelse(bounds$effect == "NIE", limit$NIE, limit$NDE)
   infinite <- scale != "RD" & !is.na(limit) & (limit == 0 | limit == Inf)
@@ -286,10 +306,12 @@
   group <- groups[(cell - 1) %/% n_i + 1, , drop = FALSE]
   value <- c(list(i), lapply(group, as.character))
   text <- Map(function(name, v) paste(name, "=", v), labels, value)
+  text <- do.call(paste, c(unname(text), sep = ", "))
+  text[is.na(cell)] <- "no rows with this outcome"
   data.frame(parameter = c("sn0", "sn1", "sp0", "sp1"),
              outcome = c(0, 1, 0, 1),
              lower_limit = c(prob$sn_min, prob$sp_min),
-             cell = do.call(paste, c(unname(text), sep = ", ")))
+             cell = text)
 }
 
 #' Bounds From the Edges of the Compatible Set
@@ -337,7 +359,7 @@ bound_ne_edges <- function(model, type, sensitivity_region, n_grid, effect_scale
     evaluated_sets = cbind(sets, compatible = fits),
     reason = if (prob$empty) {
       "infeasible_no_compatible_sets"
-    } else if (is.null(extremes)) {
+    } else if (anyNA(bounds)) {
       "no_defined_effect"
     },
     extremes = extremes,
@@ -346,14 +368,18 @@ bound_ne_edges <- function(model, type, sensitivity_region, n_grid, effect_scale
 }
 
 # Parameter sets with Sn + Sp - 1 <= 0.01 are left out although they fit the data (#42)
-.warn_uninformative <- function(prob) {
+.edge_uninformative <- function(prob) {
   r <- prob$region
   lowest <- c(
     prob$sn0_low + prob$sp0_low,
     max(prob$sn_min[2], .scale_odds(prob$sn0_low, r$psi_sn[1])) +
       max(prob$sp_min[2], .scale_odds(prob$sp0_low, r$psi_sp[1]))
   ) - 1
-  if (all(lowest > 0.01)) return(invisible())
+  any(lowest <= 0.01)
+}
+
+.warn_uninformative <- function(prob) {
+  if (!.edge_uninformative(prob)) return(invisible())
   warning(structure(
     class = c("medrobust_uninformative", "warning", "condition"),
     list(message = paste0(
@@ -364,47 +390,56 @@ bound_ne_edges <- function(model, type, sensitivity_region, n_grid, effect_scale
   ))
 }
 
-#' The Four Bounds of a Data Set, Without the Rest of the Result
+#' The Bounds of Resampled Cells, by a Short Search
 #'
-#' For resampling: NA where a cell is too small, the compatible set is empty or no
-#' effect is defined.
+#' Evaluates the grid and the positions that attained the bounds, and makes one optimizer
+#' start per bound. An extreme at a limit set by the data therefore moves with the data.
 #'
+#' @param drawn List of arrays of counts
+#' @param extremes Result of \code{.edge_search()} for the data
+#' @return Matrix with one row per array and one column per bound; \code{NA} where a cell is
+#'   too small, the compatible set is empty or the effect is not defined
 #' @keywords internal
 #' @noRd
-.edge_bounds <- function(data, exposure, mediator, outcome, confounders, type,
-                         sensitivity_region, effect_scale, min_cell_size) {
+.edge_short <- function(drawn, type, region, scale, extremes, min_cell_size) {
+  positions <- unname(as.matrix(extremes[startsWith(names(extremes), "position_")]))
+  points <- rbind(.edge_grid(), positions[!is.na(positions[, 1]), , drop = FALSE])
+  checked <- if (type == "mediator") c(1, 4) else 2:4      # as in thin_cells()
+  out <- vapply(drawn, function(counts) {
+    kept <- counts[, , , apply(counts, 4, sum) > 0, drop = FALSE]
+    if (any(apply(kept, checked, sum) < min_cell_size)) return(rep(NA_real_, 4))
+    prob <- .edge_problem(kept, type, region)
+    found <- if (prob$empty) NULL else .edge_search(prob, scale, points, n_starts = 1L)
+    if (is.null(found)) rep(NA_real_, 4) else unname(.edge_values(found))
+  }, numeric(4))
+  matrix(out, ncol = 4, byrow = TRUE, dimnames = list(NULL, extremes$bound))
+}
+
+# Resamples of the rows, as counts
+.edge_draws <- function(counts, n_boot) {
+  drawn <- stats::rmultinom(n_boot, sum(counts), counts)
+  lapply(seq_len(n_boot), function(b) array(drawn[, b], dim(counts)))
+}
+
+# Counts and full search of a data frame, for the bootstrap
+.edge_fit <- function(data, exposure, mediator, outcome, confounders, type, region, scale) {
   data <- prepare_data(data, exposure, mediator, outcome, confounders, stratify_by = NULL)
-  na <- c(NIE_lower = NA_real_, NIE_upper = NA_real_, NDE_lower = NA_real_, NDE_upper = NA_real_)
-  cell_vars <- if (type == "exposure") c(mediator, outcome) else exposure
-  if (nrow(thin_cells(data, cell_vars, confounders, min_cell_size)$thin) > 0) return(na)
   model <- with_safe_names(data, exposure, mediator, outcome, confounders)
   counts <- .cell_counts(model$data, model$exposure, model$mediator, model$outcome,
                          model$confounders)
-  prob <- .edge_problem(counts, type, sensitivity_region)
-  extremes <- if (prob$empty) NULL else .edge_search(prob, effect_scale)
-  if (is.null(extremes)) na else .edge_values(extremes)
+  prob <- .edge_problem(counts, type, region)
+  list(counts = counts, extremes = if (prob$empty) NULL else .edge_search(prob, scale))
 }
 
-#' The Bounds in Resamples of the Cells
-#'
-#' Repeats a short search in each resample: the grid, the positions that attained the
-#' bounds, and one optimizer start per bound. An extreme at a limit set by the data
-#' therefore moves with the data.
-#'
-#' @return Matrix with one row per resample and one column per bound
-#' @keywords internal
-#' @noRd
-.edge_resample <- function(counts, type, region, scale, extremes, n_boot, min_cell_size) {
-  points <- rbind(.edge_grid(), unname(as.matrix(extremes[startsWith(names(extremes), "position_")])))
-  resamples <- stats::rmultinom(n_boot, sum(counts), counts)
-  t(vapply(seq_len(n_boot), function(b) {
-    drawn <- array(resamples[, b], dim(counts))
-    # As for the other searches, only the exposure cells of the mediator path are checked
-    if (type == "mediator" && any(apply(drawn, c(1, 4), sum) < min_cell_size)) {
-      return(rep(NA_real_, 4))
-    }
-    prob <- .edge_problem(drawn, type, region)
-    found <- if (prob$empty) NULL else .edge_search(prob, scale, points, n_starts = 1L)
-    if (is.null(found)) rep(NA_real_, 4) else unname(.edge_values(found))
-  }, numeric(4)))
+# The jackknife: leaving out any row of a cell gives the same data, so one short
+# search per cell is enough. One row per row of the data.
+.edge_jackknife <- function(fit, type, region, scale, min_cell_size) {
+  cells <- which(fit$counts > 0)
+  drawn <- lapply(cells, function(i) {
+    counts <- fit$counts
+    counts[i] <- counts[i] - 1
+    array(counts, dim(counts))
+  })
+  one <- .edge_short(drawn, type, region, scale, fit$extremes, min_cell_size)
+  one[rep(seq_along(cells), fit$counts[cells]), , drop = FALSE]
 }

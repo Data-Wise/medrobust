@@ -2,10 +2,24 @@
 
 | | |
 |---|---|
-| **Status** | approved, 2026-12-26, with the recommended choices for D1 and D2. No code is written. Reviewed twice (section 9) |
+| **Status** | approved, 2026-12-26, with the recommended choices for D1 and D2. Steps 1 to 3 are built; see "What was built". Step 4 is open. Reviewed twice before the code (section 9) |
 | **Target** | the version after 0.5.0 |
 | **Code cited at** | `dev` b9a80fd |
 | **Related** | [#31](https://github.com/Data-Wise/medrobust/issues/31), [#42](https://github.com/Data-Wise/medrobust/issues/42), [#67](https://github.com/Data-Wise/medrobust/issues/67) |
+
+## What was built
+
+Steps 1 to 3 of section 6. Two reviews of the code led to these differences from the text below, which holds otherwise:
+
+- **Infinite limits (3D).** A mean counts as running into 0 or 1 when it is 10,000 times closer to it than at the median search point. The fixed limit of 1e-5 called a rare
+  outcome infinite.
+- **No events.** An effect that would divide 0 by 0 is `NA` with the reason `"no_defined_effect"`; the other effect is still reported.
+- **Optimizer (3A).** Slopes come from one call for all eight neighbors. Where a part of the region is left out because `Sn + Sp <= 1.01`, a search without slopes
+  (Nelder-Mead) follows, because the edge of that part lies inside the cube.
+- **Bootstrap (3B).** It resamples the cell counts and uses the short search of 3C. The BCa jackknife is exact, with one search per cell.
+- **Small cells in resamples (3C).** A resample is dropped when it breaks the rule for small cells of `bound_ne()`, on both paths.
+
+On 94 further random problems the package code missed a separate prototype with a heavier search by 0.004 at most. A search took 0.2 seconds in the median and 1 second at most.
 
 ## 1. Problem
 
