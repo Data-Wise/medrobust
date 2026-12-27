@@ -1,7 +1,7 @@
 #' Bounds for Mediator Misclassification
 #'
 #' @description
-#' Internal function implementing Algorithm 4.1 from the paper for
+#' Internal function computing the bounds for
 #' differential misclassification of the mediator.
 #'
 #' @inheritParams bound_ne
@@ -80,12 +80,6 @@ bound_ne_mediator <- function(data,
         data_as <- data |>
           dplyr::filter(!!sym(A_name) == a, stratum_id == s)
 
-        if (nrow(data_as) < 5) {
-          # Sparse stratum, skip
-          compatible <- FALSE
-          break
-        }
-
         # Compute observed joint probabilities P(Y=y, M*=m* | A=a, C=c)
         obs_probs <- data_as |>
           dplyr::group_by(!!sym(Y_name), !!sym(M_star_name)) |>
@@ -110,7 +104,7 @@ bound_ne_mediator <- function(data,
         # depend on Y, so the Y=1 and Y=0 cells form two INDEPENDENT 2x2 systems.
         # Stacking them into a single 3x3 (as the previous implementation did)
         # mis-couples a Y=1 unknown ((1-pi)*g0) into the Y=0 P_01 equation, which
-        # actually involves (1-pi)*(1-g0). The split below is the manuscript §4.2 form.
+        # actually involves (1-pi)*(1-g0). So the two systems are solved separately below.
         #
         #   Y = 1:  x1 = pi_a * gamma_a1     = P(M=1, Y=1 | a, c)
         #           x0 = (1-pi_a) * gamma_a0 = P(M=0, Y=1 | a, c)

@@ -18,7 +18,8 @@
 
 \item{n_evaluated}{Total number of parameter sets evaluated}
 
-\item{falsified_proportion}{Proportion of parameter space falsified}
+\item{falsified_proportion}{Proportion of parameter space falsified;
+\code{NA} when no parameter set was tested}
 
 \item{effect_scale}{Character: "OR", "RR", or "RD"}
 
@@ -26,7 +27,12 @@
 
 \item{sensitivity_region}{Sensitivity region specification}
 
-\item{naive_estimates}{List of naive effect estimates}
+\item{naive_estimates}{List with the naive estimates \code{nie} and \code{nde}:
+the natural effects, on \code{effect_scale}, of an analysis that ignores misclassification}
+
+\item{analytic_ci}{Result of \code{\link{bound_ci}} (if computed)}
+
+\item{reason}{\code{NULL}, or why there are no bounds; see \code{\link{bound_ne}}}
 
 \item{bootstrap_results}{Bootstrap inference results (if computed)}
 
@@ -37,6 +43,8 @@ evaluated (\code{sn0}, \code{sp0}, \code{psi_sn}, \code{psi_sp}) with a
 logical \code{compatible} column; \code{NULL} when no search ran}
 
 \item{call}{The function call that created this object}
+
+\item{min_cell_size}{Smallest number of rows for a cell to be tested}
 }
 \value{
 An S7 object of class \code{medrobust_bounds} containing the partial

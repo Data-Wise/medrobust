@@ -1,3 +1,198 @@
+# medrobust 0.5.0 (2026-12-26)
+
+## Results that change
+
+Rerun an analysis made with 0.4.4 or earlier if it used any of these:
+
+| You used | What was wrong |
+|---|---|
+| `bound_ci()` on a mediator fit without `misclassified_variable` | The interval came from the exposure method |
+| `bound_ci()` or `ci_method = "analytic"` on data with missing confounder values | The interval was `NA` or too narrow |
+| `bound_ci()` with logical variables and a misclassified exposure | The interval was no wider than the bounds |
+| `check_compatibility()` with a factor as the exposure, mediator or outcome | Cells were left untested, and the verdict could be wrong |
+| A confounder with many values or small groups | The region was reported as falsified, or parameter values as compatible, without a test |
+| The naive estimates | They did not measure the same effects as the bounds |
+| `grid_method = "sobol"`, or `"auto"` when it chose that search | Large parts of the region were never searched |
+| `power_analysis()` | Its "power" was not power |
+| A model variable called `s`, `a`, `m`, `y`, `n`, `prob` or `stratum_id` | The result could be wrong |
+| `stratify_by` with a variable that has missing values | Those rows were left out |
+
+In all other cases, bounds that 0.4.4 gave are unchanged.
+
+Code may need a change too:
+
+* `check_compatibility()` can return `NA`.
+* In the result of `power_analysis()`, the column `power` is now `excludes_null`, and
+  `@target_power` and `@recommended_n_power` are gone.
+* `bound_ci()` stops when an argument or the data do not match the fit.
+
+* **Intervals for a misclassified mediator.** `bound_ci()` takes `misclassified_variable`
+  and `confounders` from the fitted object, and both can be omitted. Omitting
+  `misclassified_variable` used to select the exposure method, also for a mediator fit, so
+  the standard errors and the interval were wrong without a message. A value that
+  contradicts the fit is now an error. Intervals from `bound_ne(ci_method = "analytic")`
+  were not affected.
+* **Intervals with missing values.** `bound_ci()` removes rows with missing values, as
+  `bound_ne()` does. A missing confounder value made the interval `NA` or too narrow, also
+  with `ci_method = "analytic"`. It stops when the data or the column names do not match
+  the fit.
+* **Factors and logical values.** A 0/1 exposure, mediator or outcome may be stored as a
+  factor or logical (#72). Two results were wrong without a message:
+  `check_compatibility()` left cells untested when a
+  variable was a factor, and could then reject compatible parameter sets or accept
+  contradicted ones, and `bound_ci()` gave standard errors of 0 for logical variables under exposure
+  misclassification, so its interval was the bounds. `bound_ne()` gave `NA` bounds or an
+  unclear error for factors. `check_compatibility()` and `bound_ci()` now stop when a
+  variable has values other than 0 and 1.
+* **Cells with too few rows.** Cells with too few rows are now reported as untested (#35).
+  Confounders are matched on their exact values, so a continuous confounder leaves almost
+  no cell with the required 5 rows. `bound_ne()` then reported the whole sensitivity
+  region as falsified, and `check_compatibility()` returned `TRUE`, although neither had
+  tested the data. Now:
+    * `bound_ne()` checks the cells first. If any is too small it warns, names the
+      cells, and returns `NA` bounds with `reason = "insufficient_stratum_support"`,
+      `n_evaluated = 0` and `falsified_proportion = NA` (it was 1).
+    * `check_compatibility()` returns `TRUE` only when every cell was tested. With no
+      violation but untested cells it returns `NA` and warns, so `if (x@compatible)`
+      needs `isTRUE()`. `@n_untested_cells` counts them.
+    * `bound_ci()`, the printed output, `falsification_summary()`,
+      `sensitivity_plot()` and `test_multiple_hypotheses()` (new column
+      `n_untested`) say so too.
+    * The new argument `min_cell_size = 5` of both functions sets the limit.
+  `?bound_ne` now explains how to group continuous confounders. Bounds computed from
+  data with enough rows in every cell are unchanged.
+* **Naive estimates.** Those of `bound_ne()` now measure the same effects as the bounds
+  (#70). They are computed by g-computation on the requested scale, with an
+  exposure-by-mediator interaction in the outcome model. Without misclassification they
+  agree with the bounds; with confounders only about, because the naive models add the
+  confounder effects and the bounds use strata. The naive NIE was the exponentiated
+  product of two logistic coefficients, which is not an indirect effect for a binary
+  mediator: in data without misclassification it was 2.76 where the true odds ratio is
+  1.27. On the RR scale odds ratios were returned, and on the RD scale log-odds; both came
+  with a warning, which is gone. The bounds are unchanged.
+* **The `"sobol"` search.** `grid_method = "sobol"` now reaches the whole sensitivity
+  region. It used the bases 3, 4, 5 and 6, which have common factors, so its columns were
+  linked and large parts of the region were never searched at any `n_grid`. It now uses 2,
+  3, 5 and 7. This changes the bounds of `"sobol"`, and of `"auto"` when it selects that
+  search.
+* **Power.** `power_analysis()` no longer reports "power". It counted samples whose
+  estimated bounds exclude 1, without a confidence interval, so the number was high even
+  when the true effect was 1, and `alpha` was never used.
+    * The column `power` of the result is now `excludes_null`, and the new column
+      `n_usable` counts the simulated samples that gave bounds.
+    * The recommended sample size for a target power is gone, with the
+      properties `@target_power` and `@recommended_n_power`.
+    * `alpha` and `target_power` are deprecated: they have no effect and give a warning.
+    * The default `sample_sizes` is `seq(500, 2500, by = 500)`. At 100 and 200, part
+      of the old default, many samples can have a cell with too few rows, above all when the
+      exposure is misclassified.
+    * A sample size without any usable sample no longer turns the sample size for
+      `target_width` into `NA`.
+* **Column names.** Columns called `s`, `a`, `m`, `y`, `n`, `prob` or `stratum_id`, names the
+  code also uses internally, no longer affect the result. Before, for example, a
+  confounder or other model variable called `a` gave bounds of 1 under mediator
+  misclassification.
+
+## Known limitations
+
+These are not new. This version only reports the lost resamples.
+
+* **The default search can give bounds that are too narrow.** `"lhs"` samples the
+  sensitivity region and never tries its edges, where the lowest and highest effects often
+  lie. Compare it with `grid_method = "regular"` and report the wider limits.
+* **The regular grid can miss a limit set by the data.** It covers the edges of the
+  region. The data can contradict part of the region, though, and that limit usually falls
+  between two grid values. For a misclassified mediator, the lowest specificity the data
+  allow at outcome `y` is 1 minus the smallest share recorded as 1 among the exposure and
+  confounder groups with that outcome. A larger `n_grid` comes closer to it.
+* **Intervals are less reliable at such a limit.** `bound_ci()` keeps the error rates
+  behind each bound fixed while it resamples. If the bound lies where the data set the
+  limit, many resamples, sometimes more than half, contradict those error rates and are
+  left out. The standard error then describes only the rest and can be inaccurate.
+  `n_used_lower` and `n_used_upper` show how many were used, and a warning appears when
+  more than 10% are lost.
+
+## New messages
+
+* `bound_ci()` returns the number of resamples behind each endpoint (`n_used_lower` and
+  `n_used_upper`) and warns when more than 10% could not be used (part of #31). Resamples that
+  falsify the parameter set of a bound were dropped without a message. The warning
+  also appears for `bound_ne(ci_method = "analytic")`, which now says so too if the
+  intervals cannot be computed.
+* `bound_ne()` warns that `cache`, `cache_dir` and `stratify_by` have no effect. They never
+  did, except that `stratify_by` removed the rows in which that variable was missing;
+  it no longer does.
+* `sensitivity_plot()` stops for `plot_type = "heatmap"` and `"contour"`, which gave an empty
+  plot, and for more than one `param`. It warns that `color_scheme` and extra
+  arguments have no effect.
+* `simulate_dm_data()` warns about parameter names it does not use, such as `p_A`.
+
+## Bug fixes
+
+* `simulate_dm_data()` gave `NaN` true effects when `confounder_params` named only some of
+  its elements. The others now get their documented defaults there too.
+* The figure of `falsification_summary()` keeps room for its panels at ordinary sizes; the
+  four parameter panels had no height. Its subtitle explains the white and gray tiles.
+* `plot()` of a `power_analysis()` result no longer prints a `TableGrob` block, and its
+  labels are no longer cut off.
+* The progress message of `bound_ne()` gives the number of parameter sets the search
+  evaluates. It printed `n_grid^4` for every search.
+* `sensitivity_plot()` now draws the naive estimates, and `summary()` of a
+  `bound_ne()` result prints them (#66). Both looked them up under the wrong
+  names, so the lines and the numbers were left out without a message.
+* `sensitivity_plot()` now draws a band with a width for the searches that use
+  each parameter value once: `"lhs"` (the default) and `"sobol"` (#67). It drew a
+  jagged line of zero width, because it took the lowest and highest effect at each
+  exact value. It now groups neighboring values, at most 20 groups, and the
+  caption says so. Plots of a `"regular"` or `"adaptive"` search are unchanged.
+* `falsification_summary()` ranks no parameters when all have the same mean rate, as
+  they do for the default search with the default number of bins. A parameter is no longer listed as
+  both most and least constrained.
+* S7 property access now works under the declared R 4.1 minimum.
+
+## Documentation
+
+* The methods paper is cited as a manuscript in preparation, for bounds with a
+  misclassified mediator. `citation()`, the README and the help pages gave a 2025
+  journal article that does not exist. The DOI of Imbens and Manski (2004) in
+  `DESCRIPTION` pointed to another paper, as did three references for `heals_data`.
+* `?bound_ne` now states the default sensitivity region, the data requirements, the
+  definitions of the effects and the assumptions. `?simulate_dm_data` says that
+  `baseline_M` and `baseline_Y` are log-odds, not probabilities. `?heals_data` gives
+  the effects the data show and says that they are not suited to bounds.
+* Return values are described as S7 objects with their actual properties. The
+  bootstrap functions, `extract_falsified_region()` and the plot and summary methods
+  have examples, and internal functions no longer have help pages.
+* The Getting started article is rewritten and takes one simulated study from data to a
+  reported result. Two articles are new: how to choose a sensitivity region and report
+  the result, and what to do about `NA` bounds and warnings. A reference card is new too.
+* The Methodology and Identification mathematics articles are now one page. It adds the
+  effects on each scale, the assumptions about the error, the rule that decides which
+  error rates the data contradict, and the step from exposure probabilities to effects.
+* The grid search article and `?bound_ne` no longer advise rerunning `"lhs"` with a larger
+  `n_grid` as the check. It can agree with itself while the bounds are far too narrow; compare
+  it with a search that covers the edges.
+* The articles on the HEALS data and on the S7 classes are removed from the website. The
+  code that generates `heals_data` is in `data-raw/`.
+* The two worked examples use a second search that covers the edges of the sensitivity
+  region and say how many resamples the intervals rest on. In the gestational hypertension
+  example, and in `?gesthtn`, the sensitivity now starts at 0.30 instead of 0.50, because the
+  validation study it cites found 33.5% at one of its two sites. The direct effect is then no
+  longer above 1 in the whole region.
+* The website now has two parts: the released version at
+  <https://data-wise.github.io/medrobust/> and the development version under
+  [/dev/](https://data-wise.github.io/medrobust/dev/). Development functions used to
+  be shown under the released version number.
+* The `grid_method` and `use_adaptive_grid` help in `?bound_ne` now describes what
+  each search does. The bounds are an inner approximation that tends to widen as
+  `n_grid` grows, for every method including `"regular"`. `"lhs"` (the default)
+  evaluates `ceiling(n_grid^2)` points (2,500 at the default `n_grid = 50`) and no
+  corners, so with few points it can report much narrower bounds; `"adaptive"` never
+  evaluates fewer points than `"regular"`; `"sobol"`
+  is a Halton-type sequence, not a Sobol' sequence; `"binary"` does no binary search
+  and ignores `n_grid`; and on the exposure path `"auto"` runs `"adaptive"` by
+  default. Only the regular grid uses `parallel = TRUE`.
+
 # medrobust 0.4.4 (2026-09-25)
 
 ## Bug fixes
@@ -121,7 +316,8 @@
   `gesthtn` from the other side: the natural direct effect is robust to mild
   differential reporting but its Imbens–Manski interval covers the null once
   reporting accuracy is allowed to depend strongly on the outcome. See
-  `?nhanes_pa` and `vignette("nhanes_pa-bounds")`.
+  `?nhanes_pa` and the
+  [article](https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.html).
 
 # medrobust 0.3.0 (2026-06-14)
 
@@ -130,7 +326,8 @@
 * New example dataset `gesthtn`: a 5,000-row public-domain sample (NCHS Natality
   2021) illustrating partial-identification bounds for a differentially
   misclassified binary mediator (gestational hypertension on the birth
-  certificate). See `?gesthtn` and `vignette("gesthtn-bounds")`.
+  certificate). See `?gesthtn` and the
+  [article](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html).
 
 ## Robustness
 
@@ -222,7 +419,7 @@ adds confidence intervals for the partial-identification bounds.
 
 * Part of the mediationverse ecosystem for mediation analysis
 * Optionally integrates with medfit for naive estimates
-* See [Ecosystem Coordination](https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md) for guidelines
+* See the [ecosystem overview](https://data-wise.github.io/mediationverse/articles/ecosystem.html)
 
 ---
 
@@ -247,7 +444,6 @@ adds confidence intervals for the partial-identification bounds.
 
 * Comprehensive package documentation with roxygen2
 * Getting started vignette
-* Example datasets: `arsenic_synthetic` and `simulation_results`
 * S3 methods for clean output: `print.medrobust_bounds()` and `summary.medrobust_bounds()`
 
 ### Testing
@@ -258,5 +454,3 @@ adds confidence intervals for the partial-identification bounds.
 ### Notes
 
 * This is the initial development version
-* Core algorithms for testable implications and identification formulas require user implementation based on their Claude project "measurement error"
-* Placeholder implementations are marked with TODO comments

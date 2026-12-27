@@ -4,16 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## 📦 STATUS — v0.4.4 released (2026-09-25), CRAN-submit-ready
+## 📦 STATUS — 0.5.0 prepared on `dev`; v0.4.4 is the latest release
 
 > ⏸ **CRAN submission ON HOLD** until the associated manuscript is submitted (see `.STATUS` `blocked:`).
 
-`main` = tag `v0.4.4` (release PR #53, merge `6ef7b0e`). 0.4.4 supersedes 0.4.3: `grid_method = "adaptive"`
-could evaluate values outside the sensitivity region (#51, changes adaptive bounds), and BCa bootstrap
-results lost `z0`/`acceleration` (#52). 0.4.3 fixed zero-width bootstrap CIs (#47) and evaluation counts (#48).
-Pre-submit checks on the `v0.4.4` tag done 2026-09-25 (local tarball, win-builder ×3, r-hub): new-submission
-NOTE only; r-hub `macos-arm64` R-devel not run (r-hub setup, no R 4.7 arm64 repo). All in `cran-comments.md`
-on `dev`; it must reach `main` (docs-only PR) before `devtools::submit_cran()` from `main` once the hold lifts.
+`main` = tag `v0.4.4` (2026-09-25) until the 0.5.0 release PR is merged. 0.5.0 changes results: see "Results that
+change" and "Known limitations" at the top of `NEWS.md`. Pull requests: #59, #68, #69, #71 and #73 to #79.
+The pre-submit checks in `cran-comments.md` (local tarball, win-builder ×3, r-hub) must be run again on the `v0.5.0`
+tag before `devtools::submit_cran()`. After the release, give `dev` the version 0.5.0.9000, which the `/dev/` site needs.
 Acceptance unblocks **medsim**.
 Authoritative state lives in `.STATUS`.
 
@@ -85,7 +83,7 @@ devtools::test()
 | Type | Convention | Examples |
 |------|------------|----------|
 | Functions | snake_case | `bound_ne()`, `check_compatibility()` |
-| Internal | dot prefix for new helpers (most existing ones are unprefixed, marked `@keywords internal`) | `.imbens_manski_ci()`, `.endpoint_se_exposure()` |
+| Internal | dot prefix for new helpers (most existing ones are unprefixed, marked `@keywords internal`) | `.imbens_manski_ci()`, `.endpoint_se()` |
 | S7 Classes | snake_case | `medrobust_bounds`, `compatibility_test` |
 | Properties | snake_case (effect bounds keep their `NIE_`/`NDE_` prefix) | `@NIE_lower`, `@n_compatible` |
 
@@ -166,10 +164,11 @@ All defined in `R/s7-classes.R` with `package = "medrobust"`, so their S3 class 
   on Windows. `pkgdown.yaml` builds and deploys the site; `rhub.yaml` is manual (`workflow_dispatch`).
 - **Branch protection on `main`**: PR required, no force-push, no deletions; required check `ubuntu-latest (release)` with strict up-to-date, so a release PR may need `gh pr update-branch`
 - **Dependencies**: CRAN-only (S7, dplyr, ggplot2, stats, utils, rlang, parallel) — no `Remotes:` field needed
-- **Quarto caches**: `.quarto/` is gitignored (local build cache, untracked 2026-09-23). `vignettes/articles/_freeze/` is **tracked on purpose** — `_quarto.yml` sets `freeze: auto`, so the committed results are reused instead of re-executing articles. Never gitignore `_freeze/`.
+- **Quarto caches**: `.quarto/` is gitignored (local build cache, untracked 2026-09-23). `vignettes/articles/_freeze/` is tracked, but **the site build never uses it**: pkgdown renders the articles with `vignettes/` as the Quarto project root, so `vignettes/articles/_quarto.yml` (`freeze: auto`) and its `_freeze/` are ignored and every article re-executes on each deploy (verified 2026-09-26: `gesthtn-bounds` live CIs differed from its frozen ones with the source unchanged; the frozen introduction held pre-#47 zero-width CIs the live page never showed). Only a local `quarto render` from `vignettes/articles/` reads or writes `_freeze/`. So article code must be seeded (bootstrap CIs otherwise change every build) and fast enough to run in CI; refresh `_freeze/` when you render locally so it does not go stale.
 - **Agent-instruction files**: `CLAUDE.md` (source of truth) and `AGENTS.md` (a short pointer to `CLAUDE.md` for Codex — keep it a pointer, never copy content into it) both live at the root. Each is excluded twice: `.Rbuildignore` (keeps it out of the CRAN tarball) and the *pre-build* step in `.github/workflows/pkgdown.yaml`, which deletes **every root `.md` except README/NEWS/LICENSE/cran-comments** from the CI checkout (pkgdown publishes every root `.md`; no config exclude exists). New root planning docs are therefore kept off the site automatically, but still need an `.Rbuildignore` pattern.
 - **Articles are pkgdown-only** (`^vignettes$` in `.Rbuildignore`, no `VignetteBuilder`): never write `vignette("...")` in roxygen, examples, README or articles — it fails in an installed package. Link the site article (`https://data-wise.github.io/medrobust/articles/<name>.html`, `\url{}` in Rd) instead.
-- **Site deploy mirrors the build**: `clean: true` on the gh-pages deploy removes orphaned pages (deleted help topics, renamed articles). It depends on `development: mode: release` in `_pkgdown.yml`; switching back to `auto` would make dev versions build into `docs/dev/` only, and `clean: true` would then wipe the released site at the root.
+- **Two sites, one branch**: `pkgdown.yaml` publishes `main` at the site root and `dev` under `/dev/`, both on `gh-pages`. `scripts/build-site.R {root|dev}` builds one of them: it sets the pkgdown development mode, adds the development banner, and refuses a development version for the root. So `dev` must carry a `.9000` version between releases, and the version bump to a release happens on the way to `main`. Each deploy uses `clean: true` for its own part; the root deploy must keep `clean-exclude: /dev/`, or it deletes the development site. A workflow run uses the file of its own branch: `main` before 0.5.0 has the old workflow, which wipes `/dev/` when it runs.
+- **After the build**, `scripts/build-site.R` writes each article's `description:` into the page head and alt text for the example plots of the help pages (pkgdown does neither). It stops when an article has no description or a help page has another number of example plots than listed in its `example_alt`. Give each article a fixed `date:`, changed only with its content.
 
 ---
 
@@ -202,11 +201,11 @@ Ecosystem coordination managed in `~/projects/r-packages/mediation-planning/`:
 
 ## Key References
 
-- Tofighi (2025): Partial identification under differential misclassification (*Biostatistics*, in preparation)
+- Tofighi (2026): *A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator* (manuscript in preparation). Covers the mediator case only: do not cite it for exposure results; those are derived in the identification-math article
   - Manuscript source: `~/projects/research/measurement error/` (theory notes + `medrobust R package/` design notes)
 - Manski (2003): Partial identification of probability distributions
 - Carroll et al. (2006): Measurement error in nonlinear models
 
 ---
 
-**Last Updated**: 2026-09-25 (history: `git log -- CLAUDE.md`; project state: `.STATUS`)
+**Last Updated**: 2026-12-26 (history: `git log -- CLAUDE.md`; project state: `.STATUS`)

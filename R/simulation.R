@@ -398,7 +398,8 @@ power_analysis_legacy <- function(true_nie,
 #' @param labels Optional character vector of labels for each analysis.
 #'   If NULL, uses names from bounds_list.
 #'
-#' @return A data frame comparing the bounds, and optionally a plot.
+#' @return A data frame with one row per analysis: its label, the bounds of both
+#'   effects with their widths, and the falsified proportion.
 #'
 #' @examples
 #' \donttest{
@@ -422,7 +423,7 @@ power_analysis_legacy <- function(true_nie,
 #'   psi_sn_range = c(0.8, 1.5), psi_sp_range = c(0.8, 1.5)))))
 #'
 #' comparison <- compare_bounds(
-#'   list(conservative = bounds1, liberal = bounds2)
+#'   list(narrow_region = bounds1, wide_region = bounds2)
 #' )
 #' print(comparison)
 #' }

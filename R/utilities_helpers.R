@@ -36,6 +36,7 @@ expit <- function(x) {
 
 #' Validate Inputs
 #' @keywords internal
+#' @noRd
 validate_inputs <- function(data, exposure, mediator, outcome, confounders,
                            misclassified_variable, sensitivity_region, n_grid) {
 
@@ -54,7 +55,7 @@ validate_inputs <- function(data, exposure, mediator, outcome, confounders,
   # Check variables are binary (for now)
   check_binary <- function(var_name) {
     vals <- unique(data[[var_name]])
-    vals <- vals[!is.na(vals)]
+    vals <- vals[!is_missing(vals)]
     if (!all(vals %in% c(0, 1))) {
       stop("Variable '", var_name, "' must be binary (0/1). Found values: ",
            paste(vals, collapse = ", "))
@@ -67,7 +68,7 @@ validate_inputs <- function(data, exposure, mediator, outcome, confounders,
 
   # Check for missing values
   check_missing <- function(var_name) {
-    if (any(is.na(data[[var_name]]))) {
+    if (any(is_missing(data[[var_name]]))) {
       warning("Variable '", var_name, "' contains missing values. ",
               "These observations will be removed.")
     }
@@ -93,6 +94,7 @@ validate_inputs <- function(data, exposure, mediator, outcome, confounders,
 
 #' Validate Sensitivity Region
 #' @keywords internal
+#' @noRd
 validate_sensitivity_region <- function(sens_region) {
   # If it's a list, convert to S7 sensitivity_region object
   if (is.list(sens_region) && !inherits(sens_region, "S7_object")) {
@@ -154,6 +156,7 @@ validate_sensitivity_region <- function(sens_region) {
 
 #' Get Default Sensitivity Region
 #' @keywords internal
+#' @noRd
 get_default_sensitivity_region <- function() {
   list(
     sn0_range = c(0.70, 0.95),
@@ -165,6 +168,7 @@ get_default_sensitivity_region <- function() {
 
 #' Create Parameter Grid
 #' @keywords internal
+#' @noRd
 create_parameter_grid <- function(sens_region, n_grid) {
 
   # Handle both S7 objects and lists
@@ -197,6 +201,7 @@ create_parameter_grid <- function(sens_region, n_grid) {
 
 #' Prepare Data
 #' @keywords internal
+#' @noRd
 prepare_data <- function(data, exposure, mediator, outcome,
                         confounders, stratify_by) {
 
@@ -204,19 +209,71 @@ prepare_data <- function(data, exposure, mediator, outcome,
   keep_vars <- c(exposure, mediator, outcome, confounders, stratify_by)
   data <- data[, keep_vars, drop = FALSE]
 
+  # Ensure binary variables are 0/1. This comes first, so that a missing value
+  # stored as a factor level is removed too.
+  data <- binary_as_numeric(data, c(exposure, mediator, outcome))
+
   # Remove missing values
-  data <- na.omit(data)
+  na.omit(data)
+}
 
-  # Ensure binary variables are 0/1
-  data[[exposure]] <- as.numeric(data[[exposure]])
-  data[[mediator]] <- as.numeric(data[[mediator]])
-  data[[outcome]] <- as.numeric(data[[outcome]])
+#' Warn That Supplied Arguments Have No Effect
+#' @keywords internal
+#' @noRd
+warn_no_effect <- function(args, fun) {
+  if (length(args) == 0) return(invisible())
+  warning(paste0("'", args, "'", collapse = ", "),
+          if (length(args) == 1) " has" else " have", " no effect in ", fun, ".",
+          call. = FALSE)
+}
 
-  return(data)
+#' Missing Values, Including NaN and a Missing Factor Level
+#' @keywords internal
+#' @noRd
+is_missing <- function(x) is.na(x) | is.na(as.character(x))
+
+
+#' Store Binary Variables as the Numbers 0 and 1
+#'
+#' Accepts numeric, logical, character and factor variables. A factor is read by
+#' its labels: `as.numeric()` alone would give the level codes 1 and 2.
+#'
+#' @keywords internal
+#' @noRd
+binary_as_numeric <- function(data, vars) {
+  for (v in vars) {
+    x <- data[[v]]
+    if (is.factor(x)) x <- as.character(x)
+    if (!all(is.na(x) | x %in% c(0, 1))) {
+      stop("Variable '", v, "' must be binary (0/1). Found values: ",
+           paste(unique(x), collapse = ", "), call. = FALSE)
+    }
+    data[[v]] <- as.numeric(x)
+  }
+  data
+}
+
+#' Give the Model Variables Names That Cannot Clash
+#'
+#' The estimation code filters and groups by names such as \code{a}, \code{s} and
+#' \code{n}. A data column with one of these names would be used in their place.
+#'
+#' @return List with \code{data} (the model variables only) and their new names
+#' @keywords internal
+#' @noRd
+with_safe_names <- function(data, exposure, mediator, outcome, confounders) {
+  vars <- unique(c(exposure, mediator, outcome, confounders))
+  safe <- paste0(".medrobust_v", seq_along(vars))
+  data <- data[, vars, drop = FALSE]
+  names(data) <- safe
+  new <- function(x) if (length(x) == 0) NULL else safe[match(x, vars)]
+  list(data = data, exposure = new(exposure), mediator = new(mediator),
+       outcome = new(outcome), confounders = new(confounders))
 }
 
 #' Get Data Summary
 #' @keywords internal
+#' @noRd
 get_data_summary <- function(data, exposure, mediator, outcome, confounders) {
 
   n <- nrow(data)
@@ -248,6 +305,7 @@ get_data_summary <- function(data, exposure, mediator, outcome, confounders) {
 
 #' Check Data Quality
 #' @keywords internal
+#' @noRd
 check_data_quality <- function(data, exposure, mediator, outcome, verbose) {
 
   # Check for sparse cells
@@ -274,56 +332,57 @@ check_data_quality <- function(data, exposure, mediator, outcome, verbose) {
 }
 
 #' Compute Naive Effects
+#'
+#' @description
+#' Natural effects of an analysis that ignores misclassification. They are
+#' computed by g-computation, on the same scale and with the same definitions as
+#' the bounds: a logistic model for the mediator, and one for the outcome with an
+#' exposure-by-mediator interaction, averaged over the observed confounders.
+#'
+#' @return List with elements nie and nde
 #' @keywords internal
+#' @noRd
 compute_naive_effects <- function(data, exposure, mediator, outcome,
                                  confounders, effect_scale) {
 
-  # Fit mediator model
-  if (is.null(confounders) || length(confounders) == 0) {
-    med_formula <- as.formula(paste(mediator, "~", exposure))
-  } else {
-    med_formula <- as.formula(paste(mediator, "~", exposure, "+",
-                                   paste(confounders, collapse = " + ")))
+  fit <- function(response, terms) {
+    glm(as.formula(paste(response, "~", paste(terms, collapse = " + "))),
+        data = data, family = binomial(link = "logit"))
   }
+  main <- c(exposure, mediator, confounders)
+  med_model <- fit(mediator, c(exposure, confounders))
+  out_model <- fit(outcome, c(main, paste0(exposure, ":", mediator)))
+  # Without variation in the exposure there is no effect to estimate
+  if (is.na(coef(med_model)[2])) return(list(nie = NA_real_, nde = NA_real_))
+  # An empty exposure-by-mediator cell leaves no interaction, the last coefficient,
+  # to estimate. Other missing coefficients are redundant confounders, which do no harm.
+  if (is.na(rev(coef(out_model))[1])) out_model <- fit(outcome, main)
 
-  med_model <- glm(med_formula, data = data, family = binomial(link = "logit"))
-
-  # Fit outcome model
-  if (is.null(confounders) || length(confounders) == 0) {
-    out_formula <- as.formula(paste(outcome, "~", exposure, "+", mediator))
-  } else {
-    out_formula <- as.formula(paste(outcome, "~", exposure, "+", mediator, "+",
-                                   paste(confounders, collapse = " + ")))
+  data <- data[stats::complete.cases(data[main]), , drop = FALSE]
+  prob <- function(model, ...) {
+    stats::predict(model, newdata = replace(data, names(c(...)), as.list(c(...))),
+                   type = "response")
   }
+  # E[Y(a, M(a_med))]
+  mean_outcome <- function(a, a_med) {
+    p_m <- prob(med_model, stats::setNames(a_med, exposure))
+    y <- function(m) prob(out_model, stats::setNames(c(a, m), c(exposure, mediator)))
+    mean(p_m * y(1) + (1 - p_m) * y(0))
+  }
+  e11 <- mean_outcome(1, 1)
+  e10 <- mean_outcome(1, 0)
+  e00 <- mean_outcome(0, 0)
 
-  out_model <- glm(out_formula, data = data, family = binomial(link = "logit"))
-
-  # Extract coefficients
-  beta_am <- coef(med_model)[exposure]
-  theta_ay <- coef(out_model)[exposure]
-  theta_my <- coef(out_model)[mediator]
-
-  # Compute effects on log-odds scale
-  nie_logodds <- beta_am * theta_my
-  nde_logodds <- theta_ay
-
-  # Convert to requested scale
+  if (effect_scale == "RD") {
+    return(list(nie = e11 - e10, nde = e10 - e00))
+  }
   if (effect_scale == "OR") {
-    nie <- exp(nie_logodds)
-    nde <- exp(nde_logodds)
-  } else if (effect_scale == "RR") {
-    # Approximate conversion (exact would require more computation)
-    nie <- exp(nie_logodds)
-    nde <- exp(nde_logodds)
-    warning("RR scale approximated as OR for naive estimates")
-  } else if (effect_scale == "RD") {
-    # Would require g-computation, not implemented for naive
-    nie <- nie_logodds
-    nde <- nde_logodds
-    warning("RD scale not implemented for naive estimates, returning log-odds")
+    odds <- function(p) p / (1 - p)
+    e11 <- odds(e11)
+    e10 <- odds(e10)
+    e00 <- odds(e00)
   }
-
-  return(list(nie = nie, nde = nde))
+  list(nie = e11 / e10, nde = e10 / e00)
 }
 
 
@@ -344,6 +403,7 @@ compute_naive_effects <- function(data, exposure, mediator, outcome,
 #'
 #' @return List with elements nie and nde
 #' @keywords internal
+#' @noRd
 compute_effects_from_params <- function(solved_params,
                                        data,
                                        C_names,
@@ -461,6 +521,7 @@ compute_effects_from_params <- function(solved_params,
 #'
 #' @return List with elements nie and nde
 #' @keywords internal
+#' @noRd
 compute_effects_from_joint_probs <- function(P_true_list,
                                             data,
                                             C_names,
@@ -598,6 +659,7 @@ compute_effects_from_joint_probs <- function(P_true_list,
 #'
 #' @return Total causal effect
 #' @keywords internal
+#' @noRd
 compute_tce <- function(nie, nde, effect_scale = "OR") {
 
   if (effect_scale %in% c("OR", "RR")) {
@@ -625,6 +687,7 @@ compute_tce <- function(nie, nde, effect_scale = "OR") {
 #'
 #' @return Proportion mediated (PM)
 #' @keywords internal
+#' @noRd
 compute_proportion_mediated <- function(nie, nde, effect_scale = "OR") {
 
   tce <- compute_tce(nie, nde, effect_scale)
@@ -672,6 +735,7 @@ compute_proportion_mediated <- function(nie, nde, effect_scale = "OR") {
 #'
 #' @return Converted effect estimate
 #' @keywords internal
+#' @noRd
 convert_effect_scale <- function(effect,
                                  from_scale = "OR",
                                  to_scale = "RR",

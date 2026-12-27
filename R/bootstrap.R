@@ -25,7 +25,8 @@ compute_bootstrap_ci <- function(data,
                                  n_cores,
                                  verbose,
                                  grid_method = "lhs",
-                                 bootstrap_method = "percentile") {
+                                 bootstrap_method = "percentile",
+                                 min_cell_size = 5L) {
 
   n <- nrow(data)
   alpha <- 1 - confidence_level
@@ -50,7 +51,7 @@ compute_bootstrap_ci <- function(data,
 
     # Compute bounds on bootstrap sample
     tryCatch({
-      boot_bounds <- bound_ne(
+      boot_bounds <- suppressWarnings(bound_ne(
         data = boot_data,
         exposure = exposure,
         mediator = mediator,
@@ -63,8 +64,9 @@ compute_bootstrap_ci <- function(data,
         grid_method = grid_method,  # Use same method as main analysis
         bootstrap = FALSE,  # Don't bootstrap the bootstrap
         parallel = FALSE,   # Avoid nested parallelization
-        verbose = FALSE     # Suppress output
-      )
+        verbose = FALSE,    # Suppress output
+        min_cell_size = min_cell_size
+      ), classes = "medrobust_untested")  # counted in n_failed
 
       return(c(
         nie_lower = boot_bounds@NIE_lower,
@@ -94,7 +96,7 @@ compute_bootstrap_ci <- function(data,
                            c("data", "exposure", "mediator", "outcome",
                              "confounders", "misclassified_variable",
                              "sensitivity_region", "n_grid", "effect_scale",
-                             "grid_method", "boot_iteration"),
+                             "grid_method", "min_cell_size", "boot_iteration"),
                            envir = environment())
 
     # Load required packages on workers (including medrobust)
@@ -175,7 +177,8 @@ compute_bootstrap_ci <- function(data,
       n_grid = n_grid,
       effect_scale = effect_scale,
       grid_method = grid_method,
-      verbose = verbose
+      verbose = verbose,
+      min_cell_size = min_cell_size
     )
 
   } else {
@@ -252,9 +255,11 @@ compute_bootstrap_ci <- function(data,
 #' @param effect_scale Effect scale ("OR", "RR", or "RD")
 #' @param grid_method Grid search method
 #' @param verbose Logical for verbose output
+#' @param min_cell_size Smallest number of rows for a cell to be tested
 #'
 #' @return List with BCa confidence intervals
 #' @keywords internal
+#' @noRd
 compute_bca_ci <- function(boot_estimates,
                           confidence_level,
                           data,
@@ -267,7 +272,8 @@ compute_bca_ci <- function(boot_estimates,
                           n_grid,
                           effect_scale,
                           grid_method = "lhs",
-                          verbose) {
+                          verbose,
+                          min_cell_size = 5L) {
 
   alpha <- 1 - confidence_level
   n <- nrow(data)
@@ -289,7 +295,8 @@ compute_bca_ci <- function(boot_estimates,
     effect_scale = effect_scale,
     grid_method = grid_method,
     bootstrap = FALSE,
-    verbose = FALSE
+    verbose = FALSE,
+    min_cell_size = min_cell_size
   )
 
   theta_hat <- c(
@@ -330,7 +337,7 @@ compute_bca_ci <- function(boot_estimates,
     jack_data <- data[-jackknife_indices[i], ]
 
     tryCatch({
-      jack_bounds <- bound_ne(
+      jack_bounds <- suppressWarnings(bound_ne(
         data = jack_data,
         exposure = exposure,
         mediator = mediator,
@@ -342,8 +349,9 @@ compute_bca_ci <- function(boot_estimates,
         effect_scale = effect_scale,
         grid_method = grid_method,
         bootstrap = FALSE,
-        verbose = FALSE
-      )
+        verbose = FALSE,
+        min_cell_size = min_cell_size
+      ), classes = "medrobust_untested")
 
       jack_estimates[i, ] <- c(
         jack_bounds@NIE_lower,
@@ -431,9 +439,12 @@ compute_bca_ci <- function(boot_estimates,
 #' bootstrap distribution.
 #'
 #' @param bootstrap_results The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-#'   \code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}
+#'   \code{bootstrap = TRUE}
 #'
-#' @return Named vector of standard errors
+#' @return Named numeric vector with \code{nie_lower_se}, \code{nie_upper_se},
+#'   \code{nde_lower_se} and \code{nde_upper_se}: the standard deviations of the bootstrap
+#'   replicates of each bound
+#' @example man/examples/bootstrap.R
 #' @export
 compute_bound_se <- function(bootstrap_results) {
 
@@ -458,10 +469,13 @@ compute_bound_se <- function(bootstrap_results) {
 #' Compute the mean, median, and range of bound widths from bootstrap samples.
 #'
 #' @param bootstrap_results The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-#'   \code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}
+#'   \code{bootstrap = TRUE}
 #' @param effect Character string: "NIE" or "NDE"
 #'
-#' @return List with width statistics
+#' @return List with \code{mean_width}, \code{median_width}, \code{sd_width}, \code{min_width},
+#'   \code{max_width}, \code{iqr_width} and \code{quantiles} (25\%, 50\% and 75\%) of the width of
+#'   the bounds over the replicates
+#' @example man/examples/bootstrap.R
 #' @export
 bootstrap_width_summary <- function(bootstrap_results, effect = "NIE") {
 
@@ -504,11 +518,12 @@ bootstrap_width_summary <- function(bootstrap_results, effect = "NIE") {
 #' Visualize the bootstrap distribution of bounds.
 #'
 #' @param bootstrap_results The \code{bootstrap_results} property of a \code{\link{bound_ne}} fit with
-#'   \code{bootstrap = TRUE}, or the list returned by \code{compute_bootstrap_ci()}
+#'   \code{bootstrap = TRUE}
 #' @param effect Character string: "NIE" or "NDE"
-#' @param original_bounds Original bound estimates (optional)
+#' @param original_bounds The \code{\link{bound_ne}} fit, to mark its bounds (optional)
 #'
 #' @return ggplot2 object
+#' @example man/examples/bootstrap.R
 #' @export
 plot_bootstrap_distribution <- function(bootstrap_results,
                                        effect = "NIE",
@@ -565,9 +580,9 @@ plot_bootstrap_distribution <- function(bootstrap_results,
   if (!is.null(original_bounds)) {
     p <- p +
       ggplot2::geom_vline(xintercept = orig_lower,
-                         linetype = "dashed", color = "darkblue", size = 1) +
+                         linetype = "dashed", color = "darkblue", linewidth = 1) +
       ggplot2::geom_vline(xintercept = orig_upper,
-                         linetype = "dashed", color = "darkred", size = 1)
+                         linetype = "dashed", color = "darkred", linewidth = 1)
   }
 
   return(p)

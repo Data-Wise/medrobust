@@ -1,7 +1,7 @@
 #' Bounds for Exposure Misclassification
 #'
 #' @description
-#' Internal function implementing Algorithm 5.1 from the paper for
+#' Internal function computing the bounds for
 #' differential misclassification of the exposure.
 #'
 #' @inheritParams bound_ne
@@ -81,20 +81,6 @@ bound_ne_exposure <- function(data,
     combinations$sn_y <- ifelse(combinations$y == 1, sn1, sn0)
     combinations$sp_y <- ifelse(combinations$y == 1, sp1, sp0)
     combinations$denom <- combinations$sn_y + combinations$sp_y - 1
-
-    # Vectorized stratum size check
-    size_check <- vapply(seq_len(nrow(combinations)), function(i) {
-      size_row <- stratum_sizes[
-        stratum_sizes[[M_name]] == combinations$m[i] &
-        stratum_sizes[[Y_name]] == combinations$y[i] &
-        stratum_sizes$stratum_id == combinations$s[i], ]
-      nrow(size_row) > 0 && size_row$n[1] >= 5
-    }, logical(1))
-
-    # Early termination if any stratum too small
-    if (!all(size_check)) {
-      return(NULL)
-    }
 
     # Vectorized probability lookup (fastest approach using direct indexing)
     keys_1 <- paste0("m", combinations$m, "_y", combinations$y, "_s",

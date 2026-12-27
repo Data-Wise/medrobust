@@ -18,3 +18,18 @@ Extract the parameter sets that the grid search evaluated and the data
 falsified. Works for every \code{grid_method}, because \code{\link{bound_ne}}
 records each evaluated set with its verdict.
 }
+\examples{
+\donttest{
+bounds <- bound_ne(
+  data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
+  confounders = "C1", misclassified_variable = "mediator",
+  sensitivity_region = sensitivity_region(
+    sn0_range = c(0.50, 0.90), sp0_range = c(0.80, 0.99),
+    psi_sn_range = c(1, 3), psi_sp_range = c(1, 1)
+  ),
+  n_grid = 10, verbose = FALSE
+)
+falsified <- extract_falsified_region(bounds)
+summary(falsified)  # the falsified sets have low specificity
+}
+}

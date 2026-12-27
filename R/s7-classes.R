@@ -6,6 +6,7 @@
 #'
 #' @name s7-classes
 #' @keywords internal
+#' @noRd
 NULL
 
 #' @importFrom S7 new_class new_property class_numeric class_character class_integer class_list class_data.frame class_logical class_call class_any
@@ -22,6 +23,7 @@ NULL
 #' misclassification analysis.
 #'
 #' @keywords internal
+#' @noRd
 .sensitivity_region_class <- new_class(
   name = "sensitivity_region",
   package = "medrobust",
@@ -83,10 +85,13 @@ NULL
 #' Constructor for sensitivity_region S7 objects. Issues a warning if the
 #' region may be non-informative (Sn + Sp <= 1).
 #'
-#' @param sn0_range Numeric vector of length 2: [min, max] for baseline sensitivity
-#' @param sp0_range Numeric vector of length 2: [min, max] for baseline specificity
-#' @param psi_sn_range Numeric vector of length 2: [min, max] for sensitivity OR
-#' @param psi_sp_range Numeric vector of length 2: [min, max] for specificity OR
+#' @param sn0_range,sp0_range Numeric vectors of length 2, c(min, max), for baseline
+#'   sensitivity and specificity (when Y=0). Both values must lie in [0, 1], with min
+#'   less than max; to fix a value, use a very narrow range.
+#' @param psi_sn_range,psi_sp_range Numeric vectors of length 2, c(min, max), for the
+#'   odds ratios that make sensitivity and specificity depend on Y. Both must be
+#'   positive; min and max may be equal, and \code{c(1, 1)} means no dependence on Y.
+#'   \code{\link{bound_ne}} defines them.
 #'
 #' @return A sensitivity_region S7 object
 #' @examples
@@ -196,17 +201,22 @@ bootstrap_results <- new_class(
 #' @param compatible_sets Data frame of parameter sets compatible with data
 #' @param n_compatible Number of compatible parameter sets
 #' @param n_evaluated Total number of parameter sets evaluated
-#' @param falsified_proportion Proportion of parameter space falsified
+#' @param falsified_proportion Proportion of parameter space falsified;
+#'   \code{NA} when no parameter set was tested
 #' @param effect_scale Character: "OR", "RR", or "RD"
 #' @param misclassified_variable Character: "exposure" or "mediator"
 #' @param sensitivity_region Sensitivity region specification
-#' @param naive_estimates List of naive effect estimates
+#' @param naive_estimates List with the naive estimates \code{nie} and \code{nde}:
+#'   the natural effects, on \code{effect_scale}, of an analysis that ignores misclassification
+#' @param analytic_ci Result of \code{\link{bound_ci}} (if computed)
+#' @param reason \code{NULL}, or why there are no bounds; see \code{\link{bound_ne}}
 #' @param bootstrap_results Bootstrap inference results (if computed)
 #' @param data_summary Summary statistics from the data
 #' @param evaluated_sets Data frame of every parameter set the grid search
 #'   evaluated (\code{sn0}, \code{sp0}, \code{psi_sn}, \code{psi_sp}) with a
 #'   logical \code{compatible} column; \code{NULL} when no search ran
 #' @param call The function call that created this object
+#' @param min_cell_size Smallest number of rows for a cell to be tested
 #'
 #' @return An S7 object of class \code{medrobust_bounds} containing the partial
 #'   identification bounds for the natural direct and indirect effects, the
@@ -256,7 +266,7 @@ medrobust_bounds <- new_class(
     falsified_proportion = new_property(
       class = class_numeric,
       validator = function(value) {
-        if (value < 0 || value > 1) {
+        if (isTRUE(value < 0 || value > 1)) {
           "falsified_proportion must be in [0, 1]"
         }
       }
@@ -297,7 +307,8 @@ medrobust_bounds <- new_class(
     ),
     data_summary = new_property(class = class_list, default = NULL),
     evaluated_sets = new_property(class = class_any, default = NULL),
-    call = new_property(class = class_any, default = NULL)
+    call = new_property(class = class_any, default = NULL),
+    min_cell_size = new_property(class = class_integer, default = 5L)
   ),
   validator = function(self) {
     # Validate bound ordering. NA bounds are permitted: the graceful infeasible
@@ -323,7 +334,8 @@ medrobust_bounds <- new_class(
 #' S7 class for storing results of compatibility tests for specific
 #' misclassification parameter values.
 #'
-#' @param compatible Logical indicating if parameters are compatible with data
+#' @param compatible Logical indicating if parameters are compatible with data;
+#'   \code{NA} when some cells were not tested and no tested cell violates a constraint
 #' @param psi List of misclassification parameters tested
 #' @param sn1 Sensitivity when Y=1 (implied from psi)
 #' @param sp1 Specificity when Y=1 (implied from psi)
@@ -336,7 +348,9 @@ medrobust_bounds <- new_class(
 #' @param stratum_details List with stratum-specific details, or \code{NULL} when
 #'   they were not requested or the test exited before any stratum was checked
 #' @param misclassified_variable Character: "exposure" or "mediator"
-#' @param reason Character describing reason for incompatibility (if any)
+#' @param reason Character describing reason for incompatibility, or for a missing
+#'   verdict (if any)
+#' @param n_untested_cells Number of cells with too few rows to be tested
 #'
 #' @return An S7 object of class \code{compatibility_test} holding the outcome of the
 #'   data-compatibility (falsification) test, including the satisfied and
@@ -396,7 +410,8 @@ compatibility_test <- new_class(
     reason = new_property(
       class = class_any,
       default = NULL
-    )
+    ),
+    n_untested_cells = new_property(class = class_integer, default = 0L)
   ),
   validator = function(self) {
     if (self@n_constraints_satisfied + self@n_constraints_violated !=
@@ -418,6 +433,7 @@ compatibility_test <- new_class(
 #' regions of the sensitivity space are empirically ruled out.
 #'
 #' @keywords internal
+#' @noRd
 .falsification_summary_class <- new_class(
   name = "falsification_summary",
   package = "medrobust",
@@ -562,19 +578,17 @@ simulated_dm_data <- new_class(
 #' Power Analysis Result Class
 #'
 #' @description
-#' S7 class for storing power analysis results for partial identification bounds.
+#' S7 class for the result of \code{\link{power_analysis}}.
 #'
-#' @param power_curve Data frame with power and width by sample size
+#' @param power_curve Data frame with one row per sample size; see
+#'   \code{\link{power_analysis}} for the columns
 #' @param true_effect True effect value used in simulations
-#' @param target_power Target power level for sample size recommendations
-#' @param target_width Target bound width for sample size recommendations
-#' @param recommended_n_power Recommended sample size to achieve target power
-#' @param recommended_n_width Recommended sample size to achieve target width
+#' @param target_width Target bound width, or \code{NULL}
+#' @param recommended_n_width Smallest sample size whose median width meets the target
 #' @param simulation_params List of simulation parameters used
 #'
-#' @return An S7 object of class \code{power_analysis_result} holding the power and
-#'   bound-width curves across sample sizes and the recommended sample sizes for
-#'   the target power and width.
+#' @return An S7 object of class \code{power_analysis_result} holding the
+#'   simulated behavior of the bounds at each sample size.
 #' @usage NULL
 #' @export
 power_analysis_result <- new_class(
@@ -584,7 +598,7 @@ power_analysis_result <- new_class(
     power_curve = new_property(
       class = class_data.frame,
       validator = function(value) {
-        required_cols <- c("n", "power", "coverage", "mean_width", "median_width")
+        required_cols <- c("n", "excludes_null", "coverage", "mean_width", "median_width")
         missing <- setdiff(required_cols, names(value))
         if (length(missing) > 0) {
           paste("power_curve must have columns:", paste(required_cols, collapse = ", "))
@@ -592,14 +606,6 @@ power_analysis_result <- new_class(
       }
     ),
     true_effect = new_property(class = class_numeric),
-    target_power = new_property(
-      class = class_numeric,
-      validator = function(value) {
-        if (value <= 0 || value >= 1) {
-          "target_power must be in (0, 1)"
-        }
-      }
-    ),
     target_width = new_property(
       class = class_any,
       default = NULL,
@@ -609,7 +615,6 @@ power_analysis_result <- new_class(
         }
       }
     ),
-    recommended_n_power = new_property(class = class_integer, default = NA_integer_),
     recommended_n_width = new_property(class = class_integer, default = NA_integer_),
     simulation_params = new_property(
       class = class_list,
@@ -623,8 +628,8 @@ power_analysis_result <- new_class(
     )
   ),
   validator = function(self) {
-    if (any(self@power_curve$power < 0 | self@power_curve$power > 1, na.rm = TRUE)) {
-      "power values must be in [0, 1]"
+    if (any(self@power_curve$excludes_null < 0 | self@power_curve$excludes_null > 1, na.rm = TRUE)) {
+      "excludes_null values must be in [0, 1]"
     } else if (any(self@power_curve$coverage < 0 | self@power_curve$coverage > 1, na.rm = TRUE)) {
       "coverage values must be in [0, 1]"
     } else if (any(self@power_curve$mean_width < 0, na.rm = TRUE)) {

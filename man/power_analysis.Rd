@@ -2,17 +2,17 @@
 % Please edit documentation in R/power_analysis.R
 \name{power_analysis}
 \alias{power_analysis}
-\title{Power Analysis for Partial Identification Bounds}
+\title{Simulate the Bounds for Different Sample Sizes}
 \usage{
 power_analysis(
   true_params,
   dm_params,
   sensitivity_region,
   misclass_type = c("exposure", "mediator"),
-  sample_sizes = seq(100, 1000, by = 100),
+  sample_sizes = seq(500, 2500, by = 500),
   target_width = NULL,
-  target_power = 0.8,
-  alpha = 0.05,
+  target_power = NULL,
+  alpha = NULL,
   effect = c("NIE", "NDE"),
   n_sim = 100,
   n_grid = 30,
@@ -33,17 +33,18 @@ power_analysis(
 \item{misclass_type}{Character string. "exposure" or "mediator"}
 
 \item{sample_sizes}{Integer vector. Sample sizes to evaluate. Default is
-seq(100, 1000, by = 100).}
+\code{seq(500, 2500, by = 500)}. In small samples many simulated data sets have a
+cell with fewer than 5 rows and give no bounds; see the section on confounders in
+\code{\link{bound_ne}}.}
 
-\item{target_width}{Numeric. Target bound width. If specified, finds minimum
-sample size to achieve this width with high probability. Default is NULL.}
+\item{target_width}{Numeric. Target bound width. If specified, finds the smallest
+of \code{sample_sizes} at which the median width is at most this. Default is NULL.}
 
-\item{target_power}{Numeric. Target power for rejecting null. Default is 0.80.}
+\item{target_power, alpha}{Deprecated. They have no effect; setting either gives a
+warning.}
 
-\item{alpha}{Numeric. Significance level. Default is 0.05.}
-
-\item{effect}{Character string. Which effect to power for: "NIE" or "NDE".
-Default is "NIE".}
+\item{effect}{Character string. Which effect to report: "NIE" or "NDE", on the
+odds ratio scale. Default is "NIE".}
 
 \item{n_sim}{Integer. Number of simulation replicates per sample size.
 Default is 100.}
@@ -62,26 +63,33 @@ Default is 100.}
 }
 \value{
 An S7 object of class \code{power_analysis_result} containing:
-  \item{power_curve}{Data frame with power by sample size}
+  \item{power_curve}{Data frame with one row per sample size: \code{n};
+    \code{n_usable}, the number of the \code{n_sim} samples that gave bounds (the
+    others had a cell with too few rows, or falsified every parameter set);
+    and, over the usable samples, \code{excludes_null}, the share whose bounds do not
+    contain 1; \code{coverage}, the share whose bounds contain the true effect;
+    \code{mean_width}, \code{median_width} and \code{sd_width}; and
+    \code{mean_lower} and \code{mean_upper}}
   \item{true_effect}{True effect value}
-  \item{target_power}{Target power level}
   \item{target_width}{Target bound width (if specified)}
-  \item{recommended_n_power}{Recommended sample size for target power}
-  \item{recommended_n_width}{Recommended sample size for target width}
+  \item{recommended_n_width}{Smallest sample size whose median width meets the target}
   \item{simulation_params}{Parameters used for simulation}
 }
 \description{
-Conducts simulation-based power analysis to determine the sample size
-needed to achieve a target bound width or to rule out the null hypothesis
-with high probability.
+Simulates data sets of several sizes, computes the bounds in each, and reports how
+wide they are and how often they exclude no effect. Use it to see what bound
+width to expect when planning a study.
+
+\strong{This is not a power calculation.} The share \code{excludes_null} counts
+samples whose estimated bounds do not contain 1. The bounds make no allowance for
+sampling error, so there is no significance level: the share can be high even
+when the true effect is 1. Do not choose a sample size from it.
 }
 \examples{
-# A power analysis runs many bootstrap-bound replications across several
-# sample sizes, so it is computationally intensive; it is wrapped in
-# \dontrun{} to keep checks fast. Reduce sample_sizes / n_sim to run quickly.
-\dontrun{
-# Power analysis for exposure DM with moderate effects
-power_result <- power_analysis(
+\donttest{
+# Exposure misclassification with moderate effects. Very few samples and a coarse
+# search, to run quickly; use n_sim = 100 or more and a larger n_grid.
+result <- power_analysis(
   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
   sensitivity_region = list(
@@ -91,14 +99,13 @@ power_result <- power_analysis(
     psi_sp_range = c(1.0, 1.0)
   ),
   misclass_type = "exposure",
-  sample_sizes = c(200, 400, 600, 800, 1000),
+  sample_sizes = c(500, 1000),
   target_width = 0.3,
-  target_power = 0.80,
-  n_sim = 100
+  n_sim = 5, n_grid = 10, parallel = FALSE, verbose = FALSE
 )
 
-print(power_result)
-plot(power_result)
+print(result)
+plot(result)
 }
 
 }

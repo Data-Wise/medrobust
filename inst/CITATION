@@ -4,17 +4,16 @@ bibentry(
   bibtype  = "Manual",
   title    = "medrobust: Robust Causal Mediation Analysis Under Differential Misclassification",
   author   = person("Davood", "Tofighi"),
-  year     = 2025,
+  year     = 2026,
   note     = sprintf("R package version %s", meta$Version),
   url      = "https://github.com/data-wise/medrobust"
 )
 
 bibentry(
-  bibtype  = "Article",
-  title    = "Partial Identification of Causal Mediation Effects Under Differential Misclassification",
+  bibtype  = "Unpublished",
+  header   = "For bounds with a misclassified mediator, also cite:",
+  title    = "A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator",
   author   = person("Davood", "Tofighi"),
-  journal  = "Biostatistics",
-  year     = 2025,
-  volume   = "XX",
-  pages    = "XXX--XXX"
+  year     = 2026,
+  note     = "Manuscript in preparation"
 )

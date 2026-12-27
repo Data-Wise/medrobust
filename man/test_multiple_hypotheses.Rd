@@ -2,7 +2,7 @@
 % Please edit documentation in R/falsification_summary.R
 \name{test_multiple_hypotheses}
 \alias{test_multiple_hypotheses}
-\title{Test Multiple Hypotheses}
+\title{Check Several Parameter Sets}
 \usage{
 test_multiple_hypotheses(
   data,
@@ -32,10 +32,15 @@ entries are labeled \code{H1}, \code{H2}, ... by position.}
 \item{misclassified_variable}{Character string}
 }
 \value{
-Data frame with test results for each hypothesis
+Data frame with test results for each hypothesis. \code{compatible} is
+  \code{NA} when no tested cell violates a constraint but \code{n_untested} cells have
+  too few rows to be tested; see \code{\link{check_compatibility}}.
 }
 \description{
-Test multiple hypotheses about misclassification parameters simultaneously.
+Calls \code{\link{check_compatibility}} for each of several sets of misclassification
+parameters. Despite its name this is not a statistical test: it gives a verdict for
+each set, with no p-value and no control of error rates. A cell needs at least 5 rows
+to be tested; use \code{\link{check_compatibility}} to change that limit.
 }
 \examples{
 sim <- simulate_dm_data(
@@ -45,7 +50,7 @@ sim <- simulate_dm_data(
   misclass_type = "mediator", confounders = 1, seed = 1
 )
 
-# psi_list must be named: the names label the rows of the result
+# The names label the rows of the result
 test_multiple_hypotheses(
   data = sim@observed, exposure = "A", mediator = "M_star", outcome = "Y",
   confounders = "C1", misclassified_variable = "mediator",

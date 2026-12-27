@@ -103,8 +103,8 @@ latin_hypercube_search <- function(sensitivity_region, evaluate_func,
 #' Sobol Sequence Grid Search
 #'
 #' @description
-#' Low-discrepancy quasi-random sequence that provides better coverage
-#' than random sampling and LHS for high-dimensional spaces.
+#' Evaluates a Halton sequence from \code{generate_sobol_sequence()} (not a
+#' Sobol' sequence). Deterministic.
 #'
 #' @keywords internal
 #' @noRd
@@ -133,8 +133,6 @@ sobol_sequence_search <- function(sensitivity_region, evaluate_func,
     cat("Samples:", n_samples, "\n")
   }
 
-  # Generate Sobol sequence (simple implementation)
-  # For production, use randtoolbox::sobol()
   sobol_design <- generate_sobol_sequence(n_samples, d = 4)
 
   # Scale to parameter ranges
@@ -175,19 +173,19 @@ sobol_sequence_search <- function(sensitivity_region, evaluate_func,
 #' Simple Sobol Sequence Generator
 #'
 #' @description
-#' Generates a simple Sobol-like low-discrepancy sequence.
-#' For production use, consider randtoolbox::sobol() for true Sobol.
+#' Despite the name, a Halton sequence: the van der Corput sequence in a different
+#' prime base for each dimension. Bases with a common factor (3 and 6, 4 and 6)
+#' link their columns, and parts of the region are then never reached.
 #'
 #' @keywords internal
 #' @noRd
 generate_sobol_sequence <- function(n, d) {
-  # Simple van der Corput-like sequence for each dimension
-  # This is a simplified version; true Sobol uses direction numbers
-
+  bases <- c(2, 3, 5, 7)
+  stopifnot(d <= length(bases))
   result <- matrix(0, nrow = n, ncol = d)
 
   for (dim in 1:d) {
-    base <- 2 + dim  # Use different base for each dimension
+    base <- bases[dim]
     for (i in 1:n) {
       # Van der Corput sequence
       num <- i
@@ -207,9 +205,10 @@ generate_sobol_sequence <- function(n, d) {
 #' Binary Search for Bound Edges
 #'
 #' @description
-#' For each parameter, performs binary search to find the exact boundary
-#' between compatible and incompatible regions. Very efficient when
-#' compatibility is monotonic in parameters.
+#' Despite the name, no binary search: evaluates the 16 corners, then a
+#' 50-point LHS if none or all are compatible, otherwise 10,000 random points
+#' with Beta(0.5, 0.5) coordinates (concentrated near the edges). Uses the
+#' session RNG; \code{precision} is unused.
 #'
 #' @keywords internal
 #' @noRd

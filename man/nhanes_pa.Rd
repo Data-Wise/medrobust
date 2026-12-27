@@ -46,8 +46,8 @@ laboratory-measured systemic inflammation (hs-CRP), is by contrast measured
 \code{\link{gesthtn}} (which misclassifies the \emph{mediator}), completing the
 mediator/exposure symmetry of the package's worked examples.
 }
-\details{
-## Source data
+\section{Source data}{
+
 Pooled NHANES 2015--2016 (\code{_I}) and 2017--2018 (\code{_J}) cycles, adults
 aged 20 and older, restricted to complete cases on the six modeled binaries.
 Unlike \code{\link{gesthtn}} (a fixed-seed random sample drawn from millions of
@@ -61,8 +61,10 @@ differential-sensitivity sweep. Variables were derived from the PAQ
 (physical-activity questionnaire), HSCRP (high-sensitivity C-reactive protein),
 MCQ (medical conditions), DEMO (demographics), and BMX (body measures) files;
 see \code{system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")}.
+}
 
-## Misclassification
+\section{Misclassification}{
+
 The misclassified variable here is a \strong{self-reported exposure} in a
 \emph{cross-sectional} survey, so the relevant mechanism is differential
 \emph{reporting}: sensitivity and specificity for self-reported inactivity may
@@ -72,9 +74,10 @@ outcome-dependent reporting error, \strong{not} case-control recall bias---there
 is no retrospective recall of past exposure conditional on diagnosis. With no
 validation data, an analyst can posit plausible accuracy (e.g., baseline
 sensitivity and specificity each in [0.80, 0.95]) and sweep a
-differential-sensitivity odds ratio (\eqn{\psi_{Sn}}) at or above 1 to probe
+differential-sensitivity odds ratio (\code{psi_sn}) at or above 1 to probe
 robustness.
 }
+
 \examples{
 data("nhanes_pa")
 table(A_star = nhanes_pa$A_star, Y = nhanes_pa$Y)

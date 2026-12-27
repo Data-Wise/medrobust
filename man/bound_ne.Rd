@@ -27,7 +27,8 @@ bound_ne(
   verbose = TRUE,
   stratify_by = NULL,
   use_adaptive_grid = TRUE,
-  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary")
+  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary"),
+  min_cell_size = 5
 )
 }
 \arguments{
@@ -39,7 +40,8 @@ bound_ne(
 
 \item{outcome}{Character string. Name of the outcome variable (Y).}
 
-\item{confounders}{Character vector. Names of confounding variables.}
+\item{confounders}{Character vector. Names of confounding variables. They must be
+discrete; see the section on confounders.}
 
 \item{misclassified_variable}{Character string. Either "exposure" or "mediator"
 to indicate which variable is subject to misclassification.}
@@ -47,9 +49,15 @@ to indicate which variable is subject to misclassification.}
 \item{sensitivity_region}{A named list defining the sensitivity region Theta_Psi.
 Should contain: \code{sn0_range}, \code{sp0_range}, \code{psi_sn_range},
 \code{psi_sp_range}. Each element should be a numeric vector of length 2
-giving the minimum and maximum values. If NULL, default ranges are used.}
+giving the minimum and maximum values; see \code{\link{sensitivity_region}} for the
+rules. If NULL, the default is 0.70 to 0.95 for \code{sn0} and \code{sp0}, 0.5 to 2
+for \code{psi_sn}, and exactly 1 for \code{psi_sp}: the default allows no
+differential specificity.}
 
-\item{n_grid}{Integer. Number of grid points per parameter dimension. Default is 50.}
+\item{n_grid}{Integer from 10 to 200. Sets how many parameter sets are evaluated:
+\code{ceiling(n_grid^2)} in all for \code{grid_method = "lhs"} (the default) and
+\code{"sobol"}, and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for
+\code{"regular"}. See \code{grid_method} for the others. Default is 50.}
 
 \item{effect_scale}{Character string. Scale for reporting effects: "OR" (odds ratio),
 "RR" (risk ratio), or "RD" (risk difference). Default is "OR".}
@@ -58,7 +66,8 @@ giving the minimum and maximum values. If NULL, default ranges are used.}
 
 \item{ci_method}{Character. \code{"none"} (default) or \code{"analytic"}. If \code{"analytic"},
 attaches Imbens-Manski confidence intervals (see \code{\link{bound_ci}()}) to the result's
-\code{@analytic_ci} slot.}
+\code{@analytic_ci} slot, with the number of resamples used at each endpoint. A
+warning says when many resamples could not be used.}
 
 \item{ci_n_boot}{Integer. Resamples for the analytic CI endpoint SEs. Default 200.}
 
@@ -71,57 +80,98 @@ attaches Imbens-Manski confidence intervals (see \code{\link{bound_ci}()}) to th
 applications. BCa provides second-order accurate intervals but requires jackknife estimation,
 which is computationally intensive for large datasets.}
 
-\item{parallel}{Logical. Whether to use parallel processing. Default is FALSE.}
+\item{parallel}{Logical. Whether to use parallel processing. It applies to
+\code{grid_method = "regular"} and to the bootstrap with 100 or more replicates.
+Default is FALSE.}
 
 \item{n_cores}{Integer. Number of cores for parallel processing. If NULL, uses
 detectCores() - 1. Default is NULL.}
 
-\item{cache}{Logical. Whether to cache intermediate results. Default is FALSE.}
-
-\item{cache_dir}{Character string. Directory for cache files. If NULL, uses temp directory.}
+\item{cache, cache_dir}{Not implemented. They have no effect; setting either gives a
+warning.}
 
 \item{verbose}{Logical. Whether to print progress messages. Default is TRUE.}
 
-\item{stratify_by}{Character vector. Additional variables to stratify by (advanced use).}
+\item{stratify_by}{Not implemented. It has no effect; setting it gives a warning. To
+stratify by a variable, add it to \code{confounders}.}
 
-\item{use_adaptive_grid}{Logical. Whether to use adaptive grid refinement for large grids
-(n_grid >= 20). This dramatically reduces computation time by focusing on compatible
-regions. Default is TRUE.}
+\item{use_adaptive_grid}{Logical. Whether \code{grid_method = "adaptive"} may run.
+With \code{FALSE}, \code{"adaptive"} falls back to the regular grid, and on the
+exposure path \code{"auto"} uses its corner probe instead of adaptive refinement.
+Adaptive refinement does not reduce the number of evaluations (see
+\code{grid_method}). Default is TRUE.}
 
-\item{grid_method}{Character string specifying grid search algorithm:
+\item{grid_method}{Character string specifying which points of the sensitivity
+region are evaluated. The bounds are the minimum and maximum over the compatible
+points evaluated, so they are an inner approximation of the identified set: a
+method that evaluates fewer points, or no corners, tends to report narrower bounds.
+Every method except \code{"binary"} tends to report wider bounds as
+\code{n_grid} grows. Before reporting, compare the default with a search that covers
+the edges, such as \code{"regular"} with \code{n_grid = 10}, and report the wider
+limits. That \code{"lhs"} gives the same bounds at a larger \code{n_grid} does not
+show that they are wide enough.
 \itemize{
-  \item \code{"lhs"} (default): Latin Hypercube Sampling - space-filling design
-    that reduces evaluations by 99\% while maintaining broad coverage. Best for
-    most applications (McKay et al., 1979).
-  \item \code{"auto"}: Automatically selects best method based on a 16-point probe
-    of the parameter space.
-  \item \code{"regular"}: Exhaustive regular grid (n_grid^4 evaluations). Use for
-    exact bounds when computational budget allows.
-  \item \code{"sobol"}: Sobol low-discrepancy sequences (Sobol, 1967). Similar to
-    LHS but better for high-dimensional problems.
-  \item \code{"adaptive"}: Two-stage coarse-to-fine refinement. Effective when
-    falsification rate is high.
-  \item \code{"binary"}: Binary search on parameter boundaries. Efficient when
-    compatibility is monotonic in parameters.
-}}
+  \item \code{"lhs"} (default): Latin hypercube sample of \code{ceiling(n_grid^2)}
+    points (McKay et al., 1979; 2,500 at the default \code{n_grid = 50}), from a
+    fixed internal design, so the bounds are reproducible. It evaluates no corners,
+    and with few points (small \code{n_grid}) its bounds can be much narrower than
+    a denser search's.
+  \item \code{"regular"}: every combination of \code{n_grid} equally spaced values
+    per parameter (\code{n_grid^4} points, including all corners). The only method
+    that uses \code{parallel = TRUE}.
+  \item \code{"sobol"}: a Halton low-discrepancy sequence (van der Corput in
+    bases 2, 3, 5 and 7) of \code{ceiling(n_grid^2)} points; despite the name, not a Sobol'
+    sequence. Deterministic; evaluates no corners.
+  \item \code{"adaptive"}: a coarse grid, then a full \code{n_grid^4} grid over the
+    bounding box of the compatible coarse points. Never evaluates fewer points than
+    \code{"regular"}; stops with an error if no coarse point is compatible. Requires
+    \code{use_adaptive_grid = TRUE}.
+  \item \code{"binary"}: despite the name, no binary search. Evaluates the 16 corners;
+    if none or all are compatible, adds a 50-point Latin hypercube, otherwise 10,000
+    random points with Beta(0.5, 0.5) coordinates (concentrated near the edges).
+    Ignores \code{n_grid}; call \code{set.seed()} first for reproducible bounds.
+  \item \code{"auto"}: on the exposure path with \code{use_adaptive_grid = TRUE}, runs
+    \code{"adaptive"}. Otherwise evaluates the 16 corners and uses the regular grid
+    (all compatible), \code{"binary"} (more than 75\%), \code{"sobol"} (fewer than
+    25\%, but not none) or \code{"lhs"} (none, or 25\% to 75\%).
+}
+See the grid-search article at
+\url{https://data-wise.github.io/medrobust/articles/grid-search-algorithms.html}
+for a benchmark.}
+
+\item{min_cell_size}{Whole number, at least 1. A cell with fewer rows is not
+tested; see the section on confounders. Default is 5.}
 }
 \value{
-An object of class \code{medrobust_bounds} containing:
+An S7 object of class \code{medrobust_bounds}. Read its properties with
+  \code{@}, for example \code{bounds@NIE_lower}:
   \item{NIE_lower}{Lower bound for Natural Indirect Effect}
   \item{NIE_upper}{Upper bound for Natural Indirect Effect}
   \item{NDE_lower}{Lower bound for Natural Direct Effect}
   \item{NDE_upper}{Upper bound for Natural Direct Effect}
   \item{compatible_sets}{Data frame of compatible parameter sets}
-  \item{falsified_proportion}{Proportion of sensitivity region falsified}
+  \item{falsified_proportion}{Proportion of sensitivity region falsified;
+    \code{NA} when nothing was tested}
   \item{effect_scale}{Scale used for reporting}
+  \item{misclassified_variable}{\code{"exposure"} or \code{"mediator"}}
+  \item{sensitivity_region}{The sensitivity region used}
+  \item{naive_estimates}{List with the effects \code{nie} and \code{nde} of an analysis
+    that ignores misclassification}
+  \item{analytic_ci}{Result of \code{\link{bound_ci}} if \code{ci_method = "analytic"};
+    otherwise an empty list}
   \item{n_evaluated}{Number of parameter sets evaluated}
   \item{evaluated_sets}{Every evaluated parameter set with a logical
     \code{compatible} column; see \code{\link{extract_falsified_region}}}
   \item{n_compatible}{Number of compatible parameter sets}
-  \item{computation_time}{Time taken for computation}
+  \item{reason}{\code{NULL}, or why there are no bounds:
+    \code{"insufficient_stratum_support"} (some cells have too few rows, so nothing
+    was tested) or \code{"infeasible_no_compatible_sets"} (every parameter set
+    evaluated was falsified)}
   \item{call}{Original function call}
-  \item{data_summary}{Summary statistics of the data}
+  \item{data_summary}{Summary statistics of the data, and the
+    \code{computation_time} in seconds}
   \item{bootstrap_results}{Bootstrap results if bootstrap=TRUE}
+  \item{min_cell_size}{The limit used for the size of a cell}
 }
 \description{
 Computes partial identification bounds for the Natural Direct Effect (NDE) and
@@ -129,22 +179,84 @@ Natural Indirect Effect (NIE) when either the exposure or mediator is subject
 to differential misclassification. The method does not require validation data.
 }
 \details{
-This function implements the partial identification approach described in
-Tofighi, D. (2025). The method derives bounds on causal mediation effects by
+The method derives bounds on causal mediation effects by
 specifying a plausible range for misclassification parameters and using
-testable implications to rule out empirically inconsistent values.
+testable implications to rule out empirically inconsistent values. Tofighi (2026)
+describes it for a misclassified mediator; the article at
+\url{https://data-wise.github.io/medrobust/articles/identification-math.html}
+also derives the case of a misclassified exposure.
 
 The sensitivity region Theta_Psi is defined by four parameters:
 \itemize{
   \item \code{sn0}: Baseline sensitivity (probability of correct classification
     when Y=0)
-  \item \code{sp0}: Baseline specificity
-  \item \code{psi_sn}: Differential sensitivity parameter (odds ratio)
-  \item \code{psi_sp}: Differential specificity parameter (odds ratio)
+  \item \code{sp0}: Baseline specificity (when Y=0)
+  \item \code{psi_sn}: Odds of correct classification of a true 1 when Y=1, divided
+    by the odds when Y=0
+  \item \code{psi_sp}: The same ratio for a true 0
 }
+The sensitivity when Y=1 is therefore \code{plogis(qlogis(sn0) + log(psi_sn))}, and
+the specificity \code{plogis(qlogis(sp0) + log(psi_sp))}. Values above 1 mean better
+classification when Y=1.
 
 Non-differential misclassification corresponds to psi_sn = psi_sp = 1.
 }
+\section{Data requirements}{
+
+The exposure, mediator and outcome must be binary with the values 0 and 1, stored as
+numbers, logical values, text or a factor with these labels. Rows with a missing
+value in any model variable are removed. There is a warning for the exposure,
+mediator and outcome, but none for the confounders; \code{bounds@data_summary$n} gives
+the number of rows used. If missing values of a factor confounder are a level of their
+own (see \code{\link{addNA}}), those rows are kept as a group.
+}
+
+\section{Effects and assumptions}{
+
+With Y(a, M(a')) the outcome under exposure a and the mediator value under exposure
+a', the effects compare these means, averaged over the confounders:
+\itemize{
+  \item Natural indirect effect (NIE): E[Y(1, M(1))] with E[Y(1, M(0))]
+  \item Natural direct effect (NDE): E[Y(1, M(0))] with E[Y(0, M(0))]
+}
+On the OR scale each effect is the ratio of the two odds, on the RR scale the ratio
+and on the RD scale the difference of the two means.
+
+The bounds describe these effects only if, within levels of the confounders:
+\itemize{
+  \item no unmeasured variable confounds exposure and outcome, mediator and outcome,
+    or exposure and mediator, and no confounder of mediator and outcome is
+    affected by the exposure (cross-world independence);
+  \item consistency and positivity hold;
+  \item only one of exposure and mediator is misclassified, its error depends on its
+    true value and the outcome alone, and its sensitivity and specificity lie in
+    \code{sensitivity_region}.
+}
+}
+
+\section{Confounders}{
+
+The method is defined for discrete confounders. Rows are grouped by the exact
+combination of confounder values, and every cell must have at least
+\code{min_cell_size} rows. A cell is a combination of mediator, outcome and
+confounder group when the exposure is misclassified, and of exposure and
+confounder group when the mediator is.
+
+A continuous confounder puts nearly every row in its own group. Group it first,
+for example into fifths:
+\preformatted{data$age5 <- cut(data$age, quantile(data$age, 0:5 / 5), include.lowest = TRUE)}
+Fewer, wider groups leave more confounding uncontrolled; more, narrower groups
+leave fewer rows in each cell.
+
+If any cell is too small, \code{bound_ne()} evaluates no parameter set. It warns
+and returns \code{NA} bounds with \code{reason = "insufficient_stratum_support"}.
+That is not evidence against the sensitivity region.
+
+Passing this check does not rule out chance. The implications are compared with
+the observed proportions without allowance for sampling error, so in small cells
+the true parameter values can be falsified by chance.
+}
+
 \examples{
 \donttest{
 # Simulate data with a known mediator-misclassification mechanism
@@ -191,18 +303,15 @@ sensitivity_plot(bounds, param = "psi_sn")
 
 }
 \references{
-Tofighi, D. (2025). Partial Identification of Causal Mediation Effects Under
-Differential Misclassification. \emph{Biostatistics}.
+Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects
+Under Differential Misclassification of the Mediator. Manuscript in preparation.
 
 McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three
 methods for selecting values of input variables in the analysis of output from
 a computer code. \emph{Technometrics}, 21(2), 239-245.
-
-Sobol', I. M. (1967). On the distribution of points in a cube and the approximate
-evaluation of integrals. \emph{USSR Computational Mathematics and Mathematical
-Physics}, 7(4), 86-112.
+\doi{10.1080/00401706.1979.10489755}
 }
 \seealso{
-\code{\link{check_compatibility}}, \code{\link{sensitivity_plot}},
+\code{\link{bound_ci}}, \code{\link{check_compatibility}}, \code{\link{sensitivity_plot}},
   \code{\link{falsification_summary}}
 }

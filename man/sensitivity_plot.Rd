@@ -20,18 +20,14 @@ sensitivity_plot(
 \item{bounds_object}{An object of class \code{medrobust_bounds} returned
 by \code{\link{bound_ne}}.}
 
-\item{param}{Character vector specifying which parameter(s) to plot on the
-x-axis. Options: "psi_sn", "psi_sp", "sn0", "sp0". Can specify multiple
-for faceted plots.}
+\item{param}{Character string: the parameter on the x-axis, one of "psi_sn"
+(default), "psi_sp", "sn0" or "sp0".}
 
 \item{effect}{Character string: "NIE", "NDE", or "both" (default).}
 
-\item{plot_type}{Character string specifying plot type:
-\itemize{
-  \item "bounds" (default): Line plot showing upper and lower bounds
-  \item "heatmap": 2D heatmap of bound width (requires two parameters)
-  \item "contour": Contour plot of bounds (requires two parameters)
-}}
+\item{plot_type}{Character string. Only "bounds" (default), a plot of the lower and
+upper bounds, is available. "heatmap" and "contour" are not implemented and
+give an error.}
 
 \item{show_naive}{Logical indicating whether to overlay the naive estimate
 (assuming no misclassification). Default is TRUE.}
@@ -39,13 +35,14 @@ for faceted plots.}
 \item{show_null}{Logical indicating whether to show horizontal line at null
 value (effect = 1 for OR/RR, effect = 0 for RD). Default is TRUE.}
 
-\item{color_scheme}{Character string specifying color palette: "default",
-"viridis", "colorblind", "grayscale".}
+\item{color_scheme}{Not implemented. It has no effect; a value other than
+"default" gives a warning.}
 
 \item{theme}{Character string for ggplot2 theme: "bw" (default), "minimal",
 "classic", "void".}
 
-\item{...}{Additional arguments passed to ggplot2 functions.}
+\item{...}{Not used. Anything here gives a warning. To change the plot, add
+ggplot2 layers to the result.}
 }
 \value{
 A ggplot2 object that can be further customized or saved.
@@ -55,15 +52,14 @@ Generate publication-quality visualizations of partial identification bounds
 as a function of sensitivity parameters.
 }
 \details{
-The function creates different plot types to visualize sensitivity analysis:
-
-\strong{Bounds plot}: Shows how the lower and upper bounds vary as a function
-of one sensitivity parameter, with other parameters held fixed or averaged.
-
-\strong{Heatmap}: Shows the width of the identification region (upper - lower)
-as a function of two sensitivity parameters simultaneously.
-
-\strong{Contour plot}: Shows contour lines of the bounds in 2D parameter space.
+The plot shows how the lower and upper bounds vary as a function
+of one sensitivity parameter. At each value, the band runs from the lowest to
+the highest effect among the compatible sets, over all values of the other
+parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
+\code{\link{bound_ne}} use each value only once, so neighboring values are
+grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
+The band covers only the points evaluated, so the full bounds at a value can be
+wider. Use \code{grid_method = "regular"} for a band at exact values.
 }
 \examples{
 \donttest{

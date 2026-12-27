@@ -5,6 +5,7 @@
 #'
 #' @name effect_helpers
 #' @keywords internal
+#' @noRd
 NULL
 
 #' Check for Effect Reversal
@@ -18,6 +19,7 @@ NULL
 #'
 #' @return Logical indicating if bounds cross null
 #' @keywords internal
+#' @noRd
 bounds_cross_null <- function(lower, upper, effect_scale = "OR") {
 
   if (effect_scale %in% c("OR", "RR")) {
@@ -49,6 +51,7 @@ bounds_cross_null <- function(lower, upper, effect_scale = "OR") {
 #'
 #' @return Numeric width
 #' @keywords internal
+#' @noRd
 compute_bound_width <- function(lower, upper,
                                effect_scale = "OR",
                                scale = "absolute") {
@@ -91,6 +94,7 @@ compute_bound_width <- function(lower, upper,
 #'
 #' @return Numeric midpoint
 #' @keywords internal
+#' @noRd
 compute_bound_midpoint <- function(lower, upper, effect_scale = "OR") {
 
   if (effect_scale %in% c("OR", "RR")) {
@@ -116,6 +120,7 @@ compute_bound_midpoint <- function(lower, upper, effect_scale = "OR") {
 #'
 #' @return Character string: "positive", "negative", "null", or "indeterminate"
 #' @keywords internal
+#' @noRd
 classify_effect_direction <- function(lower, upper, effect_scale = "OR") {
 
   crosses_null <- bounds_cross_null(lower, upper, effect_scale)

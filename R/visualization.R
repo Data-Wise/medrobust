@@ -6,38 +6,34 @@
 #'
 #' @param bounds_object An object of class \code{medrobust_bounds} returned
 #'   by \code{\link{bound_ne}}.
-#' @param param Character vector specifying which parameter(s) to plot on the
-#'   x-axis. Options: "psi_sn", "psi_sp", "sn0", "sp0". Can specify multiple
-#'   for faceted plots.
+#' @param param Character string: the parameter on the x-axis, one of "psi_sn"
+#'   (default), "psi_sp", "sn0" or "sp0".
 #' @param effect Character string: "NIE", "NDE", or "both" (default).
-#' @param plot_type Character string specifying plot type:
-#'   \itemize{
-#'     \item "bounds" (default): Line plot showing upper and lower bounds
-#'     \item "heatmap": 2D heatmap of bound width (requires two parameters)
-#'     \item "contour": Contour plot of bounds (requires two parameters)
-#'   }
+#' @param plot_type Character string. Only "bounds" (default), a plot of the lower and
+#'   upper bounds, is available. "heatmap" and "contour" are not implemented and
+#'   give an error.
 #' @param show_naive Logical indicating whether to overlay the naive estimate
 #'   (assuming no misclassification). Default is TRUE.
 #' @param show_null Logical indicating whether to show horizontal line at null
 #'   value (effect = 1 for OR/RR, effect = 0 for RD). Default is TRUE.
-#' @param color_scheme Character string specifying color palette: "default",
-#'   "viridis", "colorblind", "grayscale".
+#' @param color_scheme Not implemented. It has no effect; a value other than
+#'   "default" gives a warning.
 #' @param theme Character string for ggplot2 theme: "bw" (default), "minimal",
 #'   "classic", "void".
-#' @param ... Additional arguments passed to ggplot2 functions.
+#' @param ... Not used. Anything here gives a warning. To change the plot, add
+#'   ggplot2 layers to the result.
 #'
 #' @return A ggplot2 object that can be further customized or saved.
 #'
 #' @details
-#' The function creates different plot types to visualize sensitivity analysis:
-#'
-#' \strong{Bounds plot}: Shows how the lower and upper bounds vary as a function
-#' of one sensitivity parameter, with other parameters held fixed or averaged.
-#'
-#' \strong{Heatmap}: Shows the width of the identification region (upper - lower)
-#' as a function of two sensitivity parameters simultaneously.
-#'
-#' \strong{Contour plot}: Shows contour lines of the bounds in 2D parameter space.
+#' The plot shows how the lower and upper bounds vary as a function
+#' of one sensitivity parameter. At each value, the band runs from the lowest to
+#' the highest effect among the compatible sets, over all values of the other
+#' parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
+#' \code{\link{bound_ne}} use each value only once, so neighboring values are
+#' grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
+#' The band covers only the points evaluated, so the full bounds at a value can be
+#' wider. Use \code{grid_method = "regular"} for a band at exact values.
 #'
 #' @examples
 #' \donttest{
@@ -92,27 +88,25 @@ sensitivity_plot <- function(bounds_object,
   if (!is_s7_class(bounds_object, "medrobust_bounds")) {
     stop("bounds_object must be of class 'medrobust_bounds'")
   }
+  stop_if_untested(bounds_object)
 
-  # Route to appropriate plot function
-  if (plot_type == "bounds") {
-    p <- plot_bounds_line(bounds_object, param, effect, show_naive, show_null)
-  } else if (plot_type == "heatmap") {
-    if (length(param) != 2) {
-      stop("Heatmap requires exactly 2 parameters")
-    }
-    p <- plot_bounds_heatmap(bounds_object, param, effect)
-  } else if (plot_type == "contour") {
-    if (length(param) != 2) {
-      stop("Contour plot requires exactly 2 parameters")
-    }
-    p <- plot_bounds_contour(bounds_object, param, effect)
+  # Placeholders until they are implemented
+  if (plot_type != "bounds") {
+    stop("plot_type = \"", plot_type, "\" is not available yet; use \"bounds\".",
+         call. = FALSE)
   }
+  if (length(param) != 1) {
+    stop("'param' must be one parameter; make one plot for each.", call. = FALSE)
+  }
+  dots <- names(list(...))
+  if (is.null(dots)) dots <- rep("", ...length())
+  warn_no_effect(c(
+    if (!identical(color_scheme, "default")) "color_scheme",
+    ifelse(dots == "", "...", dots)
+  ), "sensitivity_plot()")
 
-  # Apply theme
+  p <- plot_bounds_line(bounds_object, param, effect, show_naive, show_null)
   p <- apply_plot_theme(p, theme)
-
-  # Apply color scheme
-  p <- apply_color_scheme(p, color_scheme)
 
   return(p)
 }
@@ -137,40 +131,35 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
          "Available parameters: ", paste(names(compat_data), collapse = ", "))
   }
 
-  # Aggregate bounds across other parameters for each value of the focal parameter
-  # Group by the focal parameter and compute min/max bounds
-  param_values <- sort(unique(compat_data[[param]]))
-
-  # Initialize result data frame
+  # The band: the lowest and highest effect in each group of compatible sets
+  compat_data <- compat_data[!is.na(compat_data$NIE) & !is.na(compat_data$NDE), ]
+  if (nrow(compat_data) == 0) {
+    stop("No compatible parameter sets with both effects. Cannot create sensitivity plot.")
+  }
+  x <- compat_data[[param]]
+  group <- .band_groups(x)
+  by_group <- function(v, f) as.numeric(tapply(v, group, f))
   plot_data <- data.frame(
-    param_value = numeric(),
-    nie_lower = numeric(),
-    nie_upper = numeric(),
-    nde_lower = numeric(),
-    nde_upper = numeric()
+    param_value = by_group(x, min),
+    nie_lower = by_group(compat_data$NIE, min),
+    nie_upper = by_group(compat_data$NIE, max),
+    nde_lower = by_group(compat_data$NDE, min),
+    nde_upper = by_group(compat_data$NDE, max)
   )
 
-  # For each unique value of the parameter, get the range of bounds
-  for (pval in param_values) {
-    subset_data <- compat_data[compat_data[[param]] == pval, ]
-
-    if (nrow(subset_data) > 0) {
-      # The compatible_sets contains NIE and NDE point estimates
-      # We compute the range (min/max) across all compatible sets for this parameter value
-      nie_vals <- subset_data$NIE[!is.na(subset_data$NIE)]
-      nde_vals <- subset_data$NDE[!is.na(subset_data$NDE)]
-
-      # Only add to plot data if we have valid values
-      if (length(nie_vals) > 0 && length(nde_vals) > 0) {
-        plot_data <- rbind(plot_data, data.frame(
-          param_value = pval,
-          nie_lower = min(nie_vals),
-          nie_upper = max(nie_vals),
-          nde_lower = min(nde_vals),
-          nde_upper = max(nde_vals)
-        ))
-      }
-    }
+  # A group of several values is drawn as a step, from edge to edge
+  caption <- NULL
+  if (nrow(plot_data) < length(unique(x))) {
+    n_steps <- nrow(plot_data)
+    last <- by_group(x, max)
+    edges <- c(min(x), (last[-n_steps] + plot_data$param_value[-1]) / 2, max(x))
+    plot_data <- plot_data[rep(seq_len(n_steps), each = 2), ]
+    plot_data$param_value <- c(rbind(edges[-(n_steps + 1)], edges[-1]))
+    rownames(plot_data) <- NULL
+    caption <- paste0(
+      "Each step: lowest and highest effect among at least ", min(table(group)),
+      " compatible\nsets with nearby values. The full bounds can be wider."
+    )
   }
 
   # Create parameter label
@@ -187,7 +176,8 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
     ggplot2::labs(
       x = param_label,
       y = paste("Effect (", bounds_object@effect_scale, ")", sep = ""),
-      title = "Sensitivity Analysis: Bounds vs. Misclassification Parameter"
+      title = "Sensitivity Analysis: Bounds vs. Misclassification Parameter",
+      caption = caption
     )
 
   # Add NIE bounds if requested
@@ -220,14 +210,15 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
   }
 
   # Add naive estimates if available and requested
-  if (show_naive && !is.null(bounds_object@naive_estimates)) {
+  naive <- bounds_object@naive_estimates
+  if (show_naive && length(naive) > 0) {
     if (effect %in% c("NIE", "both")) {
-      p <- p + ggplot2::geom_hline(yintercept = bounds_object@naive_estimates$NIE,
+      p <- p + ggplot2::geom_hline(yintercept = naive$nie,
                                    linetype = "solid", color = "steelblue",
                                    alpha = 0.5, linewidth = 0.5)
     }
     if (effect %in% c("NDE", "both")) {
-      p <- p + ggplot2::geom_hline(yintercept = bounds_object@naive_estimates$NDE,
+      p <- p + ggplot2::geom_hline(yintercept = naive$nde,
                                    linetype = "solid", color = "coral",
                                    alpha = 0.5, linewidth = 0.5)
     }
@@ -237,43 +228,28 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
 }
 
 
-#' Heatmap of bound width
+#' Group the compatible sets along one parameter
 #'
+#' A search that repeats the parameter values ("regular", "adaptive") gives one
+#' group per value. A search that uses each value once ("lhs", "sobol") gives
+#' groups of neighboring values, with about as many sets in each: a group of one
+#' set has equal bounds, so the band would have no width (#67).
+#'
+#' @param x Numeric vector: the parameter value of each compatible set.
+#' @return Integer vector: the group of each set, numbered in the order of x.
 #' @keywords internal
 #' @noRd
-plot_bounds_heatmap <- function(bounds_object, params, effect) {
+.band_groups <- function(x, min_sets = 20L, max_groups = 20L) {
+  values <- sort(unique(x))
+  value <- match(x, values)
+  counts <- tabulate(value, length(values))
+  if (stats::median(counts) >= 2) return(value)
 
-  # TODO: Create 2D heatmap of bound width
-  # PLACEHOLDER
-
-  p <- ggplot2::ggplot() +
-    ggplot2::labs(
-      x = params[1],
-      y = params[2],
-      title = "Bound Width Heatmap"
-    )
-
-  return(p)
-}
-
-
-#' Contour plot of bounds
-#'
-#' @keywords internal
-#' @noRd
-plot_bounds_contour <- function(bounds_object, params, effect) {
-
-  # TODO: Create contour plot
-  # PLACEHOLDER
-
-  p <- ggplot2::ggplot() +
-    ggplot2::labs(
-      x = params[1],
-      y = params[2],
-      title = "Bounds Contour Plot"
-    )
-
-  return(p)
+  n_groups <- max(1L, min(max_groups, length(x) %/% min_sets))
+  # Place each value by the sets below it, so equal values stay together
+  below <- cumsum(counts) - counts
+  group <- floor(below * n_groups / length(x))
+  match(group, unique(group))[value]
 }
 
 
@@ -292,19 +268,6 @@ apply_plot_theme <- function(p, theme) {
   )
 
   p <- p + theme_func()
-  return(p)
-}
-
-
-#' Apply color scheme
-#'
-#' @keywords internal
-#' @noRd
-apply_color_scheme <- function(p, color_scheme) {
-
-  # TODO: Implement color scheme application
-  # This would modify the fill/color scales
-
   return(p)
 }
 

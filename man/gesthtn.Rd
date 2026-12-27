@@ -36,23 +36,26 @@ birth-certificate sensitivity is poor and reporting accuracy plausibly depends
 on the outcome (preterm birth). This is the substantive triad analyzed by the
 closest prior point-identification method (Hochstedler Webb and Wells, 2025).
 }
-\details{
-## Source data
+\section{Source data}{
+
 A fixed-seed (20260614) random sample of 5,000 from 3,662,426 complete cases in
 the 2021 U.S. National Center for Health Statistics (NCHS) Natality
 (birth-certificate) file, public-domain U.S.-government data obtained via the
 NBER mirror. Variables were derived as above from \code{mager}, \code{rf_ghype},
 \code{combgest}, and \code{priorlive}; see
 \code{system.file("scripts", "prepare_gesthtn.R", package = "medrobust")}.
+}
 
-## Misclassification
+\section{Misclassification}{
+
 Validation of the 2003 revised birth certificate against the medical record
-(Dietz et al., 2015) found the gestational-hypertension item to have \emph{poor}
-sensitivity (< 70\%) and \emph{excellent} specificity (> 90\%); differential
+(Dietz et al., 2015) found, for the gestational-hypertension item, \emph{poor}
+sensitivity (33.5\% and 62.5\% at two sites) and \emph{excellent} specificity (> 90\%); differential
 (outcome-dependent) sensitivity is plausible. These motivate a sensitivity
-region with baseline sensitivity in roughly [0.50, 0.70], specificity in
+region with baseline sensitivity in roughly [0.30, 0.70], specificity in
 [0.90, 0.99], and a differential-sensitivity odds ratio at or above 1.
 }
+
 \examples{
 data("gesthtn")
 table(gesthtn$M_star, gesthtn$Y)
@@ -61,7 +64,7 @@ table(gesthtn$M_star, gesthtn$Y)
 # see ?bound_ne and the article
 # https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html
 region <- sensitivity_region(
-  sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
+  sn0_range = c(0.30, 0.70), sp0_range = c(0.90, 0.99),
   psi_sn_range = c(1.0, 3.0), psi_sp_range = c(1.0, 1.0)
 )
 

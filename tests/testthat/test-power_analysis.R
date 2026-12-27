@@ -1,6 +1,4 @@
 test_that("power_analysis runs successfully with minimal parameters", {
-  # Skip on CRAN to avoid long-running tests
-  skip_on_cran()
 
   # Define minimal test parameters
   true_params <- list(
@@ -42,7 +40,6 @@ test_that("power_analysis runs successfully with minimal parameters", {
   # Test that result has required components (access properties directly)
   expect_true(!is.null(result@power_curve))
   expect_true(!is.null(result@true_effect))
-  expect_true(!is.null(result@target_power))
   expect_true(!is.null(result@simulation_params))
 
   # Test that power_curve is a data frame
@@ -50,17 +47,17 @@ test_that("power_analysis runs successfully with minimal parameters", {
 
   # Test that power_curve has expected columns
   expect_true("n" %in% colnames(result@power_curve))
-  expect_true("power" %in% colnames(result@power_curve))
+  expect_true("excludes_null" %in% colnames(result@power_curve))
   expect_true("mean_width" %in% colnames(result@power_curve))
   expect_true("median_width" %in% colnames(result@power_curve))
 
   # Test that we have results for the sample size
   expect_equal(nrow(result@power_curve), 1)
 
-  # Test that power is between 0 and 1 (handle NA values)
-  power_vals <- result@power_curve$power[!is.na(result@power_curve$power)]
-  if (length(power_vals) > 0) {
-    expect_true(all(power_vals >= 0 & power_vals <= 1))
+  # Test that the share is between 0 and 1 (handle NA values)
+  shares <- result@power_curve$excludes_null[!is.na(result@power_curve$excludes_null)]
+  if (length(shares) > 0) {
+    expect_true(all(shares >= 0 & shares <= 1))
   }
 
   # Test that median_width is positive (handle NA values)
@@ -71,7 +68,6 @@ test_that("power_analysis runs successfully with minimal parameters", {
 })
 
 test_that("power_analysis validates input parameters", {
-  skip_on_cran()
 
   # Test that invalid misclass_type is caught
   expect_error(
@@ -115,7 +111,6 @@ test_that("power_analysis validates input parameters", {
 })
 
 test_that("power_analysis returns correct structure for mediator misclassification", {
-  skip_on_cran()
 
   true_params <- list(
     beta_AM = 0.3,
@@ -155,7 +150,6 @@ test_that("power_analysis returns correct structure for mediator misclassificati
 })
 
 test_that("power_analysis with target_width works", {
-  skip_on_cran()
 
   true_params <- list(
     beta_AM = 0.4,
@@ -197,7 +191,6 @@ test_that("power_analysis with target_width works", {
 })
 
 test_that("power_analysis seed produces reproducible results", {
-  skip_on_cran()
 
   params <- list(
     true_params = list(beta_AM = 0.4, theta_AY = 0.4, theta_MY = 0.4),
@@ -221,6 +214,60 @@ test_that("power_analysis seed produces reproducible results", {
   result2 <- do.call(power_analysis, params)
 
   # Results should be identical
-  expect_equal(result1@power_curve$power, result2@power_curve$power)
+  expect_equal(result1@power_curve$excludes_null, result2@power_curve$excludes_null)
   expect_equal(result1@power_curve$median_width, result2@power_curve$median_width)
+})
+
+exclusion_run <- function(...) {
+  power_analysis(
+    true_params = list(beta_AM = 0.4, theta_AY = 0.4, theta_MY = 0.4),
+    dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
+    sensitivity_region = list(
+      sn0_range = c(0.80, 0.90), sp0_range = c(0.80, 0.90),
+      psi_sn_range = c(1.0, 2.0), psi_sp_range = c(1.0, 1.0)
+    ),
+    n_sim = 5, n_grid = 10, parallel = FALSE, verbose = FALSE, ...
+  )
+}
+
+test_that("power_analysis() reports a share of samples, not power", {
+  expect_no_warning(result <- exclusion_run(sample_sizes = c(100, 1000), target_width = 5))
+  curve <- result@power_curve
+  expect_true(all(c("excludes_null", "n_usable") %in% names(curve)))
+  expect_false("power" %in% names(curve))
+  # n = 100 leaves cells with too few rows
+  expect_equal(curve$n_usable, c(0, 5))
+  expect_true(is.na(curve$excludes_null[1]))
+  # a sample size without usable samples does not hide the others
+  expect_identical(result@recommended_n_width, 1000L)
+
+  out <- capture.output(print(result))
+  expect_match(out, "not statistical power", all = FALSE)
+  expect_no_match(out, "Recommended sample size|To achieve power")
+})
+
+test_that("power_analysis() warns that alpha and target_power have no effect", {
+  expect_warning(exclusion_run(sample_sizes = 1000, alpha = 0.01), "'alpha'")
+  expect_warning(exclusion_run(sample_sizes = 1000, target_power = 0.9), "'target_power'")
+})
+
+test_that("power_analysis() passes a warning about true_params on once", {
+  w <- capture_warnings(power_analysis(
+    true_params = list(beta_AM = 0.4, theta_AY = 0.4, theta_MY = 0.4, p_A = 0.5),
+    dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
+    sensitivity_region = list(
+      sn0_range = c(0.80, 0.90), sp0_range = c(0.80, 0.90),
+      psi_sn_range = c(1.0, 2.0), psi_sp_range = c(1.0, 1.0)
+    ),
+    sample_sizes = 1000, n_sim = 3, n_grid = 10, parallel = FALSE, verbose = FALSE
+  ))
+  expect_length(grep("p_A", w), 1)
+})
+
+test_that("plot() of a power analysis returns its figure invisibly", {
+  skip_if_not_installed("gridExtra")
+  result <- exclusion_run(sample_sizes = c(500, 1000))
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_false(withVisible(plot(result))$visible)
 })

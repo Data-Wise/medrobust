@@ -1,7 +1,7 @@
 Package: medrobust
 Type: Package
 Title: Robust Causal Mediation Analysis Under Differential Misclassification
-Version: 0.4.4
+Version: 0.5.0
 Authors@R: c(
     person("Davood", "Tofighi",
            email = "dtofighi@gmail.com",
@@ -15,8 +15,8 @@ Description: Provides tools for conducting sensitivity analysis for causal
     measurement error). Unlike existing measurement error correction methods
     that assume non-differential error or require validation data, 'medrobust'
     derives partial identification bounds that remain valid without
-    gold-standard measurements. The package implements methods developed in
-    Tofighi (2025) for partial identification bounds for Natural Direct Effects
+    gold-standard measurements. The package provides partial identification
+    bounds for Natural Direct Effects
     (NDE) and Natural Indirect Effects (NIE), data-driven falsification via
     testable implications, sensitivity analysis over user-specified ranges of
     misclassification parameters, diagnostic tools and publication-quality
@@ -27,7 +27,7 @@ Description: Provides tools for conducting sensitivity analysis for causal
     framework. The partial identification approach builds on Manski (2003,
     ISBN:978-0387004549); confidence intervals for the partially identified
     bounds use the construction of Imbens and Manski (2004)
-    <doi:10.1111/j.1468-0262.2004.00549.x>.
+    <doi:10.1111/j.1468-0262.2004.00555.x>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
@@ -44,6 +44,7 @@ Imports:
     parallel
 Suggests:
     testthat (>= 3.0.0),
+    withr,
     knitr,
     rmarkdown,
     foreach,

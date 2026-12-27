@@ -30,8 +30,7 @@
 #'   \item{C3}{Binary. Obesity (1 = BMI >= 30, 0 = BMI < 30).}
 #' }
 #'
-#' @details
-#' ## Source data
+#' @section Source data:
 #' Pooled NHANES 2015--2016 (\code{_I}) and 2017--2018 (\code{_J}) cycles, adults
 #' aged 20 and older, restricted to complete cases on the six modeled binaries.
 #' Unlike \code{\link{gesthtn}} (a fixed-seed random sample drawn from millions of
@@ -46,7 +45,7 @@
 #' MCQ (medical conditions), DEMO (demographics), and BMX (body measures) files;
 #' see \code{system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")}.
 #'
-#' ## Misclassification
+#' @section Misclassification:
 #' The misclassified variable here is a \strong{self-reported exposure} in a
 #' \emph{cross-sectional} survey, so the relevant mechanism is differential
 #' \emph{reporting}: sensitivity and specificity for self-reported inactivity may
@@ -56,7 +55,7 @@
 #' is no retrospective recall of past exposure conditional on diagnosis. With no
 #' validation data, an analyst can posit plausible accuracy (e.g., baseline
 #' sensitivity and specificity each in [0.80, 0.95]) and sweep a
-#' differential-sensitivity odds ratio (\eqn{\psi_{Sn}}) at or above 1 to probe
+#' differential-sensitivity odds ratio (\code{psi_sn}) at or above 1 to probe
 #' robustness.
 #'
 #' @source

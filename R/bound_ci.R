@@ -77,54 +77,11 @@
   c(lower = L - cc * seL, upper = U + cc * seU)
 }
 
-# --- endpoint SE via re-evaluation at the FIXED optimal Psi (envelope) --------
-# Resample the data and recompute the effect at the argmin/argmax Psi only (one
-# primitive call per resample, no grid search). ~n_grid^k faster than the full
-# bootstrap, which re-runs the entire grid per replicate.
-.endpoint_se_exposure <- function(data, A_star_name, M_name, Y_name, C_names,
-                                  psi, which, effect_scale = "OR", n_boot = 200L,
-                                  seed = NULL) {
-  if (!is.null(seed)) set.seed(seed)
-  n <- nrow(data)
-  vals <- vapply(seq_len(n_boot), function(b) {
-    d <- data[sample.int(n, n, replace = TRUE), , drop = FALSE]
-    e <- tryCatch(.effect_at_psi_exposure(d, A_star_name, M_name, Y_name, C_names,
-                  psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, effect_scale),
-                  error = function(err) NULL)
-    if (is.null(e)) NA_real_ else e[[which]]
-  }, numeric(1))
-  stats::sd(vals, na.rm = TRUE)
-}
-
-# --- fast CI for an EXPOSURE bound object -------------------------------------
-# Given a fitted medrobust_bounds (exposure) + its data, returns Imbens-Manski
-# CIs for NDE and NIE on the bound's effect scale.
-bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
-                              confounders, n_boot = 200L, level = 0.95,
-                              seed = NULL) {
-  cs <- bounds@compatible_sets
-  effect_scale <- bounds@effect_scale
-  pick <- function(col, fun) cs[which(cs[[col]] == fun(cs[[col]]))[1], ]
-  out <- list()
-  for (eff in c("NIE", "NDE")) {
-    lo_psi <- pick(eff, min); hi_psi <- pick(eff, max)
-    w <- tolower(eff)
-    seL <- .endpoint_se_exposure(data, exposure, mediator, outcome, confounders,
-                                 lo_psi, w, effect_scale, n_boot, seed)
-    seU <- .endpoint_se_exposure(data, exposure, mediator, outcome, confounders,
-                                 hi_psi, w, effect_scale, n_boot, seed)
-    L <- min(cs[[eff]]); U <- max(cs[[eff]])
-    ci <- .imbens_manski_ci(L, U, seL, seU, level)
-    out[[eff]] <- c(lower = L, upper = U, se_lower = seL, se_upper = seU,
-                    ci_lower = unname(ci["lower"]), ci_upper = unname(ci["upper"]))
-  }
-  out
-}
-
 # --- single-Psi effect, MEDIATOR path ----------------------------------------
 # Mirrors the per-(a, stratum) two-2x2 solve in bound_ne_mediator.R for one Psi.
 .effect_at_psi_mediator <- function(data, A_name, M_star_name, Y_name, C_names,
-                                    sn0, sp0, psi_sn, psi_sp, effect_scale = "OR") {
+                                    sn0, sp0, psi_sn, psi_sp, effect_scale = "OR",
+                                    min_cell_size = 5L) {
   sn1 <- odds_to_prob(psi_sn * prob_to_odds(sn0))
   sp1 <- odds_to_prob(psi_sp * prob_to_odds(sp0))
   if (any(c(sn1, sp1) < 0 | c(sn1, sp1) > 1)) return(NULL)
@@ -144,7 +101,7 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
   solved <- list()
   for (a in c(0, 1)) for (s in strata$stratum_id) {
     das <- data[data[[A_name]] == a & data$stratum_id == s, , drop = FALSE]
-    if (nrow(das) < 5) return(NULL)
+    if (nrow(das) < min_cell_size) return(NULL)
     tab <- table(factor(das[[Y_name]], 0:1), factor(das[[M_star_name]], 0:1))
     P <- as.numeric(tab) / sum(tab)         # column-major: Y0M0, Y1M0, Y0M1, Y1M1
     P_00 <- P[1]; P_10 <- P[2]; P_01 <- P[3]; P_11 <- P[4]
@@ -165,6 +122,7 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
 
 # --- generic endpoint SE + unified bound_ci ----------------------------------
 # eval_fn(d) -> list(nie, nde) at the fixed Psi; resample d, take sd of `which`.
+# The search is not repeated: by the envelope theorem the optimal Psi can stay fixed.
 .endpoint_se <- function(eval_fn, data, which, n_boot = 200L, seed = NULL) {
   if (!is.null(seed)) set.seed(seed)
   n <- nrow(data)
@@ -175,7 +133,7 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
   }, numeric(1))
   # An endpoint SE needs at least two finite resamples; otherwise sd() is NA or
   # degenerate. Return NA_real_ and expose the count of failed (non-finite)
-  # resamples so the caller can build a reason string.
+  # resamples so the caller can report it.
   finite_vals <- vals[is.finite(vals)]
   n_failed <- n_boot - length(finite_vals)
   se <- if (length(finite_vals) < 2L) NA_real_ else stats::sd(finite_vals)
@@ -186,7 +144,7 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
 #' Confidence intervals for partial-identification bounds (Imbens-Manski)
 #'
 #' Computes a confidence interval for the partial-identification set returned by
-#' \code{\link{bound_ne}()}. The raw estimated bound \eqn{[\hat L, \hat U]} is consistent but
+#' \code{\link{bound_ne}()}. The raw estimated bound [L, U] is consistent but
 #' is \emph{not} a confidence set: when the identified set is narrow relative to the
 #' sampling uncertainty of its endpoints, it under-covers the true effect at small
 #' samples. \code{bound_ci()} widens the endpoints by their standard errors using the
@@ -198,21 +156,38 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
 #' resample, with no grid search), which is far cheaper than a full bootstrap of the
 #' whole grid.
 #'
+#' @section Resamples that cannot be used:
+#' A resample gives no effect at the fixed parameter when it falsifies that parameter, or
+#' (under mediator misclassification) when one of its cells has too few rows. Such
+#' resamples are left out, so the standard error describes only the resamples in which
+#' the parameter is compatible. This is common, because the lowest and highest effects
+#' often lie at the edge of the compatible region. The elements \code{n_used_lower} and \code{n_used_upper} give the number used. If more than
+#' 10\% are lost at any endpoint, \code{bound_ci()} warns: the interval may then be too
+#' narrow and can change with the seed. A larger \code{n_boot} makes it more stable but
+#' does not remove the first problem.
+#'
 #' @param bounds A fitted \code{medrobust_bounds} object from \code{\link{bound_ne}()}.
-#' @param data The data frame passed to \code{\link{bound_ne}()}.
-#' @param exposure,mediator,outcome,confounders Column names, as in \code{\link{bound_ne}()}.
-#' @param misclassified_variable Either \code{"exposure"} or \code{"mediator"}; selects the
-#'   recovery used to evaluate the effect at a single sensitivity parameter.
+#' @param data The data frame passed to \code{\link{bound_ne}()}. Rows with missing values
+#'   are removed, as there. Data or column names that do not match \code{bounds} are an error.
+#' @param exposure,mediator,outcome Column names, as in \code{\link{bound_ne}()}.
+#' @param confounders,misclassified_variable The confounder names and
+#'   \code{"exposure"} or \code{"mediator"}. Both can be omitted: \code{NULL} (the default)
+#'   takes them from \code{bounds}. A value that differs from the one in \code{bounds} is
+#'   an error.
 #' @param n_boot Number of resamples for the endpoint standard errors (default 200).
 #' @param level Confidence level (default 0.95).
 #' @param seed Optional integer seed for reproducibility.
 #'
 #' @return A named list with elements \code{NIE} and \code{NDE}, each a numeric vector with
-#'   \code{lower}, \code{upper} (the point bounds), \code{se_lower}, \code{se_upper} (endpoint SEs), and
-#'   \code{ci_lower}, \code{ci_upper} (the Imbens-Manski confidence interval).
+#'   \code{lower}, \code{upper} (the point bounds), \code{se_lower}, \code{se_upper} (endpoint SEs),
+#'   \code{ci_lower}, \code{ci_upper} (the Imbens-Manski confidence interval), and
+#'   \code{n_used_lower}, \code{n_used_upper} (the number of the \code{n_boot} resamples behind
+#'   each endpoint SE). An interval that cannot be computed is \code{NA}, and the
+#'   element \code{NIE_reason} or \code{NDE_reason} says why.
 #'
 #' @references Imbens, G. W. and Manski, C. F. (2004). Confidence Intervals for
 #'   Partially Identified Parameters. \emph{Econometrica}, 72(6), 1845-1857.
+#'   \doi{10.1111/j.1468-0262.2004.00555.x}
 #' @seealso \code{\link{bound_ne}()}
 #' @examples
 #' \donttest{
@@ -235,16 +210,16 @@ bound_ci_exposure <- function(bounds, data, exposure, mediator, outcome,
 #' # Widen the raw bounds [L, U] into Imbens-Manski confidence intervals
 #' ci <- bound_ci(
 #'   bounds, data = sim@observed, exposure = "A", mediator = "M_star",
-#'   outcome = "Y", confounders = "C1", misclassified_variable = "mediator",
-#'   n_boot = 50, seed = 1
+#'   outcome = "Y", n_boot = 50, seed = 1
 #' )
 #' ci$NDE
 #' }
 #' @export
-bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders,
-                     misclassified_variable = c("exposure", "mediator"),
+bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NULL,
+                     misclassified_variable = NULL,
                      n_boot = 200L, level = 0.95, seed = NULL) {
-  misclassified_variable <- match.arg(misclassified_variable)
+  misclassified_variable <- .fit_misclassified_variable(bounds, misclassified_variable)
+  confounders <- .fit_confounders(bounds, confounders)
   scale <- bounds@effect_scale
 
   # Short-circuit: an infeasible bounds object (no compatible parameter sets, so
@@ -253,49 +228,115 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders,
   # object predates the n_compatible property.
   n_compatible <- tryCatch(bounds@n_compatible, error = function(e) NA_integer_)
   if (!is.na(n_compatible) && n_compatible == 0) {
+    reason <- if (is.null(bounds@reason)) "infeasible_no_compatible_sets" else bounds@reason
     na_eff <- c(lower = NA_real_, upper = NA_real_,
                 se_lower = NA_real_, se_upper = NA_real_,
-                ci_lower = NA_real_, ci_upper = NA_real_)
+                ci_lower = NA_real_, ci_upper = NA_real_,
+                n_used_lower = NA_real_, n_used_upper = NA_real_)
     out <- list(
       NIE = na_eff, NDE = na_eff,
-      NIE_reason = "infeasible_no_compatible_sets",
-      NDE_reason = "infeasible_no_compatible_sets"
+      NIE_reason = reason,
+      NDE_reason = reason
     )
     return(out)
   }
 
+  # The rows bound_ne() used: those without missing values
+  data <- prepare_data(data, exposure, mediator, outcome, confounders, stratify_by = NULL)
+  .check_same_data(bounds, data, exposure, mediator, outcome, confounders)
+  model <- with_safe_names(data, exposure, mediator, outcome, confounders)
+  # An object from an older version has no min_cell_size
+  min_cell_size <- tryCatch(bounds@min_cell_size, error = function(e) 5L)
   primitive <- if (misclassified_variable == "exposure")
-    function(d, psi) .effect_at_psi_exposure(d, exposure, mediator, outcome, confounders,
+    function(d, psi) .effect_at_psi_exposure(d, model$exposure, model$mediator, model$outcome, model$confounders,
                                              psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)
   else
-    function(d, psi) .effect_at_psi_mediator(d, exposure, mediator, outcome, confounders,
-                                             psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)
+    function(d, psi) .effect_at_psi_mediator(d, model$exposure, model$mediator, model$outcome, model$confounders,
+                                             psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale,
+                                             min_cell_size)
   cs <- bounds@compatible_sets
   pick <- function(col, fun) cs[which(cs[[col]] == fun(cs[[col]]))[1], ]
   out <- list()
   for (eff in c("NIE", "NDE")) {
     w <- tolower(eff)
     lo_psi <- pick(eff, min); hi_psi <- pick(eff, max)
-    seL <- .endpoint_se(function(d) primitive(d, lo_psi), data, w, n_boot, seed)
-    seU <- .endpoint_se(function(d) primitive(d, hi_psi), data, w, n_boot, seed)
+    seL <- .endpoint_se(function(d) primitive(d, lo_psi), model$data, w, n_boot, seed)
+    seU <- .endpoint_se(function(d) primitive(d, hi_psi), model$data, w, n_boot, seed)
+    n_used <- n_boot - c(n_used_lower = attr(seL, "n_failed"),
+                         n_used_upper = attr(seU, "n_failed"))
     L <- min(cs[[eff]]); U <- max(cs[[eff]])
     if (!is.finite(seL) || !is.finite(seU)) {
       # At least one endpoint SE is non-finite (resamples infeasible). Emit a
       # documented NA confidence interval with a reason rather than letting NA
       # propagate silently through the Imbens-Manski construction.
-      fL <- attr(seL, "n_failed"); fU <- attr(seU, "n_failed")
-      n_failed <- sum(if (is.null(fL)) 0L else fL, if (is.null(fU)) 0L else fU)
       out[[eff]] <- c(lower = L, upper = U,
                       se_lower = as.numeric(seL), se_upper = as.numeric(seU),
-                      ci_lower = NA_real_, ci_upper = NA_real_)
+                      ci_lower = NA_real_, ci_upper = NA_real_, n_used)
       out[[paste0(eff, "_reason")]] <-
-        sprintf("endpoint_se_na: resamples infeasible (%d failed)", n_failed)
+        sprintf("endpoint_se_na: resamples infeasible (%d failed)",
+                as.integer(2 * n_boot - sum(n_used)))
       next
     }
     ci <- .imbens_manski_ci(L, U, seL, seU, level)
     out[[eff]] <- c(lower = L, upper = U,
                     se_lower = as.numeric(seL), se_upper = as.numeric(seU),
-                    ci_lower = unname(ci["lower"]), ci_upper = unname(ci["upper"]))
+                    ci_lower = unname(ci["lower"]), ci_upper = unname(ci["upper"]), n_used)
   }
+  .warn_lost_resamples(out, n_boot)
   out
+}
+
+# --- arguments that the fit already knows -------------------------------------
+# A value that contradicts the fit would give the interval of another analysis.
+.fit_misclassified_variable <- function(bounds, supplied) {
+  fitted <- bounds@misclassified_variable
+  if (is.null(supplied)) return(fitted)
+  supplied <- match.arg(supplied, c("exposure", "mediator"))
+  if (supplied != fitted) {
+    stop("'bounds' was computed with misclassified_variable = \"", fitted,
+         "\", not \"", supplied, "\". Omit the argument to use the fitted value.",
+         call. = FALSE)
+  }
+  fitted
+}
+
+.fit_confounders <- function(bounds, supplied) {
+  fitted <- names(bounds@data_summary$confounder_summary)
+  if (length(supplied) == 0) return(fitted)
+  if (!setequal(supplied, fitted)) {
+    stop("'bounds' was computed with ",
+         if (length(fitted) == 0) "no confounders" else
+           paste("confounders", paste(fitted, collapse = ", ")),
+         ", not ", paste(supplied, collapse = ", "),
+         ". Omit the argument to use the fitted value.", call. = FALSE)
+  }
+  supplied
+}
+
+# Other data, or exchanged column names, have another size or other prevalences.
+.check_same_data <- function(bounds, data, exposure, mediator, outcome, confounders) {
+  parts <- c("n", "exposure_prev", "mediator_prev", "outcome_prev")
+  now <- get_data_summary(data, exposure, mediator, outcome, confounders)[parts]
+  if (!isTRUE(all.equal(now, bounds@data_summary[parts]))) {
+    stop("'data' or the column names differ from those 'bounds' was computed with.",
+         call. = FALSE)
+  }
+}
+
+# --- resamples without a finite effect are not in the SE ----------------------
+.warn_lost_resamples <- function(ci, n_boot, max_lost = 0.10) {
+  used <- unlist(lapply(c("NIE", "NDE"), function(eff) {
+    stats::setNames(ci[[eff]][c("n_used_lower", "n_used_upper")],
+                    paste(eff, c("lower", "upper")))
+  }))
+  if (all(n_boot - used <= max_lost * n_boot)) return(invisible())
+  warning(structure(
+    class = c("medrobust_lost_resamples", "warning", "condition"),
+    list(message = paste0(
+      "Many resamples could not be used for the confidence intervals, because they ",
+      "falsify the parameter set of the bound or have too few rows in a cell. Used of ",
+      n_boot, ": ", paste(names(used), used, sep = " ", collapse = ", "),
+      ". The intervals may be too narrow and can change with the seed; see ?bound_ci."
+    ), call = NULL)
+  ))
 }
