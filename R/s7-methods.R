@@ -37,10 +37,15 @@ method(print, medrobust_bounds) <- function(x, ...) {
     cat(sprintf("Not tested: some cells have fewer than %d rows (reason: %s)\n",
                 x@min_cell_size, x@reason))
     cat("See the section on confounders in ?bound_ne.\n\n")
-  } else if (isTRUE(x@n_compatible == 0)) {
+  } else if (identical(x@reason, "no_defined_effect")) {
+    missing <- c("NIE", "NDE")[is.na(c(x@NIE_lower, x@NDE_lower))]
+    cat("No bounds for the ", paste(missing, collapse = " and "),
+        ": not defined at any compatible parameter set\n\n", sep = "")
+  } else if (.no_bounds(x)) {
     reason_txt <- if (is.null(x@reason)) "no compatible parameter sets" else x@reason
     cat(sprintf("Infeasible: no compatible parameter sets (reason: %s)\n\n", reason_txt))
   }
+  extremes <- .edge_property(x, "extremes")
 
   # Bounds
   cat(strrep("-", 70), "\n")
@@ -56,12 +61,23 @@ method(print, medrobust_bounds) <- function(x, ...) {
   cat(sprintf("  Lower Bound: %.4f\n", x@NDE_lower))
   cat(sprintf("  Upper Bound: %.4f\n", x@NDE_upper))
   cat(sprintf("  Width:       %.4f\n\n", x@NDE_upper - x@NDE_lower))
+  if (any(extremes$infinite)) {
+    cat("A bound of 0 or Inf is the true limit: a mean outcome reaches 0 or 1 there. Either\n")
+    cat("the sensitivity region is too wide to bound the effect on that side, or an exposure\n")
+    cat("group has no events (or only events).\n\n")
+  }
 
   # Sensitivity analysis summary
   cat(strrep("-", 70), "\n")
   cat("SENSITIVITY ANALYSIS\n")
   cat(strrep("-", 70), "\n")
-  cat(sprintf("  Parameter sets evaluated: %d\n", x@n_evaluated))
+  if (is.null(.edge_property(x, "data_limits"))) {
+    cat(sprintf("  Parameter sets evaluated: %d\n", x@n_evaluated))
+  } else {
+    cat("  The bounds come from a search of the edges. The counts describe a separate\n")
+    cat("  even sample of the region.\n")
+    cat(sprintf("  Parameter sets sampled:   %d\n", x@n_evaluated))
+  }
   if (tested) {
     cat(sprintf("  Compatible sets:          %d (%.1f%%)\n",
                 x@n_compatible, 100 * (1 - x@falsified_proportion)))
@@ -150,6 +166,20 @@ method(summary, medrobust_bounds) <- function(object, ...) {
     if (!is.null(object@data_summary$n_strata)) {
       cat(sprintf("  Number of strata: %d\n", object@data_summary$n_strata))
     }
+    cat("\n")
+  }
+
+  # Parameter sets behind the bounds
+  extremes <- .edge_property(object, "extremes")
+  if (!is.null(extremes)) {
+    cat("Parameter Sets Behind the Bounds:\n")
+    print(extremes[c("bound", "sn0", "sp0", "psi_sn", "psi_sp", "NIE", "NDE")], row.names = FALSE)
+    cat("\n")
+  }
+  data_limits <- .edge_property(object, "data_limits")
+  if (!is.null(data_limits)) {
+    cat("Lower Limits Set by the Data:\n")
+    print(data_limits, row.names = FALSE)
     cat("\n")
   }
 
@@ -1015,7 +1045,9 @@ method(as.list, medrobust_bounds) <- function(x, ...) {
     compatible_sets = x@compatible_sets,
     n_compatible = x@n_compatible,
     n_evaluated = x@n_evaluated,
-    naive_estimates = x@naive_estimates
+    naive_estimates = x@naive_estimates,
+    extremes = .edge_property(x, "extremes"),
+    data_limits = .edge_property(x, "data_limits")
   )
 }
 

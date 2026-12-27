@@ -154,7 +154,7 @@
 #' Endpoint standard errors are obtained by re-evaluating the effect at the fixed
 #' minimizing/maximizing sensitivity parameter on resampled data (one evaluation per
 #' resample, with no grid search), which is far cheaper than a full bootstrap of the
-#' whole grid.
+#' whole grid. Fits with \code{grid_method = "edges"} differ; see below.
 #'
 #' @section Resamples that cannot be used:
 #' A resample gives no effect at the fixed parameter when it falsifies that parameter, or
@@ -165,6 +165,15 @@
 #' 10\% are lost at any endpoint, \code{bound_ci()} warns: the interval may then be too
 #' narrow and can change with the seed. A larger \code{n_boot} makes it more stable but
 #' does not remove the first problem.
+#'
+#' @section Fits that searched the edges:
+#' For a fit with \code{grid_method = "edges"} the search is repeated in each resample, in a
+#' short form. A bound at a limit set by the data then moves with the data, and a resample is
+#' lost only when no parameter set in the region fits it, or a cell has too few rows. A bound
+#' of 0 or \code{Inf} that is marked as infinite has no standard error: the interval ends
+#' there, and the other end uses the one-sided critical value. The interval does not correct
+#' for the bounds being too narrow on average with many groups or few rows
+#' (see \code{\link{bound_ne}}).
 #'
 #' @param bounds A fitted \code{medrobust_bounds} object from \code{\link{bound_ne}()}.
 #' @param data The data frame passed to \code{\link{bound_ne}()}. Rows with missing values
@@ -226,8 +235,9 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
   # NA bounds) has nothing to resample. Return NA endpoints with a reason and
   # skip all bootstrap work. Access the property defensively in case an older
   # object predates the n_compatible property.
+  extremes <- .edge_property(bounds, "extremes")
   n_compatible <- tryCatch(bounds@n_compatible, error = function(e) NA_integer_)
-  if (!is.na(n_compatible) && n_compatible == 0) {
+  if (is.null(extremes) && ((!is.na(n_compatible) && n_compatible == 0) || .no_bounds(bounds))) {
     reason <- if (is.null(bounds@reason)) "infeasible_no_compatible_sets" else bounds@reason
     na_eff <- c(lower = NA_real_, upper = NA_real_,
                 se_lower = NA_real_, se_upper = NA_real_,
@@ -247,6 +257,12 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
   model <- with_safe_names(data, exposure, mediator, outcome, confounders)
   # An object from an older version has no min_cell_size
   min_cell_size <- tryCatch(bounds@min_cell_size, error = function(e) 5L)
+  if (!is.null(extremes)) {
+    if (!is.null(seed)) set.seed(seed)
+    out <- .edge_ci(model, misclassified_variable, bounds, extremes, min_cell_size, n_boot, level)
+    .warn_lost_resamples(out, n_boot)
+    return(out)
+  }
   primitive <- if (misclassified_variable == "exposure")
     function(d, psi) .effect_at_psi_exposure(d, model$exposure, model$mediator, model$outcome, model$confounders,
                                              psi$sn0, psi$sp0, psi$psi_sn, psi$psi_sp, scale)
@@ -283,6 +299,51 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
                     ci_lower = unname(ci["lower"]), ci_upper = unname(ci["upper"]), n_used)
   }
   .warn_lost_resamples(out, n_boot)
+  out
+}
+
+# --- fits with grid_method = "edges" -------------------------------------------
+# The search is repeated in each resample, so an extreme at a limit set by the data
+# moves with the data. An infinite bound has no standard error; the other end then
+# uses the one-sided critical value, the limit for a wide set.
+.edge_ci <- function(model, type, bounds, extremes, min_cell_size, n_boot, level) {
+  counts <- .cell_counts(model$data, model$exposure, model$mediator, model$outcome,
+                         model$confounders)
+  drawn <- .edge_short(.edge_draws(counts, n_boot), type, bounds@sensitivity_region,
+                       bounds@effect_scale, extremes, min_cell_size)
+  values <- .edge_values(extremes)
+  used <- unname(colSums(is.finite(drawn)))
+  undefined <- is.na(values)
+  se <- vapply(1:4, function(j) {
+    if (extremes$infinite[j] || used[j] < 2) NA_real_ else stats::sd(drawn[is.finite(drawn[, j]), j])
+  }, numeric(1))
+  used[extremes$infinite | undefined] <- NA
+
+  out <- list()
+  for (eff in c("NIE", "NDE")) {
+    j <- if (eff == "NIE") 1:2 else 3:4
+    limit <- unname(values[j])
+    infinite <- extremes$infinite[j]
+    ci <- c(NA_real_, NA_real_)
+    if (!any(infinite)) {
+      ci <- unname(.imbens_manski_ci(limit[1], limit[2], se[j[1]], se[j[2]], level))
+    } else {
+      ci <- ifelse(infinite, limit, limit + c(-1, 1) * stats::qnorm(level) * se[j])
+    }
+    out[[eff]] <- c(lower = limit[1], upper = limit[2],
+                    se_lower = se[j[1]], se_upper = se[j[2]],
+                    ci_lower = ci[1], ci_upper = ci[2],
+                    n_used_lower = used[j[1]], n_used_upper = used[j[2]])
+    reason <- c(
+      if (any(infinite)) "infinite_bound: no standard error on that side",
+      if (any(undefined[j])) "no_defined_effect",
+      if (any(is.na(se[j]) & !infinite & !undefined[j])) {
+        sprintf("endpoint_se_na: resamples infeasible (%d failed)",
+                as.integer(sum(n_boot - used[j], na.rm = TRUE)))
+      }
+    )
+    if (!is.null(reason)) out[[paste0(eff, "_reason")]] <- paste(reason, collapse = "; ")
+  }
   out
 }
 
@@ -329,6 +390,7 @@ bound_ci <- function(bounds, data, exposure, mediator, outcome, confounders = NU
     stats::setNames(ci[[eff]][c("n_used_lower", "n_used_upper")],
                     paste(eff, c("lower", "upper")))
   }))
+  used <- used[!is.na(used)]                      # NA at an infinite or undefined bound
   if (all(n_boot - used <= max_lost * n_boot)) return(invisible())
   warning(structure(
     class = c("medrobust_lost_resamples", "warning", "condition"),

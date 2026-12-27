@@ -1,5 +1,19 @@
 # medrobust (development version)
 
+* **A search that reaches the edges (#82).** `bound_ne(grid_method = "edges")` works out which
+  parameter sets the data allow and looks for the extremes there, on the edges of the sensitivity
+  region and at the limits set by the data. The other searches do not reach these, so their bounds
+  can be much too narrow. For `gesthtn` and the region of its article, the indirect effect (odds
+  ratio) is [1.03, 1.58] instead of [1.04, 1.39] with the default search. We recommend `"edges"`; the
+  default is still `"lhs"` in this version.
+    * The result has two new properties: `@extremes`, the parameter set behind each bound, and
+      `@data_limits`, the lowest sensitivity and specificity that the data allow.
+    * A bound that is truly 0 or infinite is reported as such.
+    * `bound_ci()` repeats a short search in each resample, so few or no resamples are lost at a limit
+      set by the data. The bootstrap resamples the cell counts and takes seconds.
+* **BCa intervals.** They no longer stop with an error when all or none of the bootstrap estimates are
+  below the bound.
+
 # medrobust 0.5.0 (2026-12-26)
 
 ## Results that change

@@ -1,19 +1,9 @@
-#' Latin Hypercube Sampling Grid Search
+#' Latin Hypercube Sample of the Sensitivity Region
 #'
-#' @description
-#' Space-filling design that ensures uniform coverage of parameter space
-#' with far fewer points than regular grid.
-#'
-#' @param sensitivity_region Sensitivity parameter region
-#' @param evaluate_func Function to evaluate compatibility
-#' @param n_samples Number of LHS samples (default: sqrt of full grid size)
-#' @param verbose Whether to print progress
-#'
-#' @return List of compatible results
+#' @return Data frame with one row per point
 #' @keywords internal
 #' @noRd
-latin_hypercube_search <- function(sensitivity_region, evaluate_func,
-                                   n_samples = NULL, verbose = TRUE) {
+.lhs_points <- function(sensitivity_region, n_samples) {
 
   # Extract ranges (handle both S7 and list)
   if (inherits(sensitivity_region, "S7_object")) {
@@ -26,16 +16,6 @@ latin_hypercube_search <- function(sensitivity_region, evaluate_func,
     sp0_range <- sensitivity_region$sp0_range
     psi_sn_range <- sensitivity_region$psi_sn_range
     psi_sp_range <- sensitivity_region$psi_sp_range
-  }
-
-  # Default sample size: sqrt of full grid
-  if (is.null(n_samples)) {
-    n_samples <- ceiling(sqrt(10000))  # ~100 samples vs 10,000
-  }
-
-  if (verbose) {
-    cat("\n=== Latin Hypercube Sampling ===\n")
-    cat("Samples:", n_samples, "\n")
   }
 
   # Generate LHS design in [0,1]^4 (vectorized). The design is fixed (seed 42)
@@ -65,12 +45,43 @@ latin_hypercube_search <- function(sensitivity_region, evaluate_func,
   })
 
   # Scale to actual parameter ranges
-  param_grid <- data.frame(
+  data.frame(
     sn0 = lhs_design[, 1] * diff(sn0_range) + sn0_range[1],
     sp0 = lhs_design[, 2] * diff(sp0_range) + sp0_range[1],
     psi_sn = lhs_design[, 3] * diff(psi_sn_range) + psi_sn_range[1],
     psi_sp = lhs_design[, 4] * diff(psi_sp_range) + psi_sp_range[1]
   )
+}
+
+
+#' Latin Hypercube Sampling Grid Search
+#'
+#' @description
+#' Space-filling design that ensures uniform coverage of parameter space
+#' with far fewer points than regular grid.
+#'
+#' @param sensitivity_region Sensitivity parameter region
+#' @param evaluate_func Function to evaluate compatibility
+#' @param n_samples Number of LHS samples (default: sqrt of full grid size)
+#' @param verbose Whether to print progress
+#'
+#' @return List of compatible results
+#' @keywords internal
+#' @noRd
+latin_hypercube_search <- function(sensitivity_region, evaluate_func,
+                                   n_samples = NULL, verbose = TRUE) {
+
+  # Default sample size: sqrt of full grid
+  if (is.null(n_samples)) {
+    n_samples <- ceiling(sqrt(10000))  # ~100 samples vs 10,000
+  }
+
+  if (verbose) {
+    cat("\n=== Latin Hypercube Sampling ===\n")
+    cat("Samples:", n_samples, "\n")
+  }
+
+  param_grid <- .lhs_points(sensitivity_region, n_samples)
 
   # Evaluate samples (using lapply for functional approach)
   if (verbose) pb <- txtProgressBar(min = 0, max = n_samples, style = 3)
