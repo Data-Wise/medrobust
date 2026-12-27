@@ -4,14 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
-## 📦 STATUS — 0.5.0 prepared on `dev`; v0.4.4 is the latest release
+## 📦 STATUS — v0.5.0 released (2026-12-26)
 
 > ⏸ **CRAN submission ON HOLD** until the associated manuscript is submitted (see `.STATUS` `blocked:`).
 
-`main` = tag `v0.4.4` (2026-09-25) until the 0.5.0 release PR is merged. 0.5.0 changes results: see "Results that
-change" and "Known limitations" at the top of `NEWS.md`. Pull requests: #59, #68, #69, #71 and #73 to #79.
-The pre-submit checks in `cran-comments.md` (local tarball, win-builder ×3, r-hub) must be run again on the `v0.5.0`
-tag before `devtools::submit_cran()`. After the release, give `dev` the version 0.5.0.9000, which the `/dev/` site needs.
+`main` = tag `v0.5.0` (release PR #81, merge `c806981`). 0.5.0 changes results: see "Results that change" and
+"Known limitations" in `NEWS.md`. The pre-submit checks in `cran-comments.md` (local tarball, win-builder ×3,
+r-hub) have not been run on the `v0.5.0` tag; run them before `devtools::submit_cran()`. `dev` is 0.5.0.9000.
 Acceptance unblocks **medsim**.
 Authoritative state lives in `.STATUS`.
 
