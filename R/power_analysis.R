@@ -26,7 +26,8 @@
 #'   odds ratio scale. Default is "NIE".
 #' @param n_sim Integer. Number of simulation replicates per sample size.
 #'   Default is 100.
-#' @param n_grid Integer. Grid resolution for bound_ne. Default is 30.
+#' @param n_grid Integer. Passed to \code{\link{bound_ne}}, which uses its default search,
+#'   so it does not affect the bounds. Default is 30.
 #' @param confounders Integer. Number of confounders. Default is 1.
 #' @param parallel Logical. Use parallel processing? Default is TRUE.
 #' @param n_cores Integer. Number of cores. Default is NULL (auto-detect).
@@ -40,7 +41,8 @@
 #'     and, over the usable samples, \code{excludes_null}, the share whose bounds do not
 #'     contain 1; \code{coverage}, the share whose bounds contain the true effect;
 #'     \code{mean_width}, \code{median_width} and \code{sd_width}; and
-#'     \code{mean_lower} and \code{mean_upper}}
+#'     \code{mean_lower} and \code{mean_upper}. If a sample has an infinite bound, the means
+#'     that use it are infinite and \code{sd_width} is \code{NA}; use the median width}
 #'   \item{true_effect}{True effect value}
 #'   \item{target_width}{Target bound width (if specified)}
 #'   \item{recommended_n_width}{Smallest sample size whose median width meets the target}
@@ -48,8 +50,8 @@
 #'
 #' @examples
 #' \donttest{
-#' # Exposure misclassification with moderate effects. Very few samples and a coarse
-#' # search, to run quickly; use n_sim = 100 or more and a larger n_grid.
+#' # Exposure misclassification with moderate effects. Very few samples,
+#' # to run quickly; use n_sim = 100 or more.
 #' result <- power_analysis(
 #'   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
 #'   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
@@ -267,7 +269,6 @@ run_power_simulations <- function(n, n_sim, true_params, dm_params,
         sensitivity_region = sensitivity_region,
         n_grid = n_grid,
         effect_scale = "OR",
-        grid_method = "lhs",  # Use LHS for speed
         bootstrap = FALSE,
         verbose = FALSE
       ), classes = "medrobust_untested")  # left out of n_usable
@@ -357,7 +358,7 @@ run_power_simulations <- function(n, n_sim, true_params, dm_params,
     coverage <- mean(covers_truth[valid])
     mean_width <- mean(widths[valid])
     median_width <- median(widths[valid])
-    sd_width <- sd(widths[valid])
+    sd_width <- if (all(is.finite(widths[valid]))) sd(widths[valid]) else NA_real_
     mean_lower <- mean(lower_bounds[valid])
     mean_upper <- mean(upper_bounds[valid])
   } else {

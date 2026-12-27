@@ -417,3 +417,18 @@ test_that("sensitivity_plot() shows the bounds next to the band of the sample", 
   expect_s3_class(as.list(b)$extremes, "data.frame")
   expect_output(summary(b), "Lower Limits Set by the Data")
 })
+
+test_that("bound_ne() and power_analysis() use this search by default", {
+  expect_identical(eval(formals(bound_ne)$grid_method)[1], "edges")
+
+  # The bounds of a sampling search would change with n_grid
+  power <- function(n_grid) {
+    suppressWarnings(power_analysis(
+      true_params = list(beta_AM = 0.5, theta_AY = 0.3, theta_MY = 0.8),
+      dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1),
+      misclass_type = "exposure", sample_sizes = 500, n_sim = 3, n_grid = n_grid,
+      sensitivity_region = region_of(c(0.8, 0.95), c(0.8, 0.95), c(1, 2)), parallel = FALSE, verbose = FALSE
+    ))@power_curve
+  }
+  expect_identical(power(10), power(20))
+})

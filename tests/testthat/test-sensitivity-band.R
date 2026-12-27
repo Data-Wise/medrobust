@@ -1,5 +1,5 @@
 # The band of sensitivity_plot() (#67): with a search that uses each parameter
-# value once ("lhs", the default, and "sobol"), neighboring values are grouped,
+# value once ("lhs" and "sobol"), neighboring values are grouped,
 # so that the band has a width.
 
 band_bounds <- function(method, n_grid = 10) {

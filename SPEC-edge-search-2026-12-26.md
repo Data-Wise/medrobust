@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | approved, 2026-12-26, with the recommended choices for D1 and D2. Steps 1 to 3 are built; see "What was built". Step 4 is open. Reviewed twice before the code (section 9) |
+| **Status** | approved, 2026-12-26, with the recommended choices for D1 and D2. All four steps are built; see "What was built". Reviewed twice before the code (section 9) |
 | **Target** | the version after 0.5.0 |
 | **Code cited at** | `dev` b9a80fd |
 | **Related** | [#31](https://github.com/Data-Wise/medrobust/issues/31), [#42](https://github.com/Data-Wise/medrobust/issues/42), [#67](https://github.com/Data-Wise/medrobust/issues/67) |

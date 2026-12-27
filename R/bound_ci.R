@@ -157,7 +157,7 @@
 #' whole grid. Fits with \code{grid_method = "edges"} differ; see below.
 #'
 #' @section Resamples that cannot be used:
-#' A resample gives no effect at the fixed parameter when it falsifies that parameter, or
+#' For fits with the other searches, a resample gives no effect at the fixed parameter when it falsifies that parameter, or
 #' (under mediator misclassification) when one of its cells has too few rows. Such
 #' resamples are left out, so the standard error describes only the resamples in which
 #' the parameter is compatible. This is common, because the lowest and highest effects
@@ -167,7 +167,7 @@
 #' does not remove the first problem.
 #'
 #' @section Fits that searched the edges:
-#' For a fit with \code{grid_method = "edges"} the search is repeated in each resample, in a
+#' For a fit with \code{grid_method = "edges"}, the default, the search is repeated in each resample, in a
 #' short form. A bound at a limit set by the data then moves with the data, and a resample is
 #' lost only when no parameter set in the region fits it, or a cell has too few rows. A bound
 #' of 0 or \code{Inf} that is marked as infinite has no standard error: the interval ends

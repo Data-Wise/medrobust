@@ -20,11 +20,11 @@
 #'   rules. If NULL, the default is 0.70 to 0.95 for \code{sn0} and \code{sp0}, 0.5 to 2
 #'   for \code{psi_sn}, and exactly 1 for \code{psi_sp}: the default allows no
 #'   differential specificity.
-#' @param n_grid Integer from 10 to 200. Sets how many parameter sets are evaluated:
-#'   \code{ceiling(n_grid^2)} in all for \code{grid_method = "lhs"} (the default) and
-#'   \code{"sobol"}, and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for
-#'   \code{"regular"}. For \code{"edges"} it does not affect the bounds: it sets the size of
-#'   the sample that shows how much of the region the data contradict. See
+#' @param n_grid Integer from 10 to 200. With the default search, \code{"edges"}, it does not
+#'   affect the bounds: it sets the size, \code{ceiling(n_grid^2)}, of the sample that shows how
+#'   much of the region the data contradict. For the other searches it sets how many parameter
+#'   sets are evaluated: \code{ceiling(n_grid^2)} in all for \code{"lhs"} and \code{"sobol"},
+#'   and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for \code{"regular"}. See
 #'   \code{grid_method} for the others. Default is 50.
 #' @param effect_scale Character string. Scale for reporting effects: "OR" (odds ratio),
 #'   "RR" (risk ratio), or "RD" (risk difference). Default is "OR".
@@ -57,17 +57,18 @@
 #'   \code{grid_method}). Default is TRUE.
 #' @param grid_method Character string specifying which points of the sensitivity
 #'   region are evaluated. The lowest and highest effects usually lie on an edge of the
-#'   region, or where the data begin to contradict it. Only \code{"edges"} searches there,
-#'   and we recommend it. The other methods report the minimum and maximum over the
-#'   compatible points they evaluate, which can be much too narrow.
+#'   region, or where the data begin to contradict it. Only \code{"edges"}, the default,
+#'   searches there. The other methods report the minimum and maximum over the
+#'   compatible points they evaluate, which can be much too narrow. Use them to reproduce
+#'   an analysis made with version 0.5.0 or earlier, where \code{"lhs"} was the default.
 #'   Every one of them except \code{"binary"} tends to report wider bounds as
 #'   \code{n_grid} grows, but that \code{"lhs"} gives the same bounds at a larger
 #'   \code{n_grid} does not show that they are wide enough.
 #'   \itemize{
-#'     \item \code{"edges"}: works out which parameter sets the data allow, evaluates 8,625
+#'     \item \code{"edges"} (default): works out which parameter sets the data allow, evaluates 8,625
 #'       fixed points of that part of the region, many of them on or near its edges, and
 #'       improves the best ones with an optimizer. Deterministic. See the section on this search.
-#'     \item \code{"lhs"} (default): Latin hypercube sample of \code{ceiling(n_grid^2)}
+#'     \item \code{"lhs"}: Latin hypercube sample of \code{ceiling(n_grid^2)}
 #'       points (McKay et al., 1979; 2,500 at the default \code{n_grid = 50}), from a
 #'       fixed internal design, so the bounds are reproducible. It evaluates no corners,
 #'       and with few points (small \code{n_grid}) its bounds can be much narrower than
@@ -262,7 +263,6 @@
 #'   confounders = "C1",
 #'   misclassified_variable = "mediator",
 #'   sensitivity_region = sens_region,
-#'   n_grid = 10,
 #'   ci_method = "analytic", ci_n_boot = 50
 #' )
 #'
@@ -310,7 +310,7 @@ bound_ne <- function(data,
                      verbose = TRUE,
                      stratify_by = NULL,
                      use_adaptive_grid = TRUE,
-                     grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary", "edges"),
+                     grid_method = c("edges", "lhs", "auto", "regular", "adaptive", "sobol", "binary"),
                      min_cell_size = 5) {
 
   # Match arguments

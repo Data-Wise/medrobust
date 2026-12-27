@@ -1,8 +1,8 @@
 ---
-title: "Grid Search: Which Parameter Sets Are Tried"
+title: "How the Bounds Are Searched"
 author: "Davood Tofighi, Ph.D."
 date: "2026-12-26"
-description: "How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds are wide enough."
+description: "How bound_ne() finds the lowest and highest effect in the sensitivity region, why the default search looks at the edges, and what the older searches miss."
 format:
   html:
     toc: true
@@ -10,7 +10,7 @@ format:
     code-fold: false
     theme: cosmo
 vignette: >
-  %\VignetteIndexEntry{Grid Search: Which Parameter Sets Are Tried}
+  %\VignetteIndexEntry{How the Bounds Are Searched}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
@@ -26,53 +26,74 @@ knitr::opts_chunk$set(
 
 ## In short
 
-- **Run two searches and report the wider limits**: the default (`"lhs"`, `n_grid = 50`) and one that covers
-  the edges of the region (`"regular"` with `n_grid = 10` or more).
-- **Do not rely on one method agreeing with itself.** In the example below, `"lhs"` gives almost the same
-  bounds with 2,500 and with 10,000 points, and both miss much of the range.
+- **Use the default, `"edges"`.** It looks where the extreme effects are: on the edges of the region, and where the
+  data begin to contradict it.
+- **The other searches can miss the extremes.** They give bounds that are too narrow, and nothing in the result
+  says so. In the example below, `"lhs"` gives almost the same bounds with 2,500 and with 10,000 points, and both
+  miss much of the range.
+- **Up to version 0.5.0 the default was `"lhs"`.** Bounds from an older analysis are likely to become wider.
 
 ## Why the search matters
 
-`bound_ne()` tries parameter sets $\Psi = (sn_0, sp_0, \psi_{sn}, \psi_{sp})$ from the sensitivity region,
-keeps those compatible with the data, and reports the lowest and highest effect over them. A parameter set
-that is never tried cannot widen the bounds. The reported bounds are therefore an **inner
-approximation**: they can be too narrow, never too wide, for the region and the data given.
+The bounds are the lowest and highest effect over all parameter sets $\Psi = (sn_0, sp_0, \psi_{sn}, \psi_{sp})$ in
+the sensitivity region that fit the data. A search that only tries some of them can report bounds that are
+too narrow for the region and the data, never too wide.
 
-- The effects are often most extreme at the edges of the region. Methods that try the edges tend to find
-  wider bounds.
-- The run time grows with the number of parameter sets tried.
-- Except for `"binary"`, which ignores `n_grid`, every method tends to report wider bounds as `n_grid`
-  grows. None is exact.
+The extremes are usually on a boundary. There are two kinds:
 
-## Points evaluated by each method
+- **the edges of the region**, for example the lowest sensitivity that you allow;
+- **the limits set by the data**. If 6% of the people in some group are recorded as exposed, specificity in
+  that group's outcome is at least 0.94, because false positives alone cannot exceed the share recorded.
+  Likewise, sensitivity is at least the highest share recorded in any group.
 
-| `grid_method` | Points evaluated | Deterministic? |
+Points spread evenly over the region almost never fall on either.
+
+## The default search (`"edges"`)
+
+1. **Work out the limits set by the data**: the lowest sensitivity and specificity that fit all groups, at each
+   outcome. They are in the result as `@data_limits`.
+2. **Try 625 parameter sets on a grid and 8,000 near the edges**, all within those limits.
+3. **Improve the best ones** with a numerical optimizer, from twelve starting points for each of the four bounds.
+4. **Report the extremes**, and the parameter set behind each, as `@extremes`.
+
+It gives the same bounds on every run and leaves your random numbers alone. It is a numerical search, so a slightly more
+extreme value can exist. In our tests against much longer searches it missed very little.
+
+A parameter set is kept when the corrected counts it implies are possible in every group. The search does not allow
+for sampling error in the data; the [confidence intervals](introduction.html#read-the-result) do.
+
+**What `n_grid` does.** With `"edges"` it has no effect on the bounds. It sets the size,
+$\lceil n_{grid}^2 \rceil$, of a separate even sample of the region. That sample gives `@falsified_proportion`, the
+share of the region that the data contradict, and the points in the sensitivity plots.
+
+## The other searches
+
+They evaluate a set of points and report the lowest and highest effect among the compatible ones. Use them to
+reproduce an older analysis, or to see how a plain search behaves.
+
+| `grid_method` | Points evaluated | Same bounds on every run? |
 |---|---|---|
 | `"regular"` | $n_{grid}^4$ (10,000 at `n_grid = 10`) | yes |
-| `"lhs"` (default) | $\lceil n_{grid}^2 \rceil$ (100 at `n_grid = 10`; 2,500 at the default `n_grid = 50`) | yes (fixed internal design) |
+| `"lhs"` | $\lceil n_{grid}^2 \rceil$ (2,500 at `n_grid = 50`) | yes |
 | `"sobol"` | $\lceil n_{grid}^2 \rceil$ | yes |
 | `"adaptive"` | a coarse grid, then a full $n_{grid}^4$ grid over part of the region | yes |
-| `"binary"` | 16 corners, then 50 or 10,000 more points | no (uses your random stream) |
+| `"binary"` | 16 corners, then 50 or 10,000 more points | only after `set.seed()` |
 | `"auto"` | depends on the path and a corner probe (see below) | depends on the method chosen |
 
 `n_grid` must be between 10 and 200; the default is 50.
 
-## The methods
-
 ### Regular grid (`"regular"`)
 
 Evaluates every combination of `n_grid` equally spaced values per parameter, including
-all corners of the region. It is the only method that uses `parallel = TRUE`; every other
-method evaluates its points one at a time.
+all corners of the region. It finds extremes at the corners, but not those at a limit set by the data. It is the
+only method that uses `parallel = TRUE`.
 
-### Latin hypercube sampling (`"lhs"`, the default)
+### Latin hypercube sampling (`"lhs"`)
 
 Divides each parameter range into $N = \lceil n_{grid}^2 \rceil$ intervals, draws one
 value in each, and permutes the columns (McKay et al., 1979). The design is generated with
 a fixed internal seed, so the same inputs always give the same bounds, and your own random
-number stream is left untouched. It evaluates no corners and seldom a point near one, so its
-bounds can be well inside those of a search that covers the edges, even with many points (see the
-benchmark below).
+number stream is left untouched. It evaluates no corners and seldom a point near one.
 
 ### Low-discrepancy sequence (`"sobol"`)
 
@@ -157,8 +178,8 @@ sens_region <- sensitivity_region(
 
 ```{r benchmark}
 configs <- data.frame(
-  method = c("lhs", "lhs", "lhs", "sobol", "regular", "regular", "adaptive", "binary"),
-  n_grid = c(10, 50, 100, 50, 10, 15, 10, 10)
+  method = c("edges", "lhs", "lhs", "lhs", "sobol", "regular", "regular", "adaptive", "binary"),
+  n_grid = c(50, 10, 50, 100, 50, 10, 15, 10, 10)
 )
 
 results <- lapply(seq_len(nrow(configs)), function(k) {
@@ -192,7 +213,7 @@ results <- do.call(rbind, results)
 knitr::kable(
   results,
   digits = 3,
-  col.names = c("Method", "`n_grid`", "Tried", "Compatible", "Seconds",
+  col.names = c("Method", "`n_grid`", "Points", "Compatible", "Seconds",
                 "NIE lower", "NIE upper", "NDE lower", "NDE upper")
 )
 ```
@@ -204,7 +225,12 @@ get <- function(method, n_grid, what) {
   sprintf("%.2f", results[results$Method == method & results$n_grid == n_grid, what])
 }
 val <- function(method, n_grid, what) results[results$Method == method & results$n_grid == n_grid, what]
+bound_columns <- c("NIE_lower", "NIE_upper", "NDE_lower", "NDE_upper")
+others <- results[results$Method != "edges", bound_columns]
+edge <- unlist(results[results$Method == "edges", bound_columns])
 stopifnot(
+  all(edge[c(1, 3)] <= sapply(others[c(1, 3)], min) + 1e-6),
+  all(edge[c(2, 4)] >= sapply(others[c(2, 4)], max) - 1e-6),
   val("lhs", 10, "NDE_lower") > 1, val("lhs", 50, "NDE_lower") < 1,
   abs(val("lhs", 50, "NDE_upper") - val("lhs", 100, "NDE_upper")) < 0.1,
   val("regular", 10, "NDE_upper") > val("lhs", 100, "NDE_upper"),
@@ -216,53 +242,27 @@ stopifnot(
 
 Reading the table:
 
+- **`"edges"` gives the widest bounds**, on both sides and for both effects. Its "Points" are the even sample, not the
+  search.
 - **`"lhs"` agrees with itself and is still too narrow.** Its upper NDE limit is
-  `r get("lhs", 50, "NDE_upper")` with 2,500 points and `r get("lhs", 100, "NDE_upper")` with 10,000. The
-  regular grid reaches `r get("regular", 10, "NDE_upper")` with 10,000 points and
-  `r get("regular", 15, "NDE_upper")` with 50,625. The highest effect lies at an edge of the region.
+  `r get("lhs", 50, "NDE_upper")` with 2,500 points and `r get("lhs", 100, "NDE_upper")` with 10,000, against
+  `r get("edges", 50, "NDE_upper")` for `"edges"`. More points of the same kind hardly help.
 - **A small `n_grid` can change the conclusion.** With `"lhs"` at `n_grid = 10` the lower NDE limit is
-  `r get("lhs", 10, "NDE_lower")`, above 1. At the default it is `r get("lhs", 50, "NDE_lower")`.
-- **The regular grid is not exact either.** From `n_grid = 10` to 15 its upper NDE limit rises. Its lower
-  limit moves in slightly, because the two grids share few points.
-- **The NIE hardly moves.** How much the search matters depends on the effect and the region.
-- **`"adaptive"`** gives the same bounds as the regular grid at the same `n_grid`, and saves no time: the
-  compatible points span the whole region, so its box is the whole region.
-- **`"binary"`** found some corners incompatible, so it drew 10,000 random points, most of them near the edges.
+  `r get("lhs", 10, "NDE_lower")`, above 1. The true lower limit is `r get("edges", 50, "NDE_lower")` or less.
+- **The regular grid comes closer but does not get there.** Its upper NDE limit is
+  `r get("regular", 10, "NDE_upper")` with 10,000 points and `r get("regular", 15, "NDE_upper")` with 50,625.
+- **`"adaptive"`** gives the same bounds as the regular grid at the same `n_grid`: the compatible points span the
+  whole region, so its box is the whole region.
 
-Times are from the computer that built this page. They grow with the number of parameter sets, and a
-misclassified mediator takes longer for each one than a misclassified exposure.
+Times are from the computer that built this page. For all methods but `"edges"` they grow with the
+number of parameter sets.
 
-## Choosing a method
+## What to report
 
-1. **Start with the default**, `"lhs"` at `n_grid = 50`. It is reproducible and spreads its points
-   evenly. Avoid a small `n_grid` with `"lhs"` or `"sobol"`.
-2. **Add a search that covers the edges**: `"regular"` at `n_grid = 10` (10,000 parameter sets), or 15 if time
-   allows. It is the only method that uses `parallel = TRUE`. At `n_grid = 50` it would try 6.25 million.
-3. **Report the wider limits**, and name both searches.
-4. **If the two differ enough to change a conclusion**, raise `n_grid`, above all of the regular grid,
-   until the conclusion stays the same. Keep the widest limits over all searches.
-
-```{r}
-#| label: two-searches
-wide <- results[(results$Method == "lhs" & results$n_grid == 50) |
-                  (results$Method == "regular" & results$n_grid == 10), ]
-c(NDE_lower = min(wide$NDE_lower), NDE_upper = max(wide$NDE_upper),
-  NIE_lower = min(wide$NIE_lower), NIE_upper = max(wide$NIE_upper))
-```
-
-Here the denser regular grid still raises the upper NDE limit, to `r get("regular", 15, "NDE_upper")`. The
-conclusion is the same: the bounds on the direct effect include 1.
-
-[Getting started](introduction.html#check-the-search) shows both calls in full.
-
-## Reproducibility
-
-| Method | Same bounds on every run? |
-|---|---|
-| `"regular"`, `"adaptive"` | yes |
-| `"lhs"` | yes; the design uses a fixed internal seed and restores your random stream |
-| `"sobol"` | yes |
-| `"binary"` | only if you call `set.seed()` first |
+- The bounds, and the parameter set behind each (`@extremes`). Ask whether those values are believable: a region
+  that is too wide gives bounds that are too wide.
+- If `@data_limits` is inside your region, say so: there the data, and not your region, set the bound.
+- If you used another search than the default, name it and its `n_grid`, and say that the bounds may be too narrow.
 
 ## References
 

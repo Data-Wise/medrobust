@@ -1,6 +1,6 @@
 # extract_falsified_region() rebuilt a regular grid of ~n_evaluated^(1/4) points
 # per dimension and anti-joined the compatible sets against it. Under the
-# default LHS search the sampled points never lie on that grid, so every grid
+# LHS search the sampled points never lie on that grid, so every grid
 # point came back as "falsified" (81 of 81 when all 100 samples were
 # compatible). bound_ne() now records every evaluated set with its verdict.
 
