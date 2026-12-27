@@ -17,7 +17,7 @@ plausibly depends on health status (and thus on the outcome). The mediator,
 laboratory-measured systemic inflammation (hs-CRP), is by contrast measured
 without error. nhanes_pa is the exposure-side mirror image of
 gesthtn (which misclassifies the mediator), completing the
-mediator/exposure symmetry of the package's worked examples."><meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@dtofighi"><meta name="twitter:site" content="@dtofighi"></head><body>
+mediator/exposure symmetry of the package's worked examples."><meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@dtofighi"><meta name="twitter:site" content="@dtofighi"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -25,8 +25,12 @@ mediator/exposure symmetry of the package's worked examples."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">medrobust</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
+    <div class="medrobust-switch" role="group" aria-label="Documentation version">
+  <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+  <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+</div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -38,23 +42,25 @@ mediator/exposure symmetry of the package's worked examples."><meta property="og
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-start" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Start</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-start"><li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -80,7 +86,7 @@ mediator/exposure symmetry of the package's worked examples."><meta property="og
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Physical Inactivity as a Differentially Misclassified Binary Exposure</h1>
-      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/R/nhanes_pa.R" class="external-link"><code>R/nhanes_pa.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/main/R/nhanes_pa.R" class="external-link"><code>R/nhanes_pa.R</code></a></small>
       <div class="d-none name"><code>nhanes_pa.Rd</code></div>
     </div>
 
@@ -142,9 +148,10 @@ Activity threshold: 2018 Physical Activity Guidelines for Americans
 (150 moderate-equivalent min/week).</p>
     </div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>## Source data
-Pooled NHANES 2015–2016 (<code>_I</code>) and 2017–2018 (<code>_J</code>) cycles, adults
+    <h2 id="source-data">Source data<a class="anchor" aria-label="anchor" href="#source-data"></a></h2>
+
+
+<p>Pooled NHANES 2015–2016 (<code>_I</code>) and 2017–2018 (<code>_J</code>) cycles, adults
 aged 20 and older, restricted to complete cases on the six modeled binaries.
 Unlike <code><a href="gesthtn.html">gesthtn</a></code> (a fixed-seed random sample drawn from millions of
 births), <code>nhanes_pa</code> ships the <em>full</em> complete-case sample with
@@ -157,8 +164,12 @@ differential-sensitivity sweep. Variables were derived from the PAQ
 (physical-activity questionnaire), HSCRP (high-sensitivity C-reactive protein),
 MCQ (medical conditions), DEMO (demographics), and BMX (body measures) files;
 see <code>system.file("scripts", "prepare_nhanes_pa.R", package = "medrobust")</code>.</p>
-<p>## Misclassification
-The misclassified variable here is a <strong>self-reported exposure</strong> in a
+    </div>
+    <div class="section level2">
+    <h2 id="misclassification">Misclassification<a class="anchor" aria-label="anchor" href="#misclassification"></a></h2>
+
+
+<p>The misclassified variable here is a <strong>self-reported exposure</strong> in a
 <em>cross-sectional</em> survey, so the relevant mechanism is differential
 <em>reporting</em>: sensitivity and specificity for self-reported inactivity may
 depend on the prevalent outcome (e.g., respondents with cardiovascular disease
@@ -167,7 +178,7 @@ outcome-dependent reporting error, <strong>not</strong> case-control recall bias
 is no retrospective recall of past exposure conditional on diagnosis. With no
 validation data, an analyst can posit plausible accuracy (e.g., baseline
 sensitivity and specificity each in [0.80, 0.95]) and sweep a
-differential-sensitivity odds ratio (\(\psi_{Sn}\)) at or above 1 to probe
+differential-sensitivity odds ratio (<code>psi_sn</code>) at or above 1 to probe
 robustness.</p>
     </div>
 
@@ -195,11 +206,11 @@ robustness.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer></div>

@@ -55,6 +55,17 @@ and indirect effects under differential misclassification.
   List with the naive estimates `nie` and `nde`: the natural effects, on
   `effect_scale`, of an analysis that ignores misclassification
 
+- analytic_ci:
+
+  Result of
+  [`bound_ci`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
+  (if computed)
+
+- reason:
+
+  `NULL`, or why there are no bounds; see
+  [`bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+
 - bootstrap_results:
 
   Bootstrap inference results (if computed)

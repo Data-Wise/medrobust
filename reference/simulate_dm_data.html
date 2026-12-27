@@ -3,7 +3,7 @@
 power analysis, methods validation, and simulation studies. Allows control
 over true causal parameters and misclassification mechanisms."><meta property="og:description" content="Generates synthetic data with known differential misclassification for
 power analysis, methods validation, and simulation studies. Allows control
-over true causal parameters and misclassification mechanisms."><meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@dtofighi"><meta name="twitter:site" content="@dtofighi"></head><body>
+over true causal parameters and misclassification mechanisms."><meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@dtofighi"><meta name="twitter:site" content="@dtofighi"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -11,8 +11,12 @@ over true causal parameters and misclassification mechanisms."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">medrobust</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
+    <div class="medrobust-switch" role="group" aria-label="Documentation version">
+  <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+  <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+</div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -24,23 +28,25 @@ over true causal parameters and misclassification mechanisms."><meta property="o
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-start" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Start</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-start"><li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -66,7 +72,7 @@ over true causal parameters and misclassification mechanisms."><meta property="o
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Simulate Data with Differential Misclassification</h1>
-      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/R/simulate_dm_data.R" class="external-link"><code>R/simulate_dm_data.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/main/R/simulate_dm_data.R" class="external-link"><code>R/simulate_dm_data.R</code></a></small>
       <div class="d-none name"><code>simulate_dm_data.Rd</code></div>
     </div>
 
@@ -106,8 +112,11 @@ over true causal parameters and misclassification mechanisms.</p>
 <dd><p>Named list of true causal parameters:</p><ul><li><p><code>beta_AM</code>: Effect of A on M (log-odds scale)</p></li>
 <li><p><code>theta_AY</code>: Direct effect of A on Y (log-odds scale)</p></li>
 <li><p><code>theta_MY</code>: Effect of M on Y (log-odds scale)</p></li>
-<li><p><code>baseline_M</code>: Baseline probability of M when A=0 (optional)</p></li>
-<li><p><code>baseline_Y</code>: Baseline probability of Y when A=0, M=0 (optional)</p></li>
+<li><p><code>baseline_M</code>: Intercept of the mediator model on the log-odds scale
+    (optional). Default is -1.5, a probability of 0.18 when A and all confounders are 0.</p></li>
+<li><p><code>baseline_Y</code>: Intercept of the outcome model on the log-odds scale
+    (optional). Default is -2, a probability of 0.12 when A, M and all confounders are 0.
+    Use <code>qlogis(p)</code> to set a probability <code>p</code>.</p></li>
 </ul><p>Other names have no effect and give a warning. In particular, the prevalence of the
 exposure cannot be set: it is 0.4 when all confounders are 0.</p></dd>
 
@@ -132,7 +141,8 @@ Default is 1. Set to 0 for no confounders.</p></dd>
 
 <dt id="arg-confounder-params">confounder_params<a class="anchor" aria-label="anchor" href="#arg-confounder-params"></a></dt>
 <dd><p>Named list controlling confounder generation. Elements
-left out get their default:</p><ul><li><p><code>type</code>: "binary" or "continuous". Default is "binary".</p></li>
+left out get their default:</p><ul><li><p><code>type</code>: "binary" or "continuous". Default is "binary". Group continuous
+    confounders before using <code><a href="bound_ne.html">bound_ne</a></code>.</p></li>
 <li><p><code>effect_on_A</code>: Effect size on exposure (log-odds). Default is 0.3.</p></li>
 <li><p><code>effect_on_M</code>: Effect size on mediator (log-odds). Default is 0.3.</p></li>
 <li><p><code>effect_on_Y</code>: Effect size on outcome (log-odds). Default is 0.3.</p></li>
@@ -165,7 +175,8 @@ Default is TRUE.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An S7 object of class <code>simulated_dm_data</code> containing:</p>
+    <p>An S7 object of class <code>simulated_dm_data</code>. Read its properties with
+  <code>@</code>:</p>
 <dl><dt>observed</dt>
 <dd><p>Data frame with observed (potentially misclassified) variables</p></dd>
 
@@ -173,7 +184,9 @@ Default is TRUE.</p></dd>
 <dd><p>Data frame with true (unobserved) values (if return_truth=TRUE)</p></dd>
 
   <dt>true_effects</dt>
-<dd><p>List of true causal effects (if return_params=TRUE)</p></dd>
+<dd><p>List of true causal effects (if return_params=TRUE).
+    <code>NIE</code> and <code>NDE</code> are odds ratios; names ending in <code>_RR</code> and
+    <code>_RD</code> give the other scales</p></dd>
 
   <dt>generation_params</dt>
 <dd><p>Parameters used for data generation</p></dd>
@@ -284,7 +297,7 @@ Default is TRUE.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.7 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.44 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.054, 1.069]</span>
@@ -300,11 +313,11 @@ Default is TRUE.</p></dd>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer></div>

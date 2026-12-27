@@ -1,557 +1,134 @@
 # Getting Started with medrobust
 
-## Introduction
+`medrobust` answers one question: how far could misclassification of the
+exposure or the mediator move the natural direct effect (NDE) and the
+natural indirect effect (NIE)? It allows the error to be *differential*,
+that is, to depend on the outcome, as with recall bias. You need no
+validation data. You state a plausible range for sensitivity and
+specificity, and you get the range of effects that agrees with both that
+range and your data.
 
-The `medrobust` package provides tools for conducting sensitivity
-analysis for causal mediation effects when the exposure or mediator is
-measured with **differential misclassification**. This is particularly
-important when:
+This page takes one example from data to report.
 
-- The outcome may influence recall or reporting of the exposure/mediator
-  (recall bias)
-- Measurement error depends on other variables in the causal system
-- Traditional measurement error correction methods requiring validation
-  data are infeasible
-- Gold-standard measurements are unavailable or too costly to obtain
-
-### What is Differential Misclassification?
-
-**Differential misclassification** occurs when the probability of
-mismeasurement depends on other variables. For example:
-
-- **Recall bias**: Participants with the outcome (e.g., disease) may
-  remember exposures differently than those without
-- **Outcome-dependent measurement error**: The outcome affects how the
-  mediator or exposure is measured
-- **Non-random measurement error**: Sensitivity and specificity vary
-  across strata
-
-This contrasts with **non-differential misclassification**, where
-measurement error is independent of other variables.
-
-### The Problem
-
-Standard mediation analysis methods assume perfect measurement. When
-differential misclassification is present:
-
-- Point estimates of mediation effects are **biased**
-- Confidence intervals have **incorrect coverage**
-- Causal conclusions may be **invalid**
-
-Traditional measurement error correction requires:
-
-- Validation data with gold-standard measurements
-- Strong parametric assumptions about error structure
-- These are often unavailable in practice
-
-### The Solution: Partial Identification
-
-Instead of point estimation under strong assumptions, `medrobust` uses
-**partial identification** to:
-
-1.  Derive **bounds** on causal effects that remain valid under
-    differential misclassification
-2.  Test whether observed data are **compatible** with hypothesized
-    misclassification parameters
-3.  **Falsify** implausible parameter combinations using testable
-    implications
-4.  Provide **honest uncertainty quantification** via bootstrap
-    confidence intervals
-
-## Installation
+## Install
 
 ``` r
 
-# Install from GitHub
-devtools::install_github("data-wise/medrobust")
+install.packages(
+  "medrobust",
+  repos = c("https://data-wise.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
 ``` r
 
 library(medrobust)
-library(parallel)
-n_cores <- detectCores() - 2 # Leave two cores free
 ```
 
-## Key Concepts
+## 1. Prepare the data
 
-### Natural Direct and Indirect Effects
+The exposure, mediator and outcome must be 0/1. Confounders must be
+discrete, because the method works within groups of rows with the same
+confounder values.
 
-In causal mediation analysis, we decompose the total effect of exposure
-$`A`$ on outcome $`Y`$ into:
-
-- **Natural Direct Effect (NDE)**: Effect of $`A`$ on $`Y`$ not mediated
-  through $`M`$
-- **Natural Indirect Effect (NIE)**: Effect of $`A`$ on $`Y`$ mediated
-  through $`M`$
-
-On the odds ratio scale:
-
-- $`\text{Total Effect} = \text{NDE} \times \text{NIE}`$
-
-### Misclassification Parameters
-
-The package uses four key parameters to characterize differential
-misclassification:
-
-**Baseline parameters** (when outcome $`Y = 0`$):
-
-- `sn0`: Sensitivity (probability of correctly classifying a true
-  positive)
-- `sp0`: Specificity (probability of correctly classifying a true
-  negative)
-
-**Differential parameters** (how they change when $`Y = 1`$):
-
-- `psi_sn`: Sensitivity odds ratio comparing $`Y=1`$ to $`Y=0`$
-- `psi_sp`: Specificity odds ratio comparing $`Y=1`$ to $`Y=0`$
-
-**Special cases:**
-
-- **Non-differential misclassification**: `psi_sn = 1.0` and
-  `psi_sp = 1.0`
-- **Perfect measurement**: `sn0 = 1.0` and `sp0 = 1.0`
-
-## Basic Workflow
-
-The typical analysis follows these steps:
-
-1.  **Simulate or load data**
-2.  **Define sensitivity region** (plausible range of misclassification
-    parameters)
-3.  **Compute bounds** for NDE and NIE
-4.  **Examine compatibility** with hypothesized parameters
-5.  **Visualize results** using plot() and sensitivity_plot()
-6.  **Perform inference** via bootstrap
-7.  **Use generic methods** (summary, print, as.data.frame, as.list)
-8.  **Bound width by sample size** (optional: plan future studies)
-
-## Example 1: Exposure Misclassification
-
-Let’s analyze a scenario where the exposure is differentially
-misclassified.
-
-### Step 1: Generate Synthetic Data
+We simulate a study so that the true effects are known. The exposure is
+self-reported (`A_star`). People with the outcome report a true exposure
+more often than people without it.
 
 ``` r
 
-# Set parameters for data generation
-set.seed(123)
-
-# True causal parameters
-true_params <- list(
-  beta_AM = log(1.5), # Effect of A on M (OR = 1.5)
-  theta_AY = log(1.3), # Direct effect of A on Y (OR = 1.3)
-  theta_MY = log(1.4) # Effect of M on Y (OR = 1.4)
-)
-
-# Misclassification parameters (differential)
-dm_params <- list(
-  sn0 = 0.85, # Sensitivity when Y=0
-  sp0 = 0.90, # Specificity when Y=0
-  psi_sn = 1.5, # Sensitivity increases when Y=1 (recall bias)
-  psi_sp = 1.0 # Specificity unchanged
-)
-
-# Generate data with exposure misclassification
-sim_data <- simulate_dm_data(
-  n = 1000,
-  true_params = true_params,
-  dm_params = dm_params,
-  misclass_type = "exposure",
-  confounders = 2,
-  seed = 123
-)
-
-# View structure
-print(sim_data)
-```
-
-
-    ======================================================================
-    SIMULATED DATA WITH DIFFERENTIAL MISCLASSIFICATION
-    ======================================================================
-
-    Sample size: n = 1000
-    Misclassified variable: Exposure
-
-    ----------------------------------------------------------------------
-    MISCLASSIFICATION PARAMETERS
-    ----------------------------------------------------------------------
-
-    Specified:
-      Sn0: 0.850
-      Sp0: 0.900
-      psi_Sn: 1.500
-      psi_Sp: 1.000
-
-    Empirical (from simulated data):
-      Sn0: 0.835
-      Sp0: 0.896
-      Sn1: 0.876
-      Sp1: 0.899
-      Overall misclassification rate: 12.9%
-
-    ----------------------------------------------------------------------
-    TRUE CAUSAL EFFECTS
-    ----------------------------------------------------------------------
-
-    Odds Ratio Scale:
-      NIE: 1.028
-      NDE: 1.296
-      TCE: 1.333
-      PM: 0.110
-
-    Risk Ratio Scale:
-      NIE: 1.022
-      NDE: 1.235
-      TCE: 1.262
-
-    Risk Difference Scale:
-      NIE: 0.005
-      NDE: 0.039
-      TCE: 0.044
-
-    ----------------------------------------------------------------------
-    DATA PREVIEW
-    ----------------------------------------------------------------------
-
-    Observed data (first 6 rows):
-      C1 C2 M Y A_star
-    1  0  0 0 0      0
-    2  1  1 1 1      0
-    3  0  0 0 0      0
-    4  1  1 1 1      1
-    5  1  1 0 0      1
-    6  0  0 0 0      1
-
-    True data (first 6 rows):
-      C1 C2 A M Y
-    1  0  0 0 0 0
-    2  1  1 1 1 1
-    3  0  0 0 0 0
-    4  1  1 1 1 1
-    5  1  1 1 0 0
-    6  0  0 1 0 0
-
-    ======================================================================
-    Use x@observed for analysis with bound_ne()
-    Use x@true_effects to check if true effects are in bounds
-    ====================================================================== 
-
-``` r
-
-# Check the class
-cat("\nClass of sim_data:", class(sim_data), "\n")
-```
-
-
-    Class of sim_data: medrobust::simulated_dm_data S7_object 
-
-The simulated data object is an S7 object that contains:
-
-- `observed`: The data we actually observe (with misclassified exposure)
-- `truth`: The true underlying data (for validation purposes)
-- `true_effects`: The true causal effects we’re trying to estimate
-- `generation_params`: Parameters used to generate the data
-
-``` r
-
-# Access the observed data using @ for S7 properties
-head(sim_data@observed)
-```
-
-### Step 2: Define Sensitivity Region
-
-We specify plausible ranges for the misclassification parameters:
-
-``` r
-
-# Define sensitivity region
-sens_region <- sensitivity_region(
-  sn0_range = c(0.70, 0.95), # Sensitivity ranges from 70% to 95%
-  sp0_range = c(0.80, 0.95), # Specificity ranges from 80% to 95%
-  psi_sn_range = c(1.0, 2.0), # Sensitivity OR from 1.0 to 2.0
-  psi_sp_range = c(1.0, 1.0) # No differential specificity
-)
-
-print(sens_region)
-```
-
-
-    Sensitivity Region (Theta_psi):
-    ----------------------------------------
-      Sn0:  [0.700, 0.950]
-      Sp0:  [0.800, 0.950]
-      psi_Sn: [1.000, 2.000]
-      psi_Sp: [1.000, 1.000]
-    ---------------------------------------- 
-
-Table 1: Defined sensitivity region for exposure misclassification
-
-### Step 3: Compute Bounds
-
-``` r
-
-# Compute bounds over the sensitivity region
-#
-# PERFORMANCE NOTE:
-# - n_grid = 10 creates 10^4 = 10,000 parameter combinations to evaluate
-# - grid_method = "lhs" (Latin Hypercube Sampling) reduces evaluations significantly
-# - For faster computation, enable parallel processing (see below)
-# - For production analyses, use n_grid = 50 or higher for better resolution
-#
-# For CRAN vignette, we disable parallel processing
-bounds <- bound_ne(
-  data = sim_data@observed,
-  exposure = "A_star", # Misclassified exposure
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
-  misclassified_variable = "exposure",
-  sensitivity_region = sens_region,
-  n_grid = 10, # Grid resolution (use 50+ for production)
-  effect_scale = "OR",
-  parallel = FALSE, # Set to TRUE with n_cores for faster processing in production
-  verbose = FALSE,
-  grid_method = "lhs" # (default) Latin Hypercube Sampling for efficiency
-)
-
-# View results
-print(bounds)
-```
-
-
-    ======================================================================
-    PARTIAL IDENTIFICATION BOUNDS
-    ======================================================================
-
-    Effect Scale: OR
-    Misclassified Variable: exposure
-
-    ----------------------------------------------------------------------
-    NATURAL INDIRECT EFFECT (NIE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.0116
-      Upper Bound: 1.0238
-      Width:       0.0122
-
-    ----------------------------------------------------------------------
-    NATURAL DIRECT EFFECT (NDE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.1729
-      Upper Bound: 1.8744
-      Width:       0.7016
-
-    ----------------------------------------------------------------------
-    SENSITIVITY ANALYSIS
-    ----------------------------------------------------------------------
-      Parameter sets evaluated: 100
-      Compatible sets:          78 (78.0%)
-      Falsified sets:           22 (22.0%)
-
-    ======================================================================
-    Use summary() for detailed diagnostics
-    ====================================================================== 
-
-Table 2: Computed bounds on NIE and NDE under differential exposure
-misclassification
-
-The output shows:
-
-- **Bounds on NIE and NDE**: The range of plausible causal effect
-  estimates
-- **Width of bounds**: How much uncertainty remains
-- **Sensitivity analysis summary**: How many parameter sets are
-  compatible vs. falsified
-
-``` r
-
-# Get more detailed summary
-summary(bounds)
-```
-
-
-    ======================================================================
-    PARTIAL IDENTIFICATION BOUNDS
-    ======================================================================
-
-    Effect Scale: OR
-    Misclassified Variable: exposure
-
-    ----------------------------------------------------------------------
-    NATURAL INDIRECT EFFECT (NIE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.0116
-      Upper Bound: 1.0238
-      Width:       0.0122
-
-    ----------------------------------------------------------------------
-    NATURAL DIRECT EFFECT (NDE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.1729
-      Upper Bound: 1.8744
-      Width:       0.7016
-
-    ----------------------------------------------------------------------
-    SENSITIVITY ANALYSIS
-    ----------------------------------------------------------------------
-      Parameter sets evaluated: 100
-      Compatible sets:          78 (78.0%)
-      Falsified sets:           22 (22.0%)
-
-    ======================================================================
-    Use summary() for detailed diagnostics
-    ======================================================================
-
-
-    ======================================================================
-    DETAILED SUMMARY
-    ======================================================================
-
-    Sensitivity Region:
-      Sn0:     [0.700, 0.950]
-      Sp0:     [0.800, 0.950]
-      psi_Sn:    [1.000, 2.000]
-      psi_Sp:    [1.000, 1.000]
-
-    Naive Estimates (no measurement error correction):
-      NIE: 0.9928
-      NDE: 1.4596
-
-    Data Summary:
-      Sample size: 1000
-
-    Compatible Parameter Sets (first 5):
-            sn0       sp0   psi_sn psi_sp      NIE      NDE
-    1 0.9028948 0.9064690 1.791070      1 1.014813 1.428186
-    2 0.7598667 0.8393076 1.880388      1 1.016780 1.325090
-    3 0.7427937 0.9405130 1.275196      1 1.014344 1.489662
-    5 0.8350973 0.9280376 1.223051      1 1.014778 1.507371
-    7 0.7522601 0.8600748 1.822771      1 1.014543 1.306651
-
-Table 3: Detailed summary of bounds and falsification results
-
-### Step 4: Visualize Results
-
-``` r
-
-# Use the plot() method to visualize bounds
-plot(bounds)
-```
-
-![](introduction_files/figure-html/fig-bounds-plot-1.png)
-
-Figure 1: Partial identification bounds for NIE and NDE
-
-The plot() method creates a clear visualization showing the bounds for
-NIE and NDE as error bars.
-
-This plot shows:
-
-- **Error bars**: The range of bounds for NIE and NDE
-- **Points**: Lower and upper bounds for each effect
-- **Dashed red line**: Null hypothesis value (OR = 1)
-- **Subtitle**: Number of compatible vs. evaluated parameter sets
-
-### Step 5: Test Specific Hypotheses
-
-We can test whether specific misclassification parameters are compatible
-with the data:
-
-``` r
-
-# Test specific misclassification parameters
-# psi must contain all four parameters: sn0, sp0, psi_sn, psi_sp
-compatibility <- check_compatibility(
-  data = sim_data@observed,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
-  misclassified_variable = "exposure",
-  psi = list(
-    sn0 = 0.85, # Baseline sensitivity
-    sp0 = 0.90, # Baseline specificity
-    psi_sn = 1.5, # Differential sensitivity (OR)
-    psi_sp = 1.0 # Non-differential specificity
-  )
-)
-
-print(compatibility)
-```
-
-
-    ======================================================================
-    COMPATIBILITY TEST
-    ======================================================================
-
-    Tested Parameters:
-      Sn0: 0.850
-      Sp0: 0.900
-      psi_Sn: 1.500
-      psi_Sp: 1.000
-      -> Sn1: 0.895
-      -> Sp1: 0.900
-
-    ----------------------------------------------------------------------
-    RESULT: Compatible [PASS]
-    ----------------------------------------------------------------------
-
-    The specified misclassification parameters are consistent with
-    the observed data. All testable implications are satisfied.
-
-    Constraints satisfied: 64 / 64
-
-    Implied true causal parameters have been successfully solved.
-    Use summary() to see detailed results.
-    ====================================================================== 
-
-Table 4: Compatibility test results for specified misclassification
-parameters
-
-### Step 6: Bootstrap Inference
-
-For inference, we can compute bootstrap confidence intervals. The
-bootstrap needs every combination of $`A^*`$, $`M`$, $`Y`$ and the
-confounders to appear in each resample: when a resample loses a cell, no
-parameter set is compatible with it, and that replicate is dropped. With
-two confounders and $`n = 1000`$, the rarest cell in `sim_data` holds a
-single observation, so about half the replicates would be dropped. We
-therefore draw a larger sample ($`n = 5000`$) from the same
-data-generating process:
-
-``` r
-
-# Same true effects and misclassification as sim_data, larger n
-sim_data_boot <- simulate_dm_data(
+sim <- simulate_dm_data(
   n = 5000,
-  true_params = true_params,
-  dm_params = dm_params,
+  true_params = list(beta_AM = log(2.5), theta_AY = log(1.5), theta_MY = log(2.5)),
+  dm_params = list(sn0 = 0.85, sp0 = 0.90, psi_sn = 1.5, psi_sp = 1),
   misclass_type = "exposure",
-  confounders = 2,
-  seed = 123
+  confounders = 1, confounder_params = list(type = "continuous"),
+  seed = 2026
 )
+study <- sim@observed
+study$age <- round(50 + 10 * study$C1)
+head(study[c("A_star", "M", "Y", "age")])
+```
 
-# This takes longer, so we use fewer bootstrap replications for the vignette
-bounds_with_ci <- bound_ne(
-  data = sim_data_boot@observed,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
+      A_star M Y age
+    1      1 0 0  55
+    2      0 0 0  39
+    3      1 0 1  51
+    4      0 0 0  49
+    5      1 1 0  43
+    6      1 0 0  25
+
+Age has many values, and some of them have very few people. One small
+cell stops the whole analysis, so group age first, here into fifths, and
+check the cell sizes. For a misclassified exposure each combination of
+mediator, outcome and confounder group needs at least 5 rows.
+
+``` r
+
+study$age5 <- cut(study$age, quantile(study$age, 0:5 / 5), include.lowest = TRUE)
+ftable(xtabs(~ age5 + M + Y, study))
+```
+
+              Y   0   1
+    age5    M
+    [13,42] 0   849  83
+            1   158  43
+    (42,47] 0   631  76
+            1   138  50
+    (47,52] 0   623 105
+            1   186  90
+    (52,58] 0   583 135
+            1   183 104
+    (58,87] 0   485 111
+            1   230 137
+
+For a misclassified mediator the cells are combinations of exposure and
+confounder group.
+
+## 2. Choose a sensitivity region
+
+Four parameters describe the error:
+
+| Parameter | Meaning |
+|----|----|
+| `sn0`, `sp0` | sensitivity and specificity among people **without** the outcome |
+| `psi_sn` | odds of a correct “yes” with the outcome, divided by the odds without it |
+| `psi_sp` | the same ratio for a correct “no” |
+
+A `psi` of 1 means no dependence on the outcome. Here we take
+sensitivity between 0.75 and 0.95, specificity between 0.85 and 0.95,
+and let people with the outcome be better at reporting a true exposure
+(`psi_sn` from 1 to 2).
+
+``` r
+
+region <- sensitivity_region(
+  sn0_range = c(0.75, 0.95),
+  sp0_range = c(0.85, 0.95),
+  psi_sn_range = c(1, 2),
+  psi_sp_range = c(1, 1)
+)
+```
+
+In a real study these ranges come from validation studies or subject
+knowledge, and they drive the result. See [Choose a sensitivity region
+and report the
+result](https://data-wise.github.io/medrobust/articles/sensitivity-region.md).
+
+## 3. Compute the bounds
+
+``` r
+
+set.seed(1)  # for the resampling behind the confidence intervals
+bounds <- bound_ne(
+  data = study,
+  exposure = "A_star", mediator = "M", outcome = "Y", confounders = "age5",
   misclassified_variable = "exposure",
-  sensitivity_region = sens_region,
-  n_grid = 10,
-  bootstrap = TRUE,
-  bootstrap_reps = 100, # Use 1000+ for production
-  parallel = FALSE, # Set to FALSE for CRAN vignette check
-  confidence_level = 0.95,
-  verbose = FALSE,
-  grid_method = "lhs" # (default) Latin Hypercube Sampling for efficiency
+  sensitivity_region = region,
+  ci_method = "analytic",
+  verbose = FALSE
 )
-
-print(bounds_with_ci)
+bounds
 ```
 
 
@@ -565,1010 +142,192 @@ print(bounds_with_ci)
     ----------------------------------------------------------------------
     NATURAL INDIRECT EFFECT (NIE)
     ----------------------------------------------------------------------
-      Lower Bound: 1.0303
-      Upper Bound: 1.0446
-      Width:       0.0143
+      Lower Bound: 1.1940
+      Upper Bound: 1.2780
+      Width:       0.0839
 
     ----------------------------------------------------------------------
     NATURAL DIRECT EFFECT (NDE)
     ----------------------------------------------------------------------
-      Lower Bound: 0.9783
-      Upper Bound: 1.5257
-      Width:       0.5474
+      Lower Bound: 1.2464
+      Upper Bound: 1.9004
+      Width:       0.6540
 
     ----------------------------------------------------------------------
     SENSITIVITY ANALYSIS
     ----------------------------------------------------------------------
-      Parameter sets evaluated: 100
-      Compatible sets:          100 (100.0%)
+      Parameter sets evaluated: 2500
+      Compatible sets:          2500 (100.0%)
       Falsified sets:           0 (0.0%)
 
-    ----------------------------------------------------------------------
-    BOOTSTRAP CONFIDENCE INTERVALS
-    ----------------------------------------------------------------------
-      Method: percentile
-      Replications: 100
-      Confidence Level: 95.0%
-
-      NIE Lower: [1.0039, 1.0577]
-      NIE Upper: [1.0170, 1.0892]
-      NDE Lower: [0.8000, 1.1956]
-      NDE Upper: [1.2127, 1.9946]
-
     ======================================================================
     Use summary() for detailed diagnostics
     ====================================================================== 
 
-### Step 6b: Standalone Confidence Intervals with `bound_ci()`
+[`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+tried 2500 combinations of the four parameters. It dropped those that
+the data contradict (here 0) and computed both effects for the rest. The
+bounds are the lowest and highest effects found, by default as odds
+ratios.
 
-If you already have a `medrobust_bounds` object and want Imbens–Manski
-confidence intervals without re-running the full grid search, use
-[`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
-directly. It returns the intervals as a list and leaves the bounds
-object unchanged:
+## 4. Check the search
+
+The search samples the region, so it can only report bounds that are too
+narrow, never too wide. The default search does not visit the edges,
+where the extremes often are. Run a second search that does, and use the
+wider limits:
 
 ``` r
 
-# Compute Imbens-Manski CIs for an existing bounds object
-ci_result <- bound_ci(
-  bounds,
-  data = sim_data@observed,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
+edges <- bound_ne(
+  data = study,
+  exposure = "A_star", mediator = "M", outcome = "Y", confounders = "age5",
   misclassified_variable = "exposure",
-  n_boot = 100L,  # Use 1000+ for production
-  level = 0.95
+  sensitivity_region = region,
+  grid_method = "regular", n_grid = 10,
+  ci_method = "analytic",
+  verbose = FALSE
 )
 ```
 
     Warning: Many resamples could not be used for the confidence intervals, because
     they falsify the parameter set of the bound or have too few rows in a cell.
-    Used of 100: NIE lower 39, NIE upper 33, NDE lower 54, NDE upper 23. The
+    Used of 200: NIE lower 200, NIE upper 184, NDE lower 200, NDE upper 174. The
     intervals may be too narrow and can change with the seed; see ?bound_ci.
 
 ``` r
 
-# ci_result is a list with $NIE and $NDE, each holding lower, upper, se_lower,
-# se_upper, ci_lower and ci_upper (the Imbens-Manski interval)
-print(ci_result)
+limits <- function(fit) {
+  c(NDE_lower = fit@NDE_lower, NDE_upper = fit@NDE_upper,
+    NIE_lower = fit@NIE_lower, NIE_upper = fit@NIE_upper)
+}
+both <- rbind(default = limits(bounds), regular = limits(edges))
+wider <- c(apply(both[, c(1, 3)], 2, min), apply(both[, c(2, 4)], 2, max))[colnames(both)]
+round(rbind(both, wider = wider), 3)
 ```
 
-    $NIE
-           lower        upper     se_lower     se_upper     ci_lower     ci_upper
-      1.01161600   1.02378807   0.04217015   0.05050397   0.93344855   1.11740326
-    n_used_lower n_used_upper
-     39.00000000  33.00000000
+            NDE_lower NDE_upper NIE_lower NIE_upper
+    default     1.246     1.900     1.194     1.278
+    regular     1.232     1.983     1.193     1.284
+    wider       1.232     1.983     1.193     1.284
 
-    $NDE
-           lower        upper     se_lower     se_upper     ci_lower     ci_upper
-       1.1728607    1.8744329    0.2684890    0.4993419    0.7283274    2.7011862
-    n_used_lower n_used_upper
-      54.0000000   23.0000000 
+The warning is about the confidence intervals; section 5 comes back to
+it.
 
-The Imbens–Manski (2004) construction widens each endpoint by its
-bootstrap standard error rather than building a joint confidence set,
-which restores approximately nominal coverage even when the identified
-interval is narrow relative to endpoint sampling uncertainty (e.g. ~0.09
-→ ~0.95 for the exposure NDE at *n* = 500).
+If the two searches differ enough to change your conclusion, increase
+`n_grid` in both. The [grid search
+article](https://data-wise.github.io/medrobust/articles/grid-search-algorithms.md)
+explains the methods.
 
-### Step 7: Using Generic Methods
-
-The package provides standard S7 generic methods for all result objects:
+## 5. Read the result
 
 ``` r
 
-# Summary method provides detailed statistics
-summary(bounds)
-```
-
-
-    ======================================================================
-    PARTIAL IDENTIFICATION BOUNDS
-    ======================================================================
-
-    Effect Scale: OR
-    Misclassified Variable: exposure
-
-    ----------------------------------------------------------------------
-    NATURAL INDIRECT EFFECT (NIE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.0116
-      Upper Bound: 1.0238
-      Width:       0.0122
-
-    ----------------------------------------------------------------------
-    NATURAL DIRECT EFFECT (NDE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.1729
-      Upper Bound: 1.8744
-      Width:       0.7016
-
-    ----------------------------------------------------------------------
-    SENSITIVITY ANALYSIS
-    ----------------------------------------------------------------------
-      Parameter sets evaluated: 100
-      Compatible sets:          78 (78.0%)
-      Falsified sets:           22 (22.0%)
-
-    ======================================================================
-    Use summary() for detailed diagnostics
-    ======================================================================
-
-
-    ======================================================================
-    DETAILED SUMMARY
-    ======================================================================
-
-    Sensitivity Region:
-      Sn0:     [0.700, 0.950]
-      Sp0:     [0.800, 0.950]
-      psi_Sn:    [1.000, 2.000]
-      psi_Sp:    [1.000, 1.000]
-
-    Naive Estimates (no measurement error correction):
-      NIE: 0.9928
-      NDE: 1.4596
-
-    Data Summary:
-      Sample size: 1000
-
-    Compatible Parameter Sets (first 5):
-            sn0       sp0   psi_sn psi_sp      NIE      NDE
-    1 0.9028948 0.9064690 1.791070      1 1.014813 1.428186
-    2 0.7598667 0.8393076 1.880388      1 1.016780 1.325090
-    3 0.7427937 0.9405130 1.275196      1 1.014344 1.489662
-    5 0.8350973 0.9280376 1.223051      1 1.014778 1.507371
-    7 0.7522601 0.8600748 1.822771      1 1.014543 1.306651
-
-``` r
-
-# Convert to data frame for further analysis
-bounds_df <- as.data.frame(bounds)
-head(bounds_df)
-```
-
-``` r
-
-# Convert to list for programmatic access
-bounds_list <- as.list(bounds)
-names(bounds_list)
-```
-
-     [1] "NIE_lower"              "NIE_upper"              "NDE_lower"
-     [4] "NDE_upper"              "effect_scale"           "misclassified_variable"
-     [7] "sensitivity_region"     "compatible_sets"        "n_compatible"
-    [10] "n_evaluated"            "naive_estimates"       
-
-``` r
-
-# Plot method for visualization
 plot(bounds)
 ```
 
-![](introduction_files/figure-html/generic-methods-1.png)
+![Bounds plot on the odds ratio scale. The direct effect bar runs from
+1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect
+effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies
+just below it. Both bars are above
+1.](introduction_files/figure-html/fig-bounds-1.png)
 
-### Step 8: Sensitivity Plots
+Figure 1: Bounds on the natural effects, as odds ratios
 
-Create customized sensitivity plots to visualize how bounds vary across
-different misclassification parameters:
+The bars are the bounds. The orange diamonds are the naive estimates,
+which ignore misclassification. The dashed line marks no effect.
+
+**The bounds allow for misclassification, not for chance.** They are
+computed from the observed proportions as if the sample were the
+population. Because the data are simulated, we can see what that means:
 
 ``` r
 
-# Plot bounds as a function of sensitivity odds ratio
-sensitivity_plot(
-  bounds,
-  param = "psi_sn",
-  effect = "both",
-  show_naive = TRUE,
-  show_null = TRUE
+truth <- sim@true_effects
+ends <- c("ci_lower", "ci_upper")
+interval <- rbind(
+  NDE = range(bounds@analytic_ci$NDE[ends], edges@analytic_ci$NDE[ends]),
+  NIE = range(bounds@analytic_ci$NIE[ends], edges@analytic_ci$NIE[ends])
 )
+colnames(interval) <- ends
+data.frame(
+  true = c(truth$NDE, truth$NIE),
+  bound_lower = wider[c("NDE_lower", "NIE_lower")],
+  bound_upper = wider[c("NDE_upper", "NIE_upper")],
+  ci_lower = interval[, "ci_lower"],
+  ci_upper = interval[, "ci_upper"],
+  row.names = c("NDE", "NIE")
+) |> round(3)
 ```
 
-![](introduction_files/figure-html/fig-sensitivity-params-1.png)
-
-Figure 2: Bounds vs. sensitivity parameter (psi_sn)
-
-``` r
-
-# Plot bounds as a function of baseline sensitivity
-sensitivity_plot(bounds, param = "sn0", effect = "NIE", theme = "minimal")
-```
-
-![](introduction_files/figure-html/fig-sensitivity-baseline-1.png)
-
-Figure 3: Bounds vs. baseline sensitivity (sn0)
-
-These plots show:
-
-- **Ribbons**: Lowest to highest effect across the compatible parameter
-  sets at each parameter value. The default search uses each value only
-  once, so neighboring values are grouped and the ribbon is drawn in
-  steps
-- **Dashed lines**: Upper and lower bounds
-- **Horizontal lines**: Naive estimates (assuming no misclassification)
-  and null values
-- **How bounds vary**: As misclassification parameters change
-
-## Planning: Bound Width by Sample Size
-
-[`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
-simulates data sets of several sizes and shows how wide the bounds are
-at each. Despite its name, it does not compute statistical power: it
-uses the estimated bounds without a confidence interval, so do not
-choose a sample size from the share of samples whose bounds exclude 1.
-
-### Planning a Study
-
-``` r
-
-# Simulate the bounds at each sample size
-power_result <- power_analysis(
-  true_params = list(
-    beta_AM = log(1.5), # A → M effect
-    theta_AY = log(1.3), # A → Y direct effect
-    theta_MY = log(1.4) # M → Y effect
-  ),
-  dm_params = list(
-    sn0 = 0.85,
-    sp0 = 0.90,
-    psi_sn = 1.5,
-    psi_sp = 1.0
-  ),
-  sensitivity_region = sens_region,
-  misclass_type = "exposure",
-  sample_sizes = c(500, 1000, 2000),
-  n_sim = 50, # Use 500+ for production
-  n_grid = 10,
-  parallel = FALSE,
-  verbose = FALSE
-)
-
-# View results
-print(power_result)
-```
-
-
-    ======================================================================
-    SIMULATED BOUNDS BY SAMPLE SIZE
-    ======================================================================
-
-    Effect: NIE
-    True effect value: 1.027
-    Misclassified variable: Exposure
-
-    ----------------------------------------------------------------------
-    RESULTS
-    ----------------------------------------------------------------------
-
-        n n_usable excludes_null coverage mean_width median_width    sd_width
-      500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
-     1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
-     2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
-     mean_lower mean_upper
-       1.009165   1.037914
-       1.019624   1.046116
-       1.021415   1.037788
-
-    n_usable:      samples that gave bounds; the other columns use only these
-    excludes_null: share of samples whose bounds do not contain 1. It is
-                   not statistical power: it can be high when the true effect is 1.
-    coverage:      share of samples whose bounds contain the true effect
-
-    ======================================================================
-    Use plot() to see the curves
-    ====================================================================== 
-
-### Results as a Data Frame
-
-``` r
-
-# Detailed summary
-summary(power_result)
-```
-
-
-    ======================================================================
-    SIMULATED BOUNDS BY SAMPLE SIZE
-    ======================================================================
-
-    Effect: NIE
-    True effect value: 1.027
-    Misclassified variable: Exposure
-
-    ----------------------------------------------------------------------
-    RESULTS
-    ----------------------------------------------------------------------
-
-        n n_usable excludes_null coverage mean_width median_width    sd_width
-      500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
-     1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
-     2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
-     mean_lower mean_upper
-       1.009165   1.037914
-       1.019624   1.046116
-       1.021415   1.037788
-
-    n_usable:      samples that gave bounds; the other columns use only these
-    excludes_null: share of samples whose bounds do not contain 1. It is
-                   not statistical power: it can be high when the true effect is 1.
-    coverage:      share of samples whose bounds contain the true effect
-
-    ======================================================================
-    Use plot() to see the curves
-    ======================================================================
-
-
-    Detailed Statistics:
-    ----------------------------------------------------------------------
-
-         n n_usable excludes_null_pct coverage_pct median_width mean_lower
-    1  500       49             83.7%        12.2%   0.02641270   1.009165
-    2 1000       50               90%          12%   0.02176752   1.019624
-    3 2000       50               88%          18%   0.01498081   1.021415
-      mean_upper
-    1   1.037914
-    2   1.046116
-    3   1.037788
-
-``` r
-
-# Convert to data frame for custom analysis
-power_df <- as.data.frame(power_result)
-print(power_df)
-```
-
-         n n_usable excludes_null coverage mean_width median_width    sd_width
-    1  500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
-    2 1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
-    3 2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
-      mean_lower mean_upper
-    1   1.009165   1.037914
-    2   1.019624   1.046116
-    3   1.021415   1.037788
-
-### Plot
-
-``` r
-
-plot(power_result)
-```
-
-![](introduction_files/figure-html/fig-power-curve-1.png)
-
-Figure 4: Simulated behavior of the bounds by sample size
-
-The three panels show, for each sample size:
-
-- **Bounds exclude no effect**: the share of samples whose bounds do not
-  contain 1. This is not power; it can be high even when the true effect
-  is 1.
-- **Width**: the median width of the bounds, plus or minus one standard
-  deviation.
-- **Bounds contain the true effect**: the bounds are not confidence
-  intervals, so this share can be far below 95%.
-
-The column `n_usable` counts the samples that gave bounds. The others
-had a cell with too few rows, or falsified the whole sensitivity region.
-
-## Example 2: Mediator Misclassification
-
-Now let’s consider mediator misclassification instead:
-
-``` r
-
-# Generate data with mediator misclassification
-sim_data_med <- simulate_dm_data(
-  n = 1000,
-  true_params = true_params,
-  dm_params = dm_params,
-  misclass_type = "mediator", # Mediator is misclassified
-  confounders = 1,
-  seed = 456
-)
-
-# Define sensitivity region for mediator misclassification
-sens_region_med <- sensitivity_region(
-  sn0_range = c(0.75, 0.90),
-  sp0_range = c(0.75, 0.90),
-  psi_sn_range = c(1.0, 1.5),
-  psi_sp_range = c(1.0, 1.5)
-)
-
-# Compute bounds
-bounds_med <- bound_ne(
-  data = sim_data_med@observed,
-  exposure = "A",
-  mediator = "M_star", # Misclassified mediator
-  outcome = "Y",
-  confounders = "C1",
-  misclassified_variable = "mediator",
-  sensitivity_region = sens_region_med,
-  n_grid = 10,
-  verbose = FALSE,
-  grid_method = "lhs" # (default) Latin Hypercube Sampling for efficiency
-)
-
-print(bounds_med)
-```
-
-
-    ======================================================================
-    PARTIAL IDENTIFICATION BOUNDS
-    ======================================================================
-
-    Effect Scale: OR
-    Misclassified Variable: mediator
-
-    ----------------------------------------------------------------------
-    NATURAL INDIRECT EFFECT (NIE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.0560
-      Upper Bound: 1.1384
-      Width:       0.0824
-
-    ----------------------------------------------------------------------
-    NATURAL DIRECT EFFECT (NDE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.4166
-      Upper Bound: 1.5271
-      Width:       0.1105
-
-    ----------------------------------------------------------------------
-    SENSITIVITY ANALYSIS
-    ----------------------------------------------------------------------
-      Parameter sets evaluated: 100
-      Compatible sets:          67 (67.0%)
-      Falsified sets:           33 (33.0%)
-
-    ======================================================================
-    Use summary() for detailed diagnostics
-    ====================================================================== 
-
-Table 5: Computed bounds on NIE and NDE under differential mediator
-misclassification
-
-## Example 3: Non-Differential Misclassification
-
-As a special case, we can handle non-differential misclassification by
-setting `psi_sn = 1.0` and `psi_sp = 1.0`:
-
-``` r
-
-# Non-differential misclassification: error doesn't depend on Y
-sens_region_nondiff <- sensitivity_region(
-  sn0_range = c(0.80, 0.90),
-  sp0_range = c(0.80, 0.90),
-  psi_sn_range = c(1.0, 1.0), # No differential sensitivity
-  psi_sp_range = c(1.0, 1.0) # No differential specificity
-)
-
-bounds_nondiff <- bound_ne(
-  data = sim_data@observed,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
-  misclassified_variable = "exposure",
-  sensitivity_region = sens_region_nondiff,
-  n_grid = 10,
-  verbose = FALSE
-)
-
-print(bounds_nondiff)
-```
-
-
-    ======================================================================
-    PARTIAL IDENTIFICATION BOUNDS
-    ======================================================================
-
-    Effect Scale: OR
-    Misclassified Variable: exposure
-
-    ----------------------------------------------------------------------
-    NATURAL INDIRECT EFFECT (NIE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.0171
-      Upper Bound: 1.0249
-      Width:       0.0078
-
-    ----------------------------------------------------------------------
-    NATURAL DIRECT EFFECT (NDE)
-    ----------------------------------------------------------------------
-      Lower Bound: 1.6260
-      Upper Bound: 1.7925
-      Width:       0.1665
-
-    ----------------------------------------------------------------------
-    SENSITIVITY ANALYSIS
-    ----------------------------------------------------------------------
-      Parameter sets evaluated: 100
-      Compatible sets:          67 (67.0%)
-      Falsified sets:           33 (33.0%)
-
-    ======================================================================
-    Use summary() for detailed diagnostics
-    ====================================================================== 
-
-Table 6: Computed bounds on NIE and NDE under non-differential exposure
-misclassification
-
-Notice that bounds are typically **tighter** under non-differential
-misclassification compared to differential misclassification, because
-we’ve made a stronger assumption.
-
-## Understanding the Output
-
-### Bound Interpretation
-
-The bounds tell us:
-
-- **NIE bounds**: The range of plausible natural indirect effects
-  (mediated effect)
-- **NDE bounds**: The range of plausible natural direct effects
-- **Width**: The amount of uncertainty remaining
-
-**Example interpretation:**
-
-If NIE is bounded in `[1.2, 1.8]` on the odds ratio scale:
-
-- The true mediated effect is at least 20% increase in odds (OR ≥ 1.2)
-- The true mediated effect is at most 80% increase in odds (OR ≤ 1.8)
-- We cannot pin down the effect more precisely without stronger
-  assumptions
-
-### Compatibility Testing
-
-The
-[`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
-function tests whether hypothesized misclassification parameters are
-**consistent with the observed data** using testable implications.
-
-- **Compatible**: The parameters could have generated the observed data
-- **Falsified**: The parameters are inconsistent with the data (violated
-  testable constraints)
-- **Not tested** (`NA`): No violation was found, but some cells have too
-  few rows to be tested
-
-Confounders are matched on their exact values, and every cell needs at
-least `min_cell_size` rows (5 by default). Group a continuous confounder
-before the analysis, for example into fifths with
-[`cut()`](https://rdrr.io/r/base/cut.html). Otherwise nearly every row
-is its own group,
-[`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
-returns `NA`, and
+         true bound_lower bound_upper ci_lower ci_upper
+    NDE 1.475       1.232       1.983     1.02    2.422
+    NIE 1.189       1.193       1.284     1.14    1.382
+
+The true NIE, 1.189, lies just outside its bounds. Nothing is wrong: the
+bounds move from sample to sample. The 95% Imbens–Manski interval
+(`ci_lower`, `ci_upper`; the outer ends of the two searches) adds this
+sampling error, and it covers the true value. So use the interval, not
+the bounds alone, before you say that an effect exists. It rests on 200
+resamples of the data.
 [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
-returns `NA` bounds with a warning. See the section on confounders in
-[`?bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
+warns when more than 10% could not be used: the more are lost, the less
+reliable the interval. Here the loss is modest (174 of 200 were used at
+the upper limit of the NDE in the second search).
 
-### Falsification Analysis
-
-The sensitivity analysis automatically performs falsification:
-
-- **Compatible sets**: Parameter combinations that satisfy all testable
-  implications
-- **Falsified proportion**: What fraction of the sensitivity region is
-  ruled out
-
-A high falsification rate (e.g., 95%) means the data strongly constrain
-plausible scenarios.
-
-## Advanced Features
-
-### Extracting Results
-
-You can extract various components from the results using built-in
-methods:
+The next plot shows how the bounds depend on one parameter:
 
 ``` r
 
-# Convert to data frame for custom analysis
-bounds_df <- as.data.frame(bounds)
-print(bounds_df)
-
-# Convert to list for programmatic access
-bounds_list <- as.list(bounds)
-names(bounds_list)
-
-# Access compatible parameter sets directly
-compatible_sets <- bounds@compatible_sets
-print(head(compatible_sets))
+sensitivity_plot(bounds, param = "psi_sn")
 ```
 
-### Comparing Different Scenarios
-
-``` r
-
-# Compare bounds under different sensitivity assumptions
-comparison <- compare_bounds(
-  bounds_list = list(
-    "Differential" = bounds,
-    "Non-differential" = bounds_nondiff
-  )
-)
-print(comparison)
-```
-
-                             analysis NIE_lower NIE_upper NDE_lower NDE_upper
-    Differential         Differential  1.011616  1.023788  1.172861  1.874433
-    Non-differential Non-differential  1.017087  1.024852  1.625963  1.792505
-                     falsified_prop
-    Differential               0.22
-    Non-differential           0.33
-
-### Falsification Summary
-
-``` r
-
-# Get detailed falsification summary
-falsif_summary <- falsification_summary(bounds)
-print(falsif_summary)
-```
-
-
-    ======================================================================
-    FALSIFICATION SUMMARY
-    ======================================================================
-
-    Overall Falsification:
-      Total parameter sets evaluated: 100
-      Compatible sets: 78 (78.0%)
-      Falsified sets: 22 (22.0%)
-
-      -> Low falsification: Weak data constraints
-         Most of the sensitivity region remains compatible.
-
-    ----------------------------------------------------------------------
-    Parameter-Specific Falsification:
-    ----------------------------------------------------------------------
-
-     Parameter Mean_Falsification Min_Falsification Max_Falsification
-           sn0              0.220             0.100             0.400
-           sp0              0.220             0.000             1.000
-        psi_sn              0.220             0.000             0.500
-        psi_sp              0.220             0.220             0.220
-
-    Most constrained parameters: sn0, sp0
-    Least constrained parameters: psi_sn, psi_sp
-
-    ====================================================================== 
-
-![](introduction_files/figure-html/tbl-falsification-summary-1.png)
-
-Table 7: Falsification summary for the sensitivity analysis
-
-## Practical Recommendations
-
-### Choosing the Sensitivity Region
-
-1.  **Literature review**: What misclassification rates have been
-    reported in similar studies?
-2.  **Pilot studies**: Can you conduct a small validation study?
-3.  **Expert judgment**: Consult domain experts on plausible ranges
-4.  **Conservative approach**: Use wide ranges initially, then refine
-    based on falsification
-
-### Grid Resolution
-
-- Start with `n_grid = 10` for exploration
-- Use `n_grid = 20-50` for publication
-- Higher values increase computational time but improve precision
-
-### Bootstrap Replications
-
-- Use `bootstrap_reps = 1000` or more for final results
-- Percentile method is fast and simple
-- BCa method provides better coverage but is slower
-
-### Parallel Processing
-
-For large datasets or fine grids, enable parallelization:
-
-``` r
-
-bounds_parallel <- bound_ne(
-  data = sim_data@observed,
-  exposure = "A_star",
-  mediator = "M",
-  outcome = "Y",
-  confounders = c("C1", "C2"),
-  misclassified_variable = "exposure",
-  sensitivity_region = sens_region,
-  n_grid = 50,
-  parallel = TRUE,
-  n_cores = 4
-)
-```
-
-## Interpreting Results
-
-### When Bounds are Tight
-
-If bounds are narrow (e.g., NIE in \[1.3, 1.4\]):
-
-- Strong evidence for mediation despite measurement error
-- Conclusions are robust to misclassification assumptions
-- Sensitivity region may be well-chosen
-
-### When Bounds are Wide
-
-If bounds are wide (e.g., NIE in \[0.8, 2.5\]):
-
-- High uncertainty about mediation effects
-- Need stronger assumptions or better measurements
-- Consider collecting validation data
-
-### When Most Parameters Are Falsified
-
-If 90%+ of sensitivity region is falsified:
-
-- Data strongly constrain plausible scenarios
-- Observed patterns rule out many error mechanisms
-- Tighter bounds may be achievable with refined sensitivity region
-
-## Common Use Cases
-
-### 1. Recall Bias in Epidemiology
-
-When participants with disease may recall exposures differently:
-
-``` r
-
-# Disease may improve recall of past exposure
-sens_region_recall <- sensitivity_region(
-  sn0_range = c(0.60, 0.80), # Lower baseline sensitivity
-  sp0_range = c(0.85, 0.95), # High specificity
-  psi_sn_range = c(1.2, 2.5), # Cases recall better
-  psi_sp_range = c(0.9, 1.1) # Specificity stable
-)
-```
-
-### 2. Social Desirability Bias
-
-When participants may underreport stigmatized behaviors:
-
-``` r
-
-# Underreporting of risk behaviors
-sens_region_social <- sensitivity_region(
-  sn0_range = c(0.50, 0.70), # Low sensitivity (underreporting)
-  sp0_range = c(0.90, 0.98), # High specificity
-  psi_sn_range = c(1.0, 1.0), # Non-differential
-  psi_sp_range = c(1.0, 1.0)
-)
-```
-
-### 3. Instrument Quality
-
-When measurement instruments have known error rates:
-
-``` r
-
-# Based on validation study
-sens_region_validated <- sensitivity_region(
-  sn0_range = c(0.82, 0.88), # Narrow range from validation
-  sp0_range = c(0.87, 0.93),
-  psi_sn_range = c(1.0, 1.3), # Slight differential
-  psi_sp_range = c(1.0, 1.0)
-)
-```
-
-## Computational Performance
-
-The
-[`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
-function evaluates many parameter combinations, which can be
-time-consuming. Here are strategies to optimize performance:
-
-### Grid Resolution Trade-offs
-
-The `n_grid` parameter controls the number of points evaluated per
-dimension:
-
-``` r
-
-# Quick exploration (625 combinations, ~10-30 seconds)
-quick_bounds <- bound_ne(..., n_grid = 5)
-
-# Standard analysis (10,000 combinations, 2-5 minutes)
-standard_bounds <- bound_ne(..., n_grid = 10)
-
-# High resolution (2.5 million combinations, 30-60 minutes)
-detailed_bounds <- bound_ne(..., n_grid = 50)
-```
-
-**Recommendation**: Start with `n_grid = 5` for exploratory analysis,
-then increase to `n_grid = 10-20` for final results.
-
-### Parallel Processing
-
-Enable parallel processing to dramatically reduce computation time:
-
-``` r
-
-# Detect available cores
-library(parallel)
-n_cores <- detectCores() - 2 # Leave two cores free
-
-# Enable parallelization
-bounds <- bound_ne(
-  ...,
-  parallel = TRUE,
-  n_cores = n_cores # Use all available cores
-)
-```
-
-**Performance gain**: With 8 cores, expect 5-7x speedup compared to
-single-core execution.
-
-### Grid Search Algorithms
-
-The `grid_method` parameter controls which algorithm is used to search
-the parameter space. The default is Latin Hypercube Sampling (LHS),
-which provides dramatic speedups:
-
-``` r
-
-# Latin Hypercube Sampling (default) - 99% fewer evaluations
-bounds_lhs <- bound_ne(
-  ...,
-  n_grid = 10,
-  grid_method = "lhs" # Default - fastest for most cases
-)
-
-# Regular exhaustive grid - exact but slow
-bounds_regular <- bound_ne(
-  ...,
-  n_grid = 10,
-  grid_method = "regular" # 10^4 = 10,000 evaluations
-)
-
-# Auto-select best method based on data characteristics
-bounds_auto <- bound_ne(
-  ...,
-  n_grid = 10,
-  grid_method = "auto" # Probes parameter space first
-)
-```
-
-**Available methods**:
-
-- `"lhs"` (default): Latin Hypercube Sampling - space-filling design
-  that reduces evaluations by 99% while maintaining broad coverage
-  (McKay et al., 1979)
-- `"auto"`: Automatically selects best method based on problem
-  characteristics
-- `"regular"`: Exhaustive grid search (use for exact bounds when time
-  permits)
-- `"sobol"`: Halton low-discrepancy sequence (not a Sobol’ sequence,
-  despite the name) - similar to LHS
-- `"adaptive"`: Two-stage coarse-to-fine refinement
-- `"binary"`: Binary search on parameter boundaries (efficient when
-  bounds are monotonic)
-
-**Performance comparison** (n_grid = 10):
-
-| Method  | Evaluations | Time      | Speedup |
-|---------|-------------|-----------|---------|
-| Regular | 10,000      | 45 sec    | 1x      |
-| LHS     | 100         | 0.7 sec   | 67x     |
-| Sobol   | 100         | 0.7 sec   | 64x     |
-| Auto    | 100-500     | 0.4-2 sec | 25-100x |
-
-**Recommendation**: Use the default `"lhs"` for most analyses. Use
-`"regular"` only when exact bounds are required and computational budget
-allows.
-
-### Computational Complexity
-
-Computation time scales as:
-
-- **Grid size**: O(n_grid^4) - exponential in grid resolution
-- **Sample size**: O(n) - linear in data size
-- **Bootstrap**: O(bootstrap_reps) - linear in number of replicates
-
-**Example timings** (approximate, on modern laptop): - n_grid = 5, no
-bootstrap: 10-30 seconds - n_grid = 10, no bootstrap: 2-5 minutes -
-n_grid = 10, parallel (4 cores): 30-60 seconds - n_grid = 50, parallel
-(8 cores): 10-20 minutes
-
-## Limitations and Assumptions
-
-The methods assume:
-
-1.  **No unmeasured confounding** of A-M, M-Y, and A-Y relationships
-2.  **Binary variables**: A, M, and Y are all binary
-3.  **Conditional exchangeability**: Standard causal identification
-    assumptions hold
-4.  **Monotonicity**: Misclassification probabilities follow specified
-    parametric form
-
-The bounds are:
-
-- **Partial identification**: Not point identification (intervals, not
-  points)
-- **Sensitive to sensitivity region**: Wide regions → wide bounds
-- **Computationally intensive**: Grid search over parameter space
-
-## Next Steps
-
-After completing this introduction:
-
-1.  **Explore your own data**: Apply the methods to your research
-    questions
-2.  **Read the methodology vignette**: Understand the theoretical
-    foundations
-3.  **Check advanced examples**: See complex scenarios and diagnostics
-4.  **Consult the reference manual**: Detailed documentation of all
-    functions
-
-## Getting Help
-
-- **Package documentation**:
-  [`?bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md),
-  [`?simulate_dm_data`](https://data-wise.github.io/medrobust/reference/simulate_dm_data.md),
-  etc.
-- **GitHub issues**: Report bugs at
-  <https://github.com/data-wise/medrobust/issues>
-- **Vignettes**: Browse other vignettes for specific topics
-
-## References
-
-Tofighi, D. (2025). Partial identification bounds for causal mediation
-effects under differential misclassification. *Manuscript in
-preparation*.
-
-VanderWeele, T. J. (2015). *Explanation in Causal Inference: Methods for
-Mediation and Interaction*. Oxford University Press.
-
-McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of
-three methods for selecting values of input variables in the analysis of
-output from a computer code. *Technometrics*, 21(2), 239-245.
-
-Sobol’, I. M. (1967). On the distribution of points in a cube and the
-approximate evaluation of integrals. *USSR Computational Mathematics and
-Mathematical Physics*, 7(4), 86-112.
-
-## Session Information
-
-``` r
-
-sessionInfo()
-```
-
-    R version 4.6.2 (2026-10-29)
-    Platform: x86_64-pc-linux-gnu
-    Running under: Ubuntu 26.04.1 LTS
-
-    Matrix products: default
-    BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
-    LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
-
-    locale:
-     [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8
-     [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8
-     [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C
-    [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C
-
-    time zone: UTC
-    tzcode source: system (glibc)
-
-    attached base packages:
-    [1] parallel  stats     graphics  grDevices utils     datasets  methods
-    [8] base
-
-    other attached packages:
-    [1] medrobust_0.4.4
-
-    loaded via a namespace (and not attached):
-     [1] vctrs_0.7.4        cli_3.6.6          knitr_1.53         rlang_1.3.0
-     [5] xfun_0.64          otel_0.3.0         generics_0.1.4     S7_1.0.1
-     [9] jsonlite_2.1.0     labeling_0.4.3     glue_1.8.1         htmltools_0.5.9
-    [13] gridExtra_2.3.1    scales_1.4.0       rmarkdown_2.33     grid_4.6.2
-    [17] evaluate_1.0.5     tibble_3.3.1       fastmap_1.2.0      yaml_2.3.12
-    [21] lifecycle_1.0.5    compiler_4.6.2     dplyr_1.2.1        RColorBrewer_1.1-3
-    [25] pkgconfig_2.0.3    farver_2.1.2       digest_0.6.39      R6_2.6.1
-    [29] tidyselect_1.2.1   pillar_1.11.1      magrittr_2.0.5     withr_3.0.3
-    [33] tools_4.6.2        gtable_0.3.6       ggplot2_4.0.5     
+![Bounds along psi_sn from 1 to 2. The band of the direct effect falls
+from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the
+indirect effect stays near 1.20 to 1.28. Neither band reaches
+1.](introduction_files/figure-html/fig-sensitivity-1.png)
+
+Figure 2: Bounds along the differential sensitivity parameter
+
+Each step shows the lowest and highest effect among parameter sets with
+similar `psi_sn`. Solid lines are the naive estimates.
+
+## 6. Report it
+
+For this example:
+
+> We assessed how differential misclassification of the self-reported
+> exposure could affect the results. We allowed sensitivity of 0.75 to
+> 0.95 and specificity of 0.85 to 0.95 among people without the outcome,
+> and odds of correctly reporting an exposure up to twice as high among
+> people with it. Over this region the direct effect ranged from an odds
+> ratio of 1.23 to 1.98 (95% Imbens–Manski interval 1.02 to 2.42) and
+> the indirect effect from 1.19 to 1.28 (1.14 to 1.38).
+
+The statement holds only if the true error lies in the region and there
+is no unmeasured confounding;
+[`?bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
+lists all the assumptions.
+
+## If you get no bounds
+
+`NA` bounds have two very different causes: every parameter set was
+contradicted by the data, or some cells were too small to test any. See
+[Troubleshooting](https://data-wise.github.io/medrobust/articles/troubleshooting.md).
+
+## Next steps
+
+- [Worked example: a misclassified
+  mediator](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.md),
+  gestational hypertension on birth certificates
+- [Worked example: a misclassified
+  exposure](https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.md),
+  self-reported physical inactivity
+- [Choose a sensitivity region and report the
+  result](https://data-wise.github.io/medrobust/articles/sensitivity-region.md)
+- [Method and identification
+  mathematics](https://data-wise.github.io/medrobust/articles/identification-math.md),
+  the model and its assumptions
+- [Reference
+  card](https://data-wise.github.io/medrobust/articles/refcard.md), the
+  calls and checks on one page

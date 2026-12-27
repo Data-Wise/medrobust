@@ -39,9 +39,13 @@ simulate_dm_data(
 
   - `theta_MY`: Effect of M on Y (log-odds scale)
 
-  - `baseline_M`: Baseline probability of M when A=0 (optional)
+  - `baseline_M`: Intercept of the mediator model on the log-odds scale
+    (optional). Default is -1.5, a probability of 0.18 when A and all
+    confounders are 0.
 
-  - `baseline_Y`: Baseline probability of Y when A=0, M=0 (optional)
+  - `baseline_Y`: Intercept of the outcome model on the log-odds scale
+    (optional). Default is -2, a probability of 0.12 when A, M and all
+    confounders are 0. Use `qlogis(p)` to set a probability `p`.
 
   Other names have no effect and give a warning. In particular, the
   prevalence of the exposure cannot be set: it is 0.4 when all
@@ -74,7 +78,9 @@ simulate_dm_data(
   Named list controlling confounder generation. Elements left out get
   their default:
 
-  - `type`: "binary" or "continuous". Default is "binary".
+  - `type`: "binary" or "continuous". Default is "binary". Group
+    continuous confounders before using
+    [`bound_ne`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
 
   - `effect_on_A`: Effect size on exposure (log-odds). Default is 0.3.
 
@@ -107,7 +113,7 @@ simulate_dm_data(
 
 ## Value
 
-An S7 object of class `simulated_dm_data` containing:
+An S7 object of class `simulated_dm_data`. Read its properties with `@`:
 
 - observed:
 
@@ -119,7 +125,8 @@ An S7 object of class `simulated_dm_data` containing:
 
 - true_effects:
 
-  List of true causal effects (if return_params=TRUE)
+  List of true causal effects (if return_params=TRUE). `NIE` and `NDE`
+  are odds ratios; names ending in `_RR` and `_RD` give the other scales
 
 - generation_params:
 
@@ -232,7 +239,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 0.7 seconds
+#> Time elapsed: 0.44 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.054, 1.069]

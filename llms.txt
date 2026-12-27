@@ -53,26 +53,16 @@ analysis in R:
 | **medrobust** (this) | Sensitivity analysis | Application |
 | [**medsim**](https://github.com/data-wise/medsim) | Simulation infrastructure | Support |
 
-See [Ecosystem
-Coordination](https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md)
-for version compatibility and development guidelines.
+See the [ecosystem
+overview](https://data-wise.github.io/mediationverse/articles/ecosystem.html)
+for how the packages fit together.
 
 ## Installation
 
-### Development version from GitHub
+### Released version
 
-``` r
-
-# Install devtools if needed
-if (!require("devtools")) install.packages("devtools")
-
-# Install medrobust
-devtools::install_github("data-wise/medrobust")
-```
-
-### From r-universe (pre-built binaries)
-
-No compiler needed — binaries for Windows, macOS, and Linux:
+From r-universe, with binaries for Windows, macOS, and Linux (no
+compiler needed):
 
 ``` r
 
@@ -82,11 +72,15 @@ install.packages(
 )
 ```
 
-### From CRAN (coming soon)
+### Development version
+
+From the `dev` branch on GitHub, documented at
+<https://data-wise.github.io/medrobust/dev/>:
 
 ``` r
 
-install.packages("medrobust")
+# install.packages("pak")
+pak::pak("data-wise/medrobust@dev")
 ```
 
 ## Quick Start
@@ -142,6 +136,7 @@ sensitivity_plot(bounds, param = "psi_sn")
 
 | Function | Purpose |
 |----|----|
+| [`sensitivity_region()`](https://data-wise.github.io/medrobust/reference/sensitivity_region.md) | Define the plausible range of the misclassification parameters |
 | [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md) | Compute partial identification bounds for NDE and NIE |
 | [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md) | Compute analytic Imbens–Manski confidence intervals for bounds |
 | [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md) | Test if specific misclassification parameters are compatible with data |
@@ -150,7 +145,7 @@ sensitivity_plot(bounds, param = "psi_sn")
 | [`simulate_dm_data()`](https://data-wise.github.io/medrobust/reference/simulate_dm_data.md) | Generate synthetic data with differential misclassification |
 | [`extract_bounds()`](https://data-wise.github.io/medrobust/reference/extract_bounds.md) | Extract the compatible parameter sets from a bounds analysis |
 | [`compare_bounds()`](https://data-wise.github.io/medrobust/reference/compare_bounds.md) | Compare bounds across multiple analyses |
-| [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md) | Estimate sample size for target bound precision |
+| [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md) | Simulate the width of the bounds at several sample sizes |
 
 ## Example Output
 
@@ -213,9 +208,13 @@ installed as vignettes):
 
 - [Getting Started with
   medrobust](https://data-wise.github.io/medrobust/articles/introduction.html)
-- [Methodology: Partial Identification Under Differential
-  Misclassification](https://data-wise.github.io/medrobust/articles/methodology.html)
-- [Identification
+- [Choose a Sensitivity Region and Report the
+  Result](https://data-wise.github.io/medrobust/articles/sensitivity-region.html)
+- [Troubleshooting: No Bounds, NA and
+  Warnings](https://data-wise.github.io/medrobust/articles/troubleshooting.html)
+- [Reference
+  Card](https://data-wise.github.io/medrobust/articles/refcard.html)
+- [Method and Identification
   Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html)
 - [Worked example: misclassified mediator (gestational
   hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html)
@@ -224,22 +223,23 @@ installed as vignettes):
 
 ## Methodological Background
 
-This package implements methods from:
-
-> Tofighi, D. (2025). “Partial Identification of Causal Mediation
-> Effects Under Differential Misclassification.” *Biostatistics*, XX(X),
-> XXX-XXX.
-
 The package handles two scenarios:
 
-1.  **Mediator Misclassification** (Section 4): When M is measured with
-    error as M\*, and error depends on Y
-2.  **Exposure Misclassification** (Section 5): When A is measured with
-    error as A\*, and error depends on Y
+1.  **Mediator misclassification**: M is measured with error as M\*, and
+    the error depends on Y. The method is described in:
 
-Both scenarios use testable implications to falsify incompatible
-misclassification parameters and derive sharp identification bounds for
-natural effects.
+    > Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal
+    > Mediation Effects Under Differential Misclassification of the
+    > Mediator. Manuscript in preparation.
+
+2.  **Exposure misclassification**: A is measured with error as A\*, and
+    the error depends on Y. The derivation is in the article [Method and
+    Identification
+    Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html).
+
+In both, testable implications rule out misclassification parameters
+that the data contradict. The bounds are the lowest and highest effects
+over the remaining values that were evaluated.
 
 ## Use Cases
 
@@ -258,7 +258,8 @@ natural effects.
 
 ## Citation
 
-If you use this package, please cite both the software and the paper:
+Please cite the package, and for bounds with a misclassified mediator
+also the manuscript:
 
 ``` r
 
@@ -266,24 +267,21 @@ citation("medrobust")
 ```
 
 ``` bibtex
-@Article{tofighi2025medrobust,
-  title = {Partial Identification of Causal Mediation Effects Under
-           Differential Misclassification},
-  author = {Davood Tofighi},
-  journal = {Biostatistics},
-  year = {2025},
-  volume = {XX},
-  pages = {XXX--XXX},
-  doi = {10.1093/biostatistics/xxxxx},
-}
-
-@Manual{medrobust2025,
+@Manual{medrobust,
   title = {medrobust: Robust Causal Mediation Analysis Under
            Differential Misclassification},
   author = {Davood Tofighi},
-  year = {2025},
-  note = {R package version 0.4.4},
+  year = {2026},
+  note = {R package version 0.5.0},
   url = {https://github.com/data-wise/medrobust},
+}
+
+@Unpublished{tofighi_bounding,
+  title = {A Semiparametric Bounding Framework for Causal Mediation Effects
+           Under Differential Misclassification of the Mediator},
+  author = {Davood Tofighi},
+  year = {2026},
+  note = {Manuscript in preparation},
 }
 ```
 
@@ -292,124 +290,89 @@ citation("medrobust")
 - **Bug reports and feature requests**: [GitHub
   Issues](https://github.com/data-wise/medrobust/issues)
 - **Questions**: Email <dtofighi@gmail.com> or use [Stack
-  Overflow](https://stackoverflow.com/) with tags `[r]` and
-  `[medrobust]`
+  Overflow](https://stackoverflow.com/questions/tagged/r) with the tag
+  `[r]`
 
 ## Contributing
 
-Contributions are welcome! Please see
-[CONTRIBUTING.md](https://data-wise.github.io/medrobust/CONTRIBUTING.md)
-for guidelines.
+Contributions are welcome! Please see the [contributing
+guide](https://data-wise.github.io/mediationverse/articles/contributing.html).
 
 ## License
 
-This package is licensed under the MIT License. See
-[LICENSE](https://data-wise.github.io/medrobust/LICENSE) for details.
-
-## Acknowledgments
-
-Development of this package was supported by \[funding sources to be
-added\].
+This package is licensed under the MIT License. See the [license
+text](https://data-wise.github.io/medrobust/LICENSE-text.html).
 
 # Package index
 
-## Main Functions
+## Define the sensitivity region
 
-Core functions for partial identification and sensitivity analysis
+Plausible ranges for sensitivity, specificity and their dependence on
+the outcome
+
+- [`sensitivity_region()`](https://data-wise.github.io/medrobust/reference/sensitivity_region.md)
+  : Create Sensitivity Region
+- [`as_sensitivity_region()`](https://data-wise.github.io/medrobust/reference/as_sensitivity_region.md)
+  : Create sensitivity_region object from list
+
+## Bounds and confidence intervals
 
 - [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md)
   : Partial Identification Bounds for Natural Effects Under Differential
   Misclassification
+- [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
+  : Confidence intervals for partial-identification bounds
+  (Imbens-Manski)
+
+## Check and diagnose
+
+Which misclassification parameters the data contradict
+
 - [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md)
   : Check Compatibility of Misclassification Parameters
+- [`test_multiple_hypotheses()`](https://data-wise.github.io/medrobust/reference/test_multiple_hypotheses.md)
+  : Check Several Parameter Sets
 - [`falsification_summary()`](https://data-wise.github.io/medrobust/reference/falsification_summary.md)
   : Summarize Falsification Results
+- [`extract_falsified_region()`](https://data-wise.github.io/medrobust/reference/extract_falsified_region.md)
+  : Extract Falsified Region
 
-## Visualization
-
-Functions for creating publication-ready plots
+## Plot, extract and compare
 
 - [`sensitivity_plot()`](https://data-wise.github.io/medrobust/reference/sensitivity_plot.md)
   : Create Sensitivity Analysis Plots
+- [`plot.medrobust_bounds`](https://data-wise.github.io/medrobust/reference/plot.medrobust_bounds.md)
+  [`summary.medrobust_bounds`](https://data-wise.github.io/medrobust/reference/plot.medrobust_bounds.md)
+  [`print.medrobust_bounds`](https://data-wise.github.io/medrobust/reference/plot.medrobust_bounds.md)
+  : Print, summarize and plot partial identification bounds
+- [`as.data.frame.medrobust_bounds`](https://data-wise.github.io/medrobust/reference/as.data.frame.medrobust_bounds.md)
+  : Convert partial identification bounds to a data frame
+- [`extract_bounds()`](https://data-wise.github.io/medrobust/reference/extract_bounds.md)
+  : Extract Compatible Parameter Sets
+- [`compare_bounds()`](https://data-wise.github.io/medrobust/reference/compare_bounds.md)
+  : Compare Bounds Across Multiple Analyses
+- [`format_effect()`](https://data-wise.github.io/medrobust/reference/format_effect.md)
+  : Format Effect Estimate for Reporting
+
+## Bootstrap
+
+For fits with bootstrap = TRUE
+
+- [`compute_bound_se()`](https://data-wise.github.io/medrobust/reference/compute_bound_se.md)
+  : Compute Standard Errors for Bounds
+- [`bootstrap_width_summary()`](https://data-wise.github.io/medrobust/reference/bootstrap_width_summary.md)
+  : Compute Width of Bootstrap Distribution
 - [`plot_bootstrap_distribution()`](https://data-wise.github.io/medrobust/reference/plot_bootstrap_distribution.md)
   : Plot Bootstrap Distribution
 
-## Data Simulation
-
-Generate synthetic data for testing and power analysis
+## Simulate and plan
 
 - [`simulate_dm_data()`](https://data-wise.github.io/medrobust/reference/simulate_dm_data.md)
   : Simulate Data with Differential Misclassification
 - [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md)
   : Simulate the Bounds for Different Sample Sizes
 
-## Utilities
-
-Helper functions for extracting and comparing results
-
-- [`extract_bounds()`](https://data-wise.github.io/medrobust/reference/extract_bounds.md)
-  : Extract Compatible Parameter Sets
-- [`compare_bounds()`](https://data-wise.github.io/medrobust/reference/compare_bounds.md)
-  : Compare Bounds Across Multiple Analyses
-
-## Classes and Constructors
-
-S7 classes and sensitivity-region constructors
-
-- [`medrobust_bounds`](https://data-wise.github.io/medrobust/reference/medrobust_bounds.md)
-  : Medrobust Bounds Class
-- [`power_analysis_result`](https://data-wise.github.io/medrobust/reference/power_analysis_result.md)
-  : Power Analysis Result Class
-- [`compatibility_test`](https://data-wise.github.io/medrobust/reference/compatibility_test.md)
-  : Compatibility Test Class
-- [`sensitivity_region()`](https://data-wise.github.io/medrobust/reference/sensitivity_region.md)
-  : Create Sensitivity Region
-- [`as_sensitivity_region()`](https://data-wise.github.io/medrobust/reference/as_sensitivity_region.md)
-  : Create sensitivity_region object from list
-
-## Falsification and Hypothesis Tests
-
-Falsified-region extraction and multiple-testing helpers
-
-- [`extract_falsified_region()`](https://data-wise.github.io/medrobust/reference/extract_falsified_region.md)
-  : Extract Falsified Region
-- [`new_falsification_summary()`](https://data-wise.github.io/medrobust/reference/new_falsification_summary.md)
-  : Create Falsification Summary Object
-- [`test_multiple_hypotheses()`](https://data-wise.github.io/medrobust/reference/test_multiple_hypotheses.md)
-  : Test Multiple Hypotheses
-
-## Bootstrap and Inference
-
-Confidence intervals, bootstrap results, and standard-error helpers
-
-- [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md)
-  : Confidence intervals for partial-identification bounds
-  (Imbens-Manski)
-- [`bootstrap_results()`](https://data-wise.github.io/medrobust/reference/bootstrap_results.md)
-  : Bootstrap Results Class
-- [`bootstrap_width_summary()`](https://data-wise.github.io/medrobust/reference/bootstrap_width_summary.md)
-  : Compute Width of Bootstrap Distribution
-- [`compute_bound_se()`](https://data-wise.github.io/medrobust/reference/compute_bound_se.md)
-  : Compute Standard Errors for Bounds
-
-## Methods and Formatting
-
-S3 methods and effect-formatting helpers
-
-- [`as.data.frame.medrobust_bounds`](https://data-wise.github.io/medrobust/reference/as.data.frame.medrobust_bounds.md)
-  : Convert partial identification bounds to a data frame
-- [`as.list.sensitivity_region`](https://data-wise.github.io/medrobust/reference/as.list.sensitivity_region.md)
-  : Convert a sensitivity region to a list
-- [`print.compatibility_test`](https://data-wise.github.io/medrobust/reference/print.compatibility_test.md)
-  : Print Method for compatibility_test
-- [`summary.compatibility_test`](https://data-wise.github.io/medrobust/reference/summary.compatibility_test.md)
-  : Summary Method for compatibility_test
-- [`format_effect()`](https://data-wise.github.io/medrobust/reference/format_effect.md)
-  : Format Effect Estimate for Reporting
-
 ## Datasets
-
-Example and synthetic datasets
 
 - [`gesthtn`](https://data-wise.github.io/medrobust/reference/gesthtn.md)
   : Gestational Hypertension as a Differentially Misclassified Binary
@@ -419,8 +382,29 @@ Example and synthetic datasets
   Exposure
 - [`heals_data`](https://data-wise.github.io/medrobust/reference/heals_data.md)
   : Synthetic HEALS Data with Differential Measurement Error
+
+## Classes and their methods
+
+S7 classes of the results, and further S7 methods
+
+- [`medrobust_bounds`](https://data-wise.github.io/medrobust/reference/medrobust_bounds.md)
+  : Medrobust Bounds Class
+- [`bootstrap_results()`](https://data-wise.github.io/medrobust/reference/bootstrap_results.md)
+  : Bootstrap Results Class
+- [`compatibility_test`](https://data-wise.github.io/medrobust/reference/compatibility_test.md)
+  : Compatibility Test Class
+- [`power_analysis_result`](https://data-wise.github.io/medrobust/reference/power_analysis_result.md)
+  : Power Analysis Result Class
 - [`simulated_dm_data`](https://data-wise.github.io/medrobust/reference/simulated_dm_data.md)
   : Simulated Data with Differential Misclassification Class
+- [`new_falsification_summary()`](https://data-wise.github.io/medrobust/reference/new_falsification_summary.md)
+  : Create Falsification Summary Object
+- [`as.list.sensitivity_region`](https://data-wise.github.io/medrobust/reference/as.list.sensitivity_region.md)
+  : Convert a sensitivity region to a list
+- [`print.compatibility_test`](https://data-wise.github.io/medrobust/reference/print.compatibility_test.md)
+  : Print Method for compatibility_test
+- [`summary.compatibility_test`](https://data-wise.github.io/medrobust/reference/summary.compatibility_test.md)
+  : Summary Method for compatibility_test
 
 # Articles
 
@@ -429,27 +413,60 @@ Example and synthetic datasets
 - [Getting Started with
   medrobust](https://data-wise.github.io/medrobust/articles/introduction.md):
 
+  From a data frame to bounds you can report: prepare the data, choose a
+  sensitivity region, compute the bounds, check the search, and read the
+  result.
+
+- [Troubleshooting: No Bounds, NA and
+  Warnings](https://data-wise.github.io/medrobust/articles/troubleshooting.md):
+
+  What it means when all parameter sets are falsified, when nothing was
+  tested, when a result is NA, or when resamples are lost, and what to
+  do.
+
+- [Reference
+  Card](https://data-wise.github.io/medrobust/articles/refcard.md):
+
+  One page: the calls, the arguments that matter, how to read the
+  result, and the checks to make before reporting.
+
 ### Bounds
 
-Worked examples and test data
+Sensitivity region and worked examples
 
-- [Worked example: bounds for a differentially misclassified mediator
-  (gestational
-  hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.md):
-- [Worked example: bounds for a differentially misclassified exposure
-  (physical
-  inactivity)](https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.md):
-- [Synthetic HEALS Data: Ground Truth with Differential Measurement
-  Error](https://data-wise.github.io/medrobust/articles/heals-synthetic-data.md):
+- [Choose a Sensitivity Region and Report the
+  Result](https://data-wise.github.io/medrobust/articles/sensitivity-region.md):
+
+  How to turn published sensitivity and specificity into a sensitivity
+  region, which direction the differential parameters take, and what to
+  report.
+
+- [Worked Example: A Misclassified Mediator (Gestational
+  Hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.md):
+
+  Bounds on the direct and indirect effects of maternal age on preterm
+  birth when gestational hypertension on the birth certificate is
+  misclassified.
+
+- [Worked Example: A Misclassified Exposure (Physical
+  Inactivity)](https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.md):
+
+  Bounds on direct and indirect associations of self-reported inactivity
+  with cardiovascular disease in NHANES, for increasing dependence of
+  the reporting error on the outcome.
 
 ### How it works
 
-- [Identification Mathematics: Recovering Latent Effects under
-  Differential
-  Misclassification](https://data-wise.github.io/medrobust/articles/identification-math.md):
-- [Methodology: Partial Identification Under Differential
-  Misclassification](https://data-wise.github.io/medrobust/articles/methodology.md):
-- [Advanced Grid Search
-  Algorithms](https://data-wise.github.io/medrobust/articles/grid-search-algorithms.md):
-- [S7 Class Design and Usage in
-  \`medrobust\`](https://data-wise.github.io/medrobust/articles/s7-documentation.md):
+- [Method and Identification
+  Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.md):
+
+  The effects, the assumptions, how the true probabilities are recovered
+  from misclassified data, which error rates the data can contradict,
+  and how the bounds and intervals are built.
+
+- [Grid Search: Which Parameter Sets Are
+  Tried](https://data-wise.github.io/medrobust/articles/grid-search-algorithms.md):
+
+  How bound_ne() searches the sensitivity region: what each grid_method
+  evaluates, how long it takes, and how to check that the bounds are
+  wide enough.

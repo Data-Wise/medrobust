@@ -5,7 +5,7 @@ includes both observed (misclassified) and true (ground truth) arsenic exposure,
 allowing for validation of sensitivity analysis methods."><meta property="og:description" content="A synthetic dataset based on the Health Effects of Arsenic Longitudinal Study (HEALS)
 that demonstrates differential measurement error in exposure assessment. The dataset
 includes both observed (misclassified) and true (ground truth) arsenic exposure,
-allowing for validation of sensitivity analysis methods."><meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@dtofighi"><meta name="twitter:site" content="@dtofighi"></head><body>
+allowing for validation of sensitivity analysis methods."><meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@dtofighi"><meta name="twitter:site" content="@dtofighi"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,8 +13,12 @@ allowing for validation of sensitivity analysis methods."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">medrobust</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
+    <div class="medrobust-switch" role="group" aria-label="Documentation version">
+  <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+  <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+</div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -26,23 +30,25 @@ allowing for validation of sensitivity analysis methods."><meta property="og:ima
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-start" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Start</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-start"><li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-bounds"><li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul></li>
-<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -68,7 +74,7 @@ allowing for validation of sensitivity analysis methods."><meta property="og:ima
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Synthetic HEALS Data with Differential Measurement Error</h1>
-      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/R/data.R" class="external-link"><code>R/data.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/main/R/data.R" class="external-link"><code>R/data.R</code></a></small>
       <div class="d-none name"><code>heals_data.Rd</code></div>
     </div>
 
@@ -104,7 +110,7 @@ allowing for validation of sensitivity analysis methods.</p>
     Included for validation; not available in real studies.</p></dd>
 
   <dt>age</dt>
-<dd><p>Numeric. Age in years (range: 18-75, mean ~42.8).</p></dd>
+<dd><p>Numeric. Age in years (range: 18-72, mean 42.8).</p></dd>
 
   <dt>male</dt>
 <dd><p>Binary. Sex (0 = Female, 1 = Male).</p></dd>
@@ -113,33 +119,51 @@ allowing for validation of sensitivity analysis methods.</p>
 <dd><p>Binary. Ever smoker status (0 = Never, 1 = Ever).</p></dd>
 
   <dt>bmi</dt>
-<dd><p>Numeric. Body mass index in kg/m² (mean ~19.7).</p></dd>
+<dd><p>Numeric. Body mass index in kg/m² (mean 19.6).</p></dd>
 
 
 </dl></div>
     <div class="section level2">
     <h2 id="source">Source<a class="anchor" aria-label="anchor" href="#source"></a></h2>
-    <p>Synthetic data generated using methods described in the article
-"Synthetic HEALS Data: Ground Truth with Differential Measurement Error"
-on the package website:
-<a href="https://data-wise.github.io/medrobust/articles/heals-synthetic-data.html">https://data-wise.github.io/medrobust/articles/heals-synthetic-data.html</a>.</p>
+    <p>Synthetic data. The code that generates them is in the package repository:
+<a href="https://github.com/Data-Wise/medrobust/blob/main/data-raw/heals_data.R" class="external-link">https://github.com/Data-Wise/medrobust/blob/main/data-raw/heals_data.R</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>## Data Generation
-The data were generated to mimic the HEALS cohort using published effect sizes
-and demographic profiles from:</p><ul><li><p>Ahsan et al. (2006) - Baseline demographics</p></li>
-<li><p>Chen et al. (2007) - Arsenic-inflammation relationship</p></li>
-<li><p>Argos et al. (2010) - Arsenic-CVD relationship (HR ~ 1.92)</p></li>
-</ul><p>## Measurement Error Model
-Differential misclassification was introduced with:</p><ul><li><p>Cases (Y=1): Sensitivity = 0.90, Specificity = 0.55 (over-reporting)</p></li>
-<li><p>Controls (Y=0): Sensitivity = 0.60, Specificity = 0.90</p></li>
-</ul><p>This creates severe recall bias where CVD cases over-report arsenic exposure,
-inflating the naive effect estimate by approximately 70<!-- %. --></p>
-<p>## True vs. Naive Effects</p><ul><li><p>True Natural Direct Effect: OR ~ 1.68</p></li>
-<li><p>Naive NDE (using A_star): OR ~ 2.85</p></li>
-<li><p>Bias amplification: ~70<!-- % --></p></li>
+    <p>The data show how differential recall inflates an effect estimate. They are
+not suited to bounds. With the confounders as supplied, some cells have too few rows.
+Without confounders, parameter sets are compatible only when the sensitivity in cases
+is almost exactly 1, because all cases with an elevated mediator report exposure,
+and the bounds are then very wide. For bounds with a misclassified exposure
+use <code><a href="nhanes_pa.html">nhanes_pa</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="data-generation">Data generation<a class="anchor" aria-label="anchor" href="#data-generation"></a></h2>
+
+
+<p>The data were generated to mimic the HEALS cohort, guided by:</p><ul><li><p>Ahsan et al. (2006), baseline description of the cohort,
+    <a href="https://doi.org/10.1038/sj.jea.7500449" class="external-link">doi:10.1038/sj.jea.7500449</a></p></li>
+<li><p>Chen et al. (2007), arsenic and soluble cell adhesion molecules,
+    <a href="https://doi.org/10.1289/ehp.10277" class="external-link">doi:10.1289/ehp.10277</a></p></li>
+<li><p>Chen et al. (2011), arsenic and cardiovascular mortality (hazard ratio 1.92 for
+    ischemic and other heart disease in the highest exposure group),
+    <a href="https://doi.org/10.1136/bmj.d2431" class="external-link">doi:10.1136/bmj.d2431</a></p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="measurement-error-model">Measurement error model<a class="anchor" aria-label="anchor" href="#measurement-error-model"></a></h2>
+
+
+<p>Differential misclassification was introduced with:</p><ul><li><p>Cases (Y=1): Sensitivity = 0.90, Specificity = 0.55 (over-reporting)</p></li>
+<li><p>Controls (Y=0): Sensitivity = 0.60, Specificity = 0.90</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="true-and-naive-effects">True and naive effects<a class="anchor" aria-label="anchor" href="#true-and-naive-effects"></a></h2>
+
+
+<p>In the logistic models of the example, the odds ratio of the true exposure is 1.69
+(95% confidence interval 0.90 to 3.20) and that of the reported exposure 4.82, which
+is 2.8 times as large.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -174,11 +198,6 @@ inflating the naive effect estimate by approximately 70<!-- %. --></p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Naive NDE: 4.82 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"True NDE:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">true_mod</span><span class="op">)</span><span class="op">[</span><span class="st">"A_true"</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> True NDE: 1.69 </span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># To compute partial-identification bounds for the (potentially</span></span></span>
-<span class="r-in"><span><span class="co"># misclassified) exposure A_star, pass this data to bound_ne();</span></span></span>
-<span class="r-in"><span><span class="co"># see ?bound_ne for a complete, runnable example.</span></span></span>
-<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -186,11 +205,11 @@ inflating the naive effect estimate by approximately 70<!-- %. --></p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer></div>

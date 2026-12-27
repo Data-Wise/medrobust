@@ -49,23 +49,24 @@ Misclassification context: Dietz et al. (2015), *Public Health Reports*
 [doi:10.1177/09622802251316970](https://doi.org/10.1177/09622802251316970)
 .
 
-## Details
+## Source data
 
-\## Source data A fixed-seed (20260614) random sample of 5,000 from
-3,662,426 complete cases in the 2021 U.S. National Center for Health
-Statistics (NCHS) Natality (birth-certificate) file, public-domain
-U.S.-government data obtained via the NBER mirror. Variables were
-derived as above from `mager`, `rf_ghype`, `combgest`, and `priorlive`;
-see
+A fixed-seed (20260614) random sample of 5,000 from 3,662,426 complete
+cases in the 2021 U.S. National Center for Health Statistics (NCHS)
+Natality (birth-certificate) file, public-domain U.S.-government data
+obtained via the NBER mirror. Variables were derived as above from
+`mager`, `rf_ghype`, `combgest`, and `priorlive`; see
 `system.file("scripts", "prepare_gesthtn.R", package = "medrobust")`.
 
-\## Misclassification Validation of the 2003 revised birth certificate
-against the medical record (Dietz et al., 2015) found the
-gestational-hypertension item to have *poor* sensitivity (\< 70%) and
-*excellent* specificity (\> 90%); differential (outcome-dependent)
-sensitivity is plausible. These motivate a sensitivity region with
-baseline sensitivity in roughly \[0.50, 0.70\], specificity in \[0.90,
-0.99\], and a differential-sensitivity odds ratio at or above 1.
+## Misclassification
+
+Validation of the 2003 revised birth certificate against the medical
+record (Dietz et al., 2015) found, for the gestational-hypertension
+item, *poor* sensitivity (33.5% and 62.5% at two sites) and *excellent*
+specificity (\> 90%); differential (outcome-dependent) sensitivity is
+plausible. These motivate a sensitivity region with baseline sensitivity
+in roughly \[0.30, 0.70\], specificity in \[0.90, 0.99\], and a
+differential-sensitivity odds ratio at or above 1.
 
 ## Examples
 
@@ -81,7 +82,7 @@ table(gesthtn$M_star, gesthtn$Y)
 # see ?bound_ne and the article
 # https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html
 region <- sensitivity_region(
-  sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
+  sn0_range = c(0.30, 0.70), sp0_range = c(0.90, 0.99),
   psi_sn_range = c(1.0, 3.0), psi_sp_range = c(1.0, 1.0)
 )
 ```

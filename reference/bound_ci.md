@@ -3,12 +3,12 @@
 Computes a confidence interval for the partial-identification set
 returned by
 [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md).
-The raw estimated bound \\\[\hat L, \hat U\]\\ is consistent but is
-*not* a confidence set: when the identified set is narrow relative to
-the sampling uncertainty of its endpoints, it under-covers the true
-effect at small samples. `bound_ci()` widens the endpoints by their
-standard errors using the Imbens & Manski (2004) construction, restoring
-approximately nominal coverage of the true effect.
+The raw estimated bound \[L, U\] is consistent but is *not* a confidence
+set: when the identified set is narrow relative to the sampling
+uncertainty of its endpoints, it under-covers the true effect at small
+samples. `bound_ci()` widens the endpoints by their standard errors
+using the Imbens & Manski (2004) construction, restoring approximately
+nominal coverage of the true effect.
 
 ## Usage
 
@@ -97,6 +97,7 @@ remove the first problem.
 
 Imbens, G. W. and Manski, C. F. (2004). Confidence Intervals for
 Partially Identified Parameters. *Econometrica*, 72(6), 1845-1857.
+[doi:10.1111/j.1468-0262.2004.00555.x](https://doi.org/10.1111/j.1468-0262.2004.00555.x)
 
 ## See also
 

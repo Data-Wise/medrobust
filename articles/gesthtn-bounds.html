@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Worked example: bounds for a differentially misclassified mediator (gestational hypertension) • medrobust</title>
+<title>Worked Example: A Misclassified Mediator (Gestational Hypertension) • medrobust</title>
+<meta name="description" content="Bounds on the direct and indirect effects of maternal age on preterm birth when gestational hypertension on the birth certificate is misclassified.">
+<meta property="og:description" content="Bounds on the direct and indirect effects of maternal age on preterm birth when gestational hypertension on the birth certificate is misclassified.">
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -19,10 +21,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="gesthtn-bounds_files/libs/quarto-html/popper.min.js"></script><script src="gesthtn-bounds_files/libs/quarto-html/tippy.umd.min.js"></script><link href="gesthtn-bounds_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="gesthtn-bounds_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="gesthtn-bounds_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
-<script src="gesthtn-bounds_files/libs/pagedtable-1.1/js/pagedtable.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Worked example: bounds for a differentially misclassified mediator (gestational hypertension)">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Worked Example: A Misclassified Mediator (Gestational Hypertension)">
 <meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@dtofighi">
 <meta name="twitter:site" content="@dtofighi">
 </head>
@@ -34,8 +35,12 @@
 
     <a class="navbar-brand me-2" href="../index.html">medrobust</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
+    <div class="medrobust-switch" role="group" aria-label="Documentation version">
+  <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+  <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+</div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -49,27 +54,31 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-start">
 <li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bounds">
-<li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+<li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
+<li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
-<li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+<li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -103,12 +112,12 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Worked example: bounds for a differentially misclassified mediator (gestational hypertension)</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Worked Example: A Misclassified Mediator (Gestational Hypertension)</h1>
 
       <p class="author">Davood Tofighi, Ph.D.</p>
       <p class="date">2026-12-26</p>
 
-      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/vignettes/articles/gesthtn-bounds.qmd" class="external-link"><code>vignettes/articles/gesthtn-bounds.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/main/vignettes/articles/gesthtn-bounds.qmd" class="external-link"><code>vignettes/articles/gesthtn-bounds.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -119,100 +128,199 @@
 
     <section class="level2"><h2 id="the-question">The question<a class="anchor" aria-label="anchor" href="#the-question"></a>
 </h2>
-<p>Does <strong>gestational hypertension</strong> mediate the association between <strong>advanced maternal age</strong> and <strong>preterm birth</strong>? Gestational hypertension recorded on the birth certificate is a <em>differentially misclassified</em> binary mediator: its sensitivity is poor and reporting accuracy plausibly depends on the outcome. With no validation data, the natural direct (NDE) and indirect (NIE) effects are not point-identified — but <code>medrobust</code> returns a <strong>sharp identified set</strong> over a transparent sensitivity region, plus an Imbens–Manski confidence interval.</p>
-<p>This is the same substantive application used by the closest prior <em>point</em>-identification method (Hochstedler Webb and Wells, 2025); here we instead bound the effects without an auxiliary identifying assumption.</p>
+<p>Older mothers have more preterm births. How much of that goes through <strong>gestational hypertension</strong>? The birth certificate records it poorly: many true cases are missing. Recording may also depend on the outcome, because preterm deliveries are looked at more closely. That is <em>differential misclassification of the mediator</em>.</p>
+<p>There are no validation data for these births. So instead of one corrected estimate we compute the range of effects that fits the data for all plausible error rates. Hochstedler Webb and Wells (2025) studied the same question with a method that gives a single estimate under further assumptions.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/data-wise/medrobust" class="external-link">medrobust</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"gesthtn"</span><span class="op">)</span></span>
-<span><span class="co"># A: advanced maternal age (&gt;=35) | M_star: birth-cert gestational HTN (misclassified)</span></span>
-<span><span class="co"># Y: preterm birth (&lt;37 wk)       | C1: parity (any prior live birth)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>M_star <span class="op">=</span> <span class="va">gesthtn</span><span class="op">$</span><span class="va">M_star</span>, Y <span class="op">=</span> <span class="va">gesthtn</span><span class="op">$</span><span class="va">Y</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>      Y
-M_star    0    1
-     0 4036  503
-     1  353  108</code></pre>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"gesthtn"</span><span class="op">)</span></span></code></pre></div>
 </div>
-</div>
-</section><section class="level2"><h2 id="a-naive-analysis-treats-the-surrogate-as-truth">A naive analysis (treats the surrogate as truth)<a class="anchor" aria-label="anchor" href="#a-naive-analysis-treats-the-surrogate-as-truth"></a>
-</h2>
+<table class="table caption-top">
+<thead><tr class="header">
+<th>Variable</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>A</code></td>
+<td>mother aged 35 or older</td>
+</tr>
+<tr class="even">
+<td><code>M_star</code></td>
+<td>gestational hypertension <strong>as recorded</strong>
+</td>
+</tr>
+<tr class="odd">
+<td><code>Y</code></td>
+<td>preterm birth (before 37 weeks)</td>
+</tr>
+<tr class="even">
+<td><code>C1</code></td>
+<td>any earlier live birth</td>
+</tr>
+</tbody>
+</table>
+<p>The cells are combinations of <code>A</code> and <code>C1</code>. The method also uses the outcome groups within them, so look at those too:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">M_star</span> <span class="op">~</span> <span class="va">A</span> <span class="op">+</span> <span class="va">C1</span>, data <span class="op">=</span> <span class="va">gesthtn</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fY</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">Y</span> <span class="op">~</span> <span class="va">A</span> <span class="op">+</span> <span class="va">M_star</span> <span class="op">+</span> <span class="va">C1</span>, data <span class="op">=</span> <span class="va">gesthtn</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">naive_NDE_OR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fY</span><span class="op">)</span><span class="op">[[</span><span class="st">"A"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">naive_NDE_OR</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/ftable.html" class="external-link">ftable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="op">~</span> <span class="va">A</span> <span class="op">+</span> <span class="va">C1</span> <span class="op">+</span> <span class="va">Y</span>, <span class="va">gesthtn</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1.257</code></pre>
+<pre><code>     Y    0    1
+A C1
+0 0    1507  158
+  1    2006  298
+1 0     205   35
+  1     671  120</code></pre>
 </div>
 </div>
+<p>The smallest group has only 35 births: older mothers with a first, preterm birth.</p>
 </section><section class="level2"><h2 id="the-sensitivity-region">The sensitivity region<a class="anchor" aria-label="anchor" href="#the-sensitivity-region"></a>
 </h2>
-<p>We ground the region in a birth-certificate validation study (Dietz et al., 2015): the gestational-hypertension item has <em>poor</em> sensitivity (<code>&lt; 70%</code>) and <em>excellent</em> specificity (<code>&gt; 90%</code>); differential sensitivity (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mrow><mi>S</mi><mi>n</mi></mrow></msub><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\psi_{Sn} &gt; 1</annotation></semantics></math>) is plausible because preterm, higher-acuity deliveries receive closer chart abstraction.</p>
+<p>Dietz et al. (2015) compared birth certificates with medical records at two sites. For this item they found sensitivity of 33.5% (corrected in an erratum) and 62.5%, and specificity above 90%. Our region covers both estimates. We add that preterm deliveries are recorded at least as well as term ones:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.70</span><span class="op">)</span>,   <span class="co"># poor baseline sensitivity</span></span>
-<span>  sp0_range    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.99</span><span class="op">)</span>,   <span class="co"># excellent baseline specificity</span></span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">3.0</span><span class="op">)</span>,     <span class="co"># non-differential -&gt; moderate differential</span></span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span>      <span class="co"># specificity non-differential</span></span>
+<span>  sn0_range    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.30</span>, <span class="fl">0.70</span><span class="op">)</span>,</span>
+<span>  sp0_range    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.99</span><span class="op">)</span>,</span>
+<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>,   <span class="co"># recorded as well, or better, for preterm births</span></span>
+<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>    <span class="co"># false positives do not depend on the outcome</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-</section><section class="level2"><h2 id="partial-identification-bounds-imbensmanski-ci">Partial-identification bounds + Imbens–Manski CI<a class="anchor" aria-label="anchor" href="#partial-identification-bounds-imbensmanski-ci"></a>
+</section><section class="level2"><h2 id="the-bounds">The bounds<a class="anchor" aria-label="anchor" href="#the-bounds"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The Imbens-Manski interval uses a bootstrap for the endpoint standard errors;</span></span>
-<span><span class="co"># seed it so the results (and the reading below) are reproducible.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span>  <span class="co"># for the resampling behind the confidence intervals</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">gesthtn</span>, exposure <span class="op">=</span> <span class="st">"A"</span>, mediator <span class="op">=</span> <span class="st">"M_star"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
 <span>  confounders <span class="op">=</span> <span class="st">"C1"</span>, misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">region</span>, effect_scale <span class="op">=</span> <span class="st">"OR"</span>,</span>
-<span>  ci_method <span class="op">=</span> <span class="st">"analytic"</span>, ci_n_boot <span class="op">=</span> <span class="fl">100</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  sensitivity_region <span class="op">=</span> <span class="va">region</span>, ci_method <span class="op">=</span> <span class="st">"analytic"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
-they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 100: NIE lower 100, NIE upper 49, NDE lower 55, NDE upper 100. The
-intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
 </div>
+<p>The default search does not visit the edges of the region, so we add one that does and keep the wider limits:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">gesthtn</span>, exposure <span class="op">=</span> <span class="st">"A"</span>, mediator <span class="op">=</span> <span class="st">"M_star"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
+<span>  confounders <span class="op">=</span> <span class="st">"C1"</span>, misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span>
+<span>  sensitivity_region <span class="op">=</span> <span class="va">region</span>, grid_method <span class="op">=</span> <span class="st">"regular"</span>, n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"analytic"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  naive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">naive_estimates</span><span class="op">$</span><span class="va">nde</span>, <span class="va">b</span><span class="op">@</span><span class="va">naive_estimates</span><span class="op">$</span><span class="va">nie</span><span class="op">)</span>,</span>
+<span>  lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">NDE_lower</span>, <span class="va">edges</span><span class="op">@</span><span class="va">NDE_lower</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">NIE_lower</span>, <span class="va">edges</span><span class="op">@</span><span class="va">NIE_lower</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">NDE_upper</span>, <span class="va">edges</span><span class="op">@</span><span class="va">NDE_upper</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">NIE_upper</span>, <span class="va">edges</span><span class="op">@</span><span class="va">NIE_upper</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE"</span>, <span class="st">"NIE"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">result</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    naive lower upper
+NDE  1.24  0.86  1.29
+NIE  1.04  1.03  1.55</code></pre>
+</div>
+</div>
+<p>The naive column ignores the misclassification. All values are odds ratios.</p>
+<div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Identified set [L, U] for each effect (OR scale)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>NDE_lower <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NDE_lower</span>, NDE_upper <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NDE_upper</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-bounds" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 0.96 to 1.29, across 1, with the naive estimate, 1.24, near its upper end. The indirect effect bar runs from 1.04 to 1.39, above 1, with the naive estimate, 1.04, near its lower end.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="gesthtn-bounds_files/figure-html/fig-bounds-1.png" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 0.96 to 1.29, across 1, with the naive estimate, 1.24, near its upper end. The indirect effect bar runs from 1.04 to 1.39, above 1, with the naive estimate, 1.04, near its lower end." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Bounds from the default search, with the naive estimates (diamonds)
+</figcaption></figure>
+</div>
+</div>
+</div>
+<section class="level3"><h3 id="what-the-data-rule-out">What the data rule out<a class="anchor" aria-label="anchor" href="#what-the-data-rule-out"></a>
+</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">falsified_proportion</span>, <span class="fl">2</span><span class="op">)</span>                 <span class="co"># share of parameter sets contradicted</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>NDE_lower NDE_upper
- 1.114050  1.290049 </code></pre>
+<pre><code>[1] 0.43</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>NIE_lower <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NIE_lower</span>, NIE_upper <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">NIE_upper</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">b</span><span class="op">@</span><span class="va">compatible_sets</span><span class="op">$</span><span class="va">sp0</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>           <span class="co"># specificity that remains</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>NIE_lower NIE_upper
- 1.035935  1.199593 </code></pre>
+<pre><code>[1] 0.939 0.990</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Imbens-Manski CI for the partial-identification set</span></span>
-<span><span class="va">b</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+</div>
+<p>Only specificity above about 0.94 fits these data: with a lower one, false positives alone would exceed the recorded cases. This check makes no allowance for sampling error, so take the limit as approximate.</p>
+</section><section class="level3"><h3 id="the-confidence-intervals">The confidence intervals<a class="anchor" aria-label="anchor" href="#the-confidence-intervals"></a>
+</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">parts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span>, <span class="st">"n_used_lower"</span>, <span class="st">"n_used_upper"</span><span class="op">)</span></span>
+<span><span class="va">intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  NDE_default <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="va">parts</span><span class="op">]</span>, NDE_edges <span class="op">=</span> <span class="va">edges</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="va">parts</span><span class="op">]</span>,</span>
+<span>  NIE_default <span class="op">=</span> <span class="va">b</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="va">parts</span><span class="op">]</span>, NIE_edges <span class="op">=</span> <span class="va">edges</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="va">parts</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">intervals</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> ci_lower  ci_upper
-0.8674146 1.4993183 </code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">b</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code> ci_lower  ci_upper
-0.9837138 1.3875865 </code></pre>
+<pre><code>            ci_lower ci_upper n_used_lower n_used_upper
+NDE_default     0.68     1.52           97          200
+NDE_edges       0.48     1.55           49          200
+NIE_default     0.97     1.77          200           88
+NIE_edges       0.96     2.00          200           65</code></pre>
 </div>
 </div>
-</section><section class="level2"><h2 id="reading-the-result">Reading the result<a class="anchor" aria-label="anchor" href="#reading-the-result"></a>
+<p>Many of the 200 resamples were lost at two of the four limits, in the second search most of them, because they contradict the parameter set of that bound. These intervals are therefore unreliable, and probably too narrow. All of them include 1.</p>
+</section></section><section class="level2"><h2 id="reading-the-result">Reading the result<a class="anchor" aria-label="anchor" href="#reading-the-result"></a>
 </h2>
-<p>Both identified sets lie above 1: over the whole sensitivity region the NDE ranges from about 1.11 to 1.29 and the NIE from about 1.04 to 1.20. Misclassification of gestational hypertension on the birth certificate, even when it depends on preterm status, cannot by itself explain away a positive direct or a positive mediated effect of advanced maternal age on preterm birth — a statement the naive point estimate cannot support.</p>
-<p>The Imbens–Manski intervals add finite-sample uncertainty, and both cover 1 (the NIE interval’s lower limit is about 0.98 to 0.99, the NDE’s about 0.8 to 0.9). With 5,000 births, the data therefore do not establish either effect at the 95% level, even though misclassification alone cannot remove them. Widen <code>region</code> to see how the bounds respond to less certainty about the error mechanism.</p>
-<blockquote>
-<p>Note: <code>gesthtn</code> is a 5,000-row random sample shipped for illustration. A larger sample tightens the Imbens–Manski interval; see <code>system.file("scripts", "prepare_gesthtn.R", package = "medrobust")</code> to regenerate at any size.</p>
-</blockquote>
-</section><script id="quarto-html-after-body" type="application/javascript">
+<p><strong>Misclassification alone could account for the direct effect, but not for the indirect effect.</strong> Within this region the direct effect can be as low as 0.86, below 1. The indirect effect stays above 1, and it could be much larger than the naive 1.04: up to 1.55. If most cases are missing from the certificates, a larger part of the association with age may go through hypertension.</p>
+<p><strong>These data do not establish either effect.</strong> Sampling error comes on top, and the intervals include 1.</p>
+<p><strong>The direct effect depends on how poor the recording is.</strong> The two sites of the validation study lead to different answers. Here we exclude the lower one, first with recording at least as good for preterm births, then allowing it to be worse:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">narrower</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">psi_sn_range</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="va">gesthtn</span>, exposure <span class="op">=</span> <span class="st">"A"</span>, mediator <span class="op">=</span> <span class="st">"M_star"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
+<span>    confounders <span class="op">=</span> <span class="st">"C1"</span>, misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span>
+<span>    sensitivity_region <span class="op">=</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
+<span>      sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.70</span><span class="op">)</span>, sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.99</span><span class="op">)</span>,</span>
+<span>      psi_sn_range <span class="op">=</span> <span class="va">psi_sn_range</span>, psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    grid_method <span class="op">=</span> <span class="st">"regular"</span>, n_grid <span class="op">=</span> <span class="fl">10</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>NDE_lower <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NDE_lower</span>, NDE_upper <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NDE_upper</span>,</span>
+<span>    NIE_lower <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NIE_lower</span>, NIE_upper <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NIE_upper</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">limits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">narrower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>, <span class="fu">narrower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="st">"0.50 to 0.70"</span>, psi_sn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1 to 3"</span>, <span class="st">"0.5 to 3"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">limits</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           sn0   psi_sn NDE_lower NDE_upper NIE_lower NIE_upper
+1 0.50 to 0.70   1 to 3      1.10      1.29      1.03      1.22
+2 0.50 to 0.70 0.5 to 3      0.89      1.29      1.03      1.51</code></pre>
+</div>
+</div>
+<p>With sensitivity of at least 0.50, and recording at least as good for preterm births, the direct effect stays above 1. It needs both assumptions. The indirect effect stays above 1 in every region here.</p>
+</section><section class="level2"><h2 id="what-the-bounds-do-not-cover">What the bounds do not cover<a class="anchor" aria-label="anchor" href="#what-the-bounds-do-not-cover"></a>
+</h2>
+<p>They allow for misclassification of the mediator only. They still assume:</p>
+<ul>
+<li>
+<strong>no unmeasured confounding.</strong> We adjust only for earlier births;</li>
+<li>
+<strong>no confounder of hypertension and preterm birth that the mother’s age affects.</strong> Earlier births may be one, because older mothers have had more time for them. If so, this assumption fails;</li>
+<li>
+<strong>recording that depends on the true value and the outcome alone</strong>, not on age or earlier births.</li>
+</ul>
+<p>This is an illustration, not an analysis to act on.</p>
+<p>The data are a random sample of 5,000 births from 2021; <code>system.file("scripts", "prepare_gesthtn.R", package = "medrobust")</code> shows how it was made.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Dietz, P., et al. (2015). <em>Public Health Reports</em>, 130(1), 60–70. <a href="https://doi.org/10.1177/003335491513000108" class="external-link uri">https://doi.org/10.1177/003335491513000108</a>. Erratum: 130(3), 192. <a href="https://doi.org/10.1177/003335491513000302" class="external-link uri">https://doi.org/10.1177/003335491513000302</a>
+</li>
+<li>Hochstedler Webb, K. A., &amp; Wells, M. T. (2025). <em>Statistical Methods in Medical Research</em>, 34(5), 1037–1059. <a href="https://doi.org/10.1177/09622802251316970" class="external-link uri">https://doi.org/10.1177/09622802251316970</a>
+</li>
+<li>Imbens, G. W., &amp; Manski, C. F. (2004). Confidence intervals for partially identified parameters. <em>Econometrica</em>, 72(6), 1845–1857. <a href="https://doi.org/10.1111/j.1468-0262.2004.00555.x" class="external-link uri">https://doi.org/10.1111/j.1468-0262.2004.00555.x</a>
+</li>
+</ul></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -364,11 +472,11 @@ intervals may be too narrow and can change with the seed; see ?bound_ci.</code><
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer>

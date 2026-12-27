@@ -53,26 +53,16 @@ analysis in R:
 | **medrobust** (this) | Sensitivity analysis | Application |
 | [**medsim**](https://github.com/data-wise/medsim) | Simulation infrastructure | Support |
 
-See [Ecosystem
-Coordination](https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md)
-for version compatibility and development guidelines.
+See the [ecosystem
+overview](https://data-wise.github.io/mediationverse/articles/ecosystem.html)
+for how the packages fit together.
 
 ## Installation
 
-### Development version from GitHub
+### Released version
 
-``` r
-
-# Install devtools if needed
-if (!require("devtools")) install.packages("devtools")
-
-# Install medrobust
-devtools::install_github("data-wise/medrobust")
-```
-
-### From r-universe (pre-built binaries)
-
-No compiler needed — binaries for Windows, macOS, and Linux:
+From r-universe, with binaries for Windows, macOS, and Linux (no
+compiler needed):
 
 ``` r
 
@@ -82,11 +72,15 @@ install.packages(
 )
 ```
 
-### From CRAN (coming soon)
+### Development version
+
+From the `dev` branch on GitHub, documented at
+<https://data-wise.github.io/medrobust/dev/>:
 
 ``` r
 
-install.packages("medrobust")
+# install.packages("pak")
+pak::pak("data-wise/medrobust@dev")
 ```
 
 ## Quick Start
@@ -142,6 +136,7 @@ sensitivity_plot(bounds, param = "psi_sn")
 
 | Function | Purpose |
 |----|----|
+| [`sensitivity_region()`](https://data-wise.github.io/medrobust/reference/sensitivity_region.md) | Define the plausible range of the misclassification parameters |
 | [`bound_ne()`](https://data-wise.github.io/medrobust/reference/bound_ne.md) | Compute partial identification bounds for NDE and NIE |
 | [`bound_ci()`](https://data-wise.github.io/medrobust/reference/bound_ci.md) | Compute analytic Imbens–Manski confidence intervals for bounds |
 | [`check_compatibility()`](https://data-wise.github.io/medrobust/reference/check_compatibility.md) | Test if specific misclassification parameters are compatible with data |
@@ -150,7 +145,7 @@ sensitivity_plot(bounds, param = "psi_sn")
 | [`simulate_dm_data()`](https://data-wise.github.io/medrobust/reference/simulate_dm_data.md) | Generate synthetic data with differential misclassification |
 | [`extract_bounds()`](https://data-wise.github.io/medrobust/reference/extract_bounds.md) | Extract the compatible parameter sets from a bounds analysis |
 | [`compare_bounds()`](https://data-wise.github.io/medrobust/reference/compare_bounds.md) | Compare bounds across multiple analyses |
-| [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md) | Estimate sample size for target bound precision |
+| [`power_analysis()`](https://data-wise.github.io/medrobust/reference/power_analysis.md) | Simulate the width of the bounds at several sample sizes |
 
 ## Example Output
 
@@ -213,9 +208,13 @@ installed as vignettes):
 
 - [Getting Started with
   medrobust](https://data-wise.github.io/medrobust/articles/introduction.html)
-- [Methodology: Partial Identification Under Differential
-  Misclassification](https://data-wise.github.io/medrobust/articles/methodology.html)
-- [Identification
+- [Choose a Sensitivity Region and Report the
+  Result](https://data-wise.github.io/medrobust/articles/sensitivity-region.html)
+- [Troubleshooting: No Bounds, NA and
+  Warnings](https://data-wise.github.io/medrobust/articles/troubleshooting.html)
+- [Reference
+  Card](https://data-wise.github.io/medrobust/articles/refcard.html)
+- [Method and Identification
   Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html)
 - [Worked example: misclassified mediator (gestational
   hypertension)](https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html)
@@ -224,22 +223,23 @@ installed as vignettes):
 
 ## Methodological Background
 
-This package implements methods from:
-
-> Tofighi, D. (2025). “Partial Identification of Causal Mediation
-> Effects Under Differential Misclassification.” *Biostatistics*, XX(X),
-> XXX-XXX.
-
 The package handles two scenarios:
 
-1.  **Mediator Misclassification** (Section 4): When M is measured with
-    error as M\*, and error depends on Y
-2.  **Exposure Misclassification** (Section 5): When A is measured with
-    error as A\*, and error depends on Y
+1.  **Mediator misclassification**: M is measured with error as M\*, and
+    the error depends on Y. The method is described in:
 
-Both scenarios use testable implications to falsify incompatible
-misclassification parameters and derive sharp identification bounds for
-natural effects.
+    > Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal
+    > Mediation Effects Under Differential Misclassification of the
+    > Mediator. Manuscript in preparation.
+
+2.  **Exposure misclassification**: A is measured with error as A\*, and
+    the error depends on Y. The derivation is in the article [Method and
+    Identification
+    Mathematics](https://data-wise.github.io/medrobust/articles/identification-math.html).
+
+In both, testable implications rule out misclassification parameters
+that the data contradict. The bounds are the lowest and highest effects
+over the remaining values that were evaluated.
 
 ## Use Cases
 
@@ -258,7 +258,8 @@ natural effects.
 
 ## Citation
 
-If you use this package, please cite both the software and the paper:
+Please cite the package, and for bounds with a misclassified mediator
+also the manuscript:
 
 ``` r
 
@@ -266,24 +267,21 @@ citation("medrobust")
 ```
 
 ``` bibtex
-@Article{tofighi2025medrobust,
-  title = {Partial Identification of Causal Mediation Effects Under
-           Differential Misclassification},
-  author = {Davood Tofighi},
-  journal = {Biostatistics},
-  year = {2025},
-  volume = {XX},
-  pages = {XXX--XXX},
-  doi = {10.1093/biostatistics/xxxxx},
-}
-
-@Manual{medrobust2025,
+@Manual{medrobust,
   title = {medrobust: Robust Causal Mediation Analysis Under
            Differential Misclassification},
   author = {Davood Tofighi},
-  year = {2025},
-  note = {R package version 0.4.4},
+  year = {2026},
+  note = {R package version 0.5.0},
   url = {https://github.com/data-wise/medrobust},
+}
+
+@Unpublished{tofighi_bounding,
+  title = {A Semiparametric Bounding Framework for Causal Mediation Effects
+           Under Differential Misclassification of the Mediator},
+  author = {Davood Tofighi},
+  year = {2026},
+  note = {Manuscript in preparation},
 }
 ```
 
@@ -292,21 +290,15 @@ citation("medrobust")
 - **Bug reports and feature requests**: [GitHub
   Issues](https://github.com/data-wise/medrobust/issues)
 - **Questions**: Email <dtofighi@gmail.com> or use [Stack
-  Overflow](https://stackoverflow.com/) with tags `[r]` and
-  `[medrobust]`
+  Overflow](https://stackoverflow.com/questions/tagged/r) with the tag
+  `[r]`
 
 ## Contributing
 
-Contributions are welcome! Please see
-[CONTRIBUTING.md](https://data-wise.github.io/medrobust/CONTRIBUTING.md)
-for guidelines.
+Contributions are welcome! Please see the [contributing
+guide](https://data-wise.github.io/mediationverse/articles/contributing.html).
 
 ## License
 
-This package is licensed under the MIT License. See
-[LICENSE](https://data-wise.github.io/medrobust/LICENSE) for details.
-
-## Acknowledgments
-
-Development of this package was supported by \[funding sources to be
-added\].
+This package is licensed under the MIT License. See the [license
+text](https://data-wise.github.io/medrobust/LICENSE-text.html).

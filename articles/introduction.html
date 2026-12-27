@@ -5,6 +5,8 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Getting Started with medrobust • medrobust</title>
+<meta name="description" content="From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result.">
+<meta property="og:description" content="From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result.">
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -19,10 +21,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="introduction_files/libs/quarto-html/popper.min.js"></script><script src="introduction_files/libs/quarto-html/tippy.umd.min.js"></script><link href="introduction_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="introduction_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="introduction_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
-<script src="introduction_files/libs/pagedtable-1.1/js/pagedtable.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting Started with medrobust">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting Started with medrobust">
 <meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@dtofighi">
 <meta name="twitter:site" content="@dtofighi">
 </head>
@@ -34,8 +35,12 @@
 
     <a class="navbar-brand me-2" href="../index.html">medrobust</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
+    <div class="medrobust-switch" role="group" aria-label="Documentation version">
+  <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+  <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+</div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -49,27 +54,31 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-start">
 <li><a class="dropdown-item" href="../articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bounds">
-<li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+<li><a class="dropdown-item" href="../articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="../articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="../articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
+<li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="../reference/index.html">All functions</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
-<li><a class="dropdown-item" href="../articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="../articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="../articles/s7-documentation.html">S7 class design</a></li>
+<li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -108,7 +117,7 @@
       <p class="author">Davood Tofighi, Ph.D.</p>
       <p class="date">2026-12-26</p>
 
-      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/dev/vignettes/articles/introduction.qmd" class="external-link"><code>vignettes/articles/introduction.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/data-wise/medrobust/blob/main/vignettes/articles/introduction.qmd" class="external-link"><code>vignettes/articles/introduction.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -117,565 +126,123 @@
 
 
 
-    <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
-</h2>
-<p>The <code>medrobust</code> package provides tools for conducting sensitivity analysis for causal mediation effects when the exposure or mediator is measured with <strong>differential misclassification</strong>. This is particularly important when:</p>
-<ul>
-<li>The outcome may influence recall or reporting of the exposure/mediator (recall bias)</li>
-<li>Measurement error depends on other variables in the causal system</li>
-<li>Traditional measurement error correction methods requiring validation data are infeasible</li>
-<li>Gold-standard measurements are unavailable or too costly to obtain</li>
-</ul>
-<section class="level3"><h3 id="what-is-differential-misclassification">What is Differential Misclassification?<a class="anchor" aria-label="anchor" href="#what-is-differential-misclassification"></a>
-</h3>
-<p><strong>Differential misclassification</strong> occurs when the probability of mismeasurement depends on other variables. For example:</p>
-<ul>
-<li>
-<strong>Recall bias</strong>: Participants with the outcome (e.g., disease) may remember exposures differently than those without</li>
-<li>
-<strong>Outcome-dependent measurement error</strong>: The outcome affects how the mediator or exposure is measured</li>
-<li>
-<strong>Non-random measurement error</strong>: Sensitivity and specificity vary across strata</li>
-</ul>
-<p>This contrasts with <strong>non-differential misclassification</strong>, where measurement error is independent of other variables.</p>
-</section><section class="level3"><h3 id="the-problem">The Problem<a class="anchor" aria-label="anchor" href="#the-problem"></a>
-</h3>
-<p>Standard mediation analysis methods assume perfect measurement. When differential misclassification is present:</p>
-<ul>
-<li>Point estimates of mediation effects are <strong>biased</strong>
-</li>
-<li>Confidence intervals have <strong>incorrect coverage</strong>
-</li>
-<li>Causal conclusions may be <strong>invalid</strong>
-</li>
-</ul>
-<p>Traditional measurement error correction requires:</p>
-<ul>
-<li>Validation data with gold-standard measurements</li>
-<li>Strong parametric assumptions about error structure</li>
-<li>These are often unavailable in practice</li>
-</ul></section><section class="level3"><h3 id="the-solution-partial-identification">The Solution: Partial Identification<a class="anchor" aria-label="anchor" href="#the-solution-partial-identification"></a>
-</h3>
-<p>Instead of point estimation under strong assumptions, <code>medrobust</code> uses <strong>partial identification</strong> to:</p>
-<ol type="1">
-<li>Derive <strong>bounds</strong> on causal effects that remain valid under differential misclassification</li>
-<li>Test whether observed data are <strong>compatible</strong> with hypothesized misclassification parameters</li>
-<li>
-<strong>Falsify</strong> implausible parameter combinations using testable implications</li>
-<li>Provide <strong>honest uncertainty quantification</strong> via bootstrap confidence intervals</li>
-</ol></section></section><section class="level2"><h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+    <p><code>medrobust</code> answers one question: how far could misclassification of the exposure or the mediator move the natural direct effect (NDE) and the natural indirect effect (NIE)? It allows the error to be <em>differential</em>, that is, to depend on the outcome, as with recall bias. You need no validation data. You state a plausible range for sensitivity and specificity, and you get the range of effects that agrees with both that range and your data.</p>
+<p>This page takes one example from data to report.</p>
+<section class="level2"><h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install from GitHub</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"data-wise/medrobust"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="st">"medrobust"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://data-wise.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/data-wise/medrobust" class="external-link">medrobust</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">parallel</span><span class="op">)</span></span>
-<span><span class="va">n_cores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">detectCores</a></span><span class="op">(</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span> <span class="co"># Leave two cores free</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/data-wise/medrobust" class="external-link">medrobust</a></span><span class="op">)</span></span></code></pre></div>
 </div>
-</section><section class="level2"><h2 id="key-concepts">Key Concepts<a class="anchor" aria-label="anchor" href="#key-concepts"></a>
+</section><section class="level2"><h2 id="prepare-the-data">1. Prepare the data<a class="anchor" aria-label="anchor" href="#prepare-the-data"></a>
 </h2>
-<section class="level3"><h3 id="natural-direct-and-indirect-effects">Natural Direct and Indirect Effects<a class="anchor" aria-label="anchor" href="#natural-direct-and-indirect-effects"></a>
-</h3>
-<p>In causal mediation analysis, we decompose the total effect of exposure <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> on outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> into:</p>
-<ul>
-<li>
-<strong>Natural Direct Effect (NDE)</strong>: Effect of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> not mediated through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-</li>
-<li>
-<strong>Natural Indirect Effect (NIE)</strong>: Effect of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> mediated through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-</li>
-</ul>
-<p>On the odds ratio scale:</p>
-<ul>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Total Effect</mtext><mo>=</mo><mtext mathvariant="normal">NDE</mtext><mo>×</mo><mtext mathvariant="normal">NIE</mtext></mrow><annotation encoding="application/x-tex">\text{Total Effect} = \text{NDE} \times \text{NIE}</annotation></semantics></math></li>
-</ul></section><section class="level3"><h3 id="misclassification-parameters">Misclassification Parameters<a class="anchor" aria-label="anchor" href="#misclassification-parameters"></a>
-</h3>
-<p>The package uses four key parameters to characterize differential misclassification:</p>
-<p><strong>Baseline parameters</strong> (when outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Y = 0</annotation></semantics></math>):</p>
-<ul>
-<li>
-<code>sn0</code>: Sensitivity (probability of correctly classifying a true positive)</li>
-<li>
-<code>sp0</code>: Specificity (probability of correctly classifying a true negative)</li>
-</ul>
-<p><strong>Differential parameters</strong> (how they change when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Y = 1</annotation></semantics></math>):</p>
-<ul>
-<li>
-<code>psi_sn</code>: Sensitivity odds ratio comparing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Y=1</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Y=0</annotation></semantics></math>
-</li>
-<li>
-<code>psi_sp</code>: Specificity odds ratio comparing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Y=1</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Y=0</annotation></semantics></math>
-</li>
-</ul>
-<p><strong>Special cases:</strong></p>
-<ul>
-<li>
-<strong>Non-differential misclassification</strong>: <code>psi_sn = 1.0</code> and <code>psi_sp = 1.0</code>
-</li>
-<li>
-<strong>Perfect measurement</strong>: <code>sn0 = 1.0</code> and <code>sp0 = 1.0</code>
-</li>
-</ul></section></section><section class="level2"><h2 id="basic-workflow">Basic Workflow<a class="anchor" aria-label="anchor" href="#basic-workflow"></a>
-</h2>
-<p>The typical analysis follows these steps:</p>
-<ol type="1">
-<li><strong>Simulate or load data</strong></li>
-<li>
-<strong>Define sensitivity region</strong> (plausible range of misclassification parameters)</li>
-<li>
-<strong>Compute bounds</strong> for NDE and NIE</li>
-<li>
-<strong>Examine compatibility</strong> with hypothesized parameters</li>
-<li>
-<strong>Visualize results</strong> using plot() and sensitivity_plot()</li>
-<li>
-<strong>Perform inference</strong> via bootstrap</li>
-<li>
-<strong>Use generic methods</strong> (summary, print, as.data.frame, as.list)</li>
-<li>
-<strong>Bound width by sample size</strong> (optional: plan future studies)</li>
-</ol></section><section class="level2"><h2 id="example-1-exposure-misclassification">Example 1: Exposure Misclassification<a class="anchor" aria-label="anchor" href="#example-1-exposure-misclassification"></a>
-</h2>
-<p>Let’s analyze a scenario where the exposure is differentially misclassified.</p>
-<section class="level3"><h3 id="step-1-generate-synthetic-data">Step 1: Generate Synthetic Data<a class="anchor" aria-label="anchor" href="#step-1-generate-synthetic-data"></a>
-</h3>
-<div class="cell" data-tbl-cap="Simulated data with differential exposure misclassification">
+<p>The exposure, mediator and outcome must be 0/1. Confounders must be discrete, because the method works within groups of rows with the same confounder values.</p>
+<p>We simulate a study so that the true effects are known. The exposure is self-reported (<code>A_star</code>). People with the outcome report a true exposure more often than people without it.</p>
+<div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Set parameters for data generation</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># True causal parameters</span></span>
-<span><span class="va">true_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  beta_AM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.5</span><span class="op">)</span>, <span class="co"># Effect of A on M (OR = 1.5)</span></span>
-<span>  theta_AY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.3</span><span class="op">)</span>, <span class="co"># Direct effect of A on Y (OR = 1.3)</span></span>
-<span>  theta_MY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.4</span><span class="op">)</span> <span class="co"># Effect of M on Y (OR = 1.4)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Misclassification parameters (differential)</span></span>
-<span><span class="va">dm_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  sn0 <span class="op">=</span> <span class="fl">0.85</span>, <span class="co"># Sensitivity when Y=0</span></span>
-<span>  sp0 <span class="op">=</span> <span class="fl">0.90</span>, <span class="co"># Specificity when Y=0</span></span>
-<span>  psi_sn <span class="op">=</span> <span class="fl">1.5</span>, <span class="co"># Sensitivity increases when Y=1 (recall bias)</span></span>
-<span>  psi_sp <span class="op">=</span> <span class="fl">1.0</span> <span class="co"># Specificity unchanged</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Generate data with exposure misclassification</span></span>
-<span><span class="va">sim_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_dm_data.html">simulate_dm_data</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  true_params <span class="op">=</span> <span class="va">true_params</span>,</span>
-<span>  dm_params <span class="op">=</span> <span class="va">dm_params</span>,</span>
+<code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_dm_data.html">simulate_dm_data</a></span><span class="op">(</span></span>
+<span>  n <span class="op">=</span> <span class="fl">5000</span>,</span>
+<span>  true_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_AM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.5</span><span class="op">)</span>, theta_AY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.5</span><span class="op">)</span>, theta_MY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  dm_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.85</span>, sp0 <span class="op">=</span> <span class="fl">0.90</span>, psi_sn <span class="op">=</span> <span class="fl">1.5</span>, psi_sp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  misclass_type <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">123</span></span>
+<span>  confounders <span class="op">=</span> <span class="fl">1</span>, confounder_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"continuous"</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">2026</span></span>
 <span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># View structure</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">study</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">@</span><span class="va">observed</span></span>
+<span><span class="va">study</span><span class="op">$</span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">50</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">study</span><span class="op">$</span><span class="va">C1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">study</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A_star"</span>, <span class="st">"M"</span>, <span class="st">"Y"</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-SIMULATED DATA WITH DIFFERENTIAL MISCLASSIFICATION
-======================================================================
-
-Sample size: n = 1000
-Misclassified variable: Exposure
-
-----------------------------------------------------------------------
-MISCLASSIFICATION PARAMETERS
-----------------------------------------------------------------------
-
-Specified:
-  Sn0: 0.850
-  Sp0: 0.900
-  psi_Sn: 1.500
-  psi_Sp: 1.000
-
-Empirical (from simulated data):
-  Sn0: 0.835
-  Sp0: 0.896
-  Sn1: 0.876
-  Sp1: 0.899
-  Overall misclassification rate: 12.9%
-
-----------------------------------------------------------------------
-TRUE CAUSAL EFFECTS
-----------------------------------------------------------------------
-
-Odds Ratio Scale:
-  NIE: 1.028
-  NDE: 1.296
-  TCE: 1.333
-  PM: 0.110
-
-Risk Ratio Scale:
-  NIE: 1.022
-  NDE: 1.235
-  TCE: 1.262
-
-Risk Difference Scale:
-  NIE: 0.005
-  NDE: 0.039
-  TCE: 0.044
-
-----------------------------------------------------------------------
-DATA PREVIEW
-----------------------------------------------------------------------
-
-Observed data (first 6 rows):
-  C1 C2 M Y A_star
-1  0  0 0 0      0
-2  1  1 1 1      0
-3  0  0 0 0      0
-4  1  1 1 1      1
-5  1  1 0 0      1
-6  0  0 0 0      1
-
-True data (first 6 rows):
-  C1 C2 A M Y
-1  0  0 0 0 0
-2  1  1 1 1 1
-3  0  0 0 0 0
-4  1  1 1 1 1
-5  1  1 1 0 0
-6  0  0 1 0 0
-
-======================================================================
-Use x@observed for analysis with bound_ne()
-Use x@true_effects to check if true effects are in bounds
-====================================================================== </code></pre>
+<pre><code>  A_star M Y age
+1      1 0 0  55
+2      0 0 0  39
+3      1 0 1  51
+4      0 0 0  49
+5      1 1 0  43
+6      1 0 0  25</code></pre>
 </div>
+</div>
+<p>Age has many values, and some of them have very few people. One small cell stops the whole analysis, so group age first, here into fifths, and check the cell sizes. For a misclassified exposure each combination of mediator, outcome and confounder group needs at least 5 rows.</p>
+<div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Check the class</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nClass of sim_data:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">study</span><span class="op">$</span><span class="va">age5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">study</span><span class="op">$</span><span class="va">age</span>, <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">study</span><span class="op">$</span><span class="va">age</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">5</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/ftable.html" class="external-link">ftable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="op">~</span> <span class="va">age5</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">Y</span>, <span class="va">study</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>
-Class of sim_data: medrobust::simulated_dm_data S7_object </code></pre>
+<pre><code>          Y   0   1
+age5    M
+[13,42] 0   849  83
+        1   158  43
+(42,47] 0   631  76
+        1   138  50
+(47,52] 0   623 105
+        1   186  90
+(52,58] 0   583 135
+        1   183 104
+(58,87] 0   485 111
+        1   230 137</code></pre>
 </div>
 </div>
-<p>The simulated data object is an S7 object that contains:</p>
-<ul>
-<li>
-<code>observed</code>: The data we actually observe (with misclassified exposure)</li>
-<li>
-<code>truth</code>: The true underlying data (for validation purposes)</li>
-<li>
-<code>true_effects</code>: The true causal effects we’re trying to estimate</li>
-<li>
-<code>generation_params</code>: Parameters used to generate the data</li>
-</ul>
+<p>For a misclassified mediator the cells are combinations of exposure and confounder group.</p>
+</section><section class="level2"><h2 id="choose-a-sensitivity-region">2. Choose a sensitivity region<a class="anchor" aria-label="anchor" href="#choose-a-sensitivity-region"></a>
+</h2>
+<p>Four parameters describe the error:</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>sn0</code>, <code>sp0</code>
+</td>
+<td>sensitivity and specificity among people <strong>without</strong> the outcome</td>
+</tr>
+<tr class="even">
+<td><code>psi_sn</code></td>
+<td>odds of a correct “yes” with the outcome, divided by the odds without it</td>
+</tr>
+<tr class="odd">
+<td><code>psi_sp</code></td>
+<td>the same ratio for a correct “no”</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>psi</code> of 1 means no dependence on the outcome. Here we take sensitivity between 0.75 and 0.95, specificity between 0.85 and 0.95, and let people with the outcome be better at reporting a true exposure (<code>psi_sn</code> from 1 to 2).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Access the observed data using @ for S7 properties</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">@</span><span class="va">observed</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div data-pagedtable="false">
-  <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["C1"],"name":[1],"type":["int"],"align":["right"]},{"label":["C2"],"name":[2],"type":["int"],"align":["right"]},{"label":["M"],"name":[3],"type":["int"],"align":["right"]},{"label":["Y"],"name":[4],"type":["int"],"align":["right"]},{"label":["A_star"],"name":[5],"type":["int"],"align":["right"]}],"data":[{"1":"0","2":"0","3":"0","4":"0","5":"0","_rn_":"1"},{"1":"1","2":"1","3":"1","4":"1","5":"0","_rn_":"2"},{"1":"0","2":"0","3":"0","4":"0","5":"0","_rn_":"3"},{"1":"1","2":"1","3":"1","4":"1","5":"1","_rn_":"4"},{"1":"1","2":"1","3":"0","4":"0","5":"1","_rn_":"5"},{"1":"0","2":"0","3":"0","4":"0","5":"1","_rn_":"6"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
-  </script>
+<code class="sourceCode R"><span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
+<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
-</div>
-</div>
-</section><section class="level3"><h3 id="step-2-define-sensitivity-region">Step 2: Define Sensitivity Region<a class="anchor" aria-label="anchor" href="#step-2-define-sensitivity-region"></a>
-</h3>
-<p>We specify plausible ranges for the misclassification parameters:</p>
-<div id="tbl-sensitivity-region" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sensitivity-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 1: Defined sensitivity region for exposure misclassification
-</figcaption><div aria-describedby="tbl-sensitivity-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Define sensitivity region</span></span>
-<span><span class="va">sens_region</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.70</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="co"># Sensitivity ranges from 70% to 95%</span></span>
-<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="co"># Specificity ranges from 80% to 95%</span></span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">2.0</span><span class="op">)</span>, <span class="co"># Sensitivity OR from 1.0 to 2.0</span></span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span> <span class="co"># No differential specificity</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sens_region</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Sensitivity Region (Theta_psi):
-----------------------------------------
-  Sn0:  [0.700, 0.950]
-  Sp0:  [0.800, 0.950]
-  psi_Sn: [1.000, 2.000]
-  psi_Sp: [1.000, 1.000]
----------------------------------------- </code></pre>
-</div>
-</div>
-</figure>
-</div>
-</section><section class="level3"><h3 id="step-3-compute-bounds">Step 3: Compute Bounds<a class="anchor" aria-label="anchor" href="#step-3-compute-bounds"></a>
-</h3>
-<div id="tbl-compute-bounds" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-compute-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Computed bounds on NIE and NDE under differential exposure misclassification
-</figcaption><div aria-describedby="tbl-compute-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Compute bounds over the sensitivity region</span></span>
-<span><span class="co">#</span></span>
-<span><span class="co"># PERFORMANCE NOTE:</span></span>
-<span><span class="co"># - n_grid = 10 creates 10^4 = 10,000 parameter combinations to evaluate</span></span>
-<span><span class="co"># - grid_method = "lhs" (Latin Hypercube Sampling) reduces evaluations significantly</span></span>
-<span><span class="co"># - For faster computation, enable parallel processing (see below)</span></span>
-<span><span class="co"># - For production analyses, use n_grid = 50 or higher for better resolution</span></span>
-<span><span class="co">#</span></span>
-<span><span class="co"># For CRAN vignette, we disable parallel processing</span></span>
-<span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">sim_data</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>, <span class="co"># Misclassified exposure</span></span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span><span class="op">)</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>, <span class="co"># Grid resolution (use 50+ for production)</span></span>
-<span>  effect_scale <span class="op">=</span> <span class="st">"OR"</span>,</span>
-<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>, <span class="co"># Set to TRUE with n_cores for faster processing in production</span></span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"lhs"</span> <span class="co"># (default) Latin Hypercube Sampling for efficiency</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># View results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-PARTIAL IDENTIFICATION BOUNDS
-======================================================================
-
-Effect Scale: OR
-Misclassified Variable: exposure
-
-----------------------------------------------------------------------
-NATURAL INDIRECT EFFECT (NIE)
-----------------------------------------------------------------------
-  Lower Bound: 1.0116
-  Upper Bound: 1.0238
-  Width:       0.0122
-
-----------------------------------------------------------------------
-NATURAL DIRECT EFFECT (NDE)
-----------------------------------------------------------------------
-  Lower Bound: 1.1729
-  Upper Bound: 1.8744
-  Width:       0.7016
-
-----------------------------------------------------------------------
-SENSITIVITY ANALYSIS
-----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          78 (78.0%)
-  Falsified sets:           22 (22.0%)
-
-======================================================================
-Use summary() for detailed diagnostics
-====================================================================== </code></pre>
-</div>
-</div>
-</figure>
-</div>
-<p>The output shows:</p>
-<ul>
-<li>
-<strong>Bounds on NIE and NDE</strong>: The range of plausible causal effect estimates</li>
-<li>
-<strong>Width of bounds</strong>: How much uncertainty remains</li>
-<li>
-<strong>Sensitivity analysis summary</strong>: How many parameter sets are compatible vs. falsified</li>
-</ul>
-<div id="tbl-bounds-summary" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bounds-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 3: Detailed summary of bounds and falsification results
-</figcaption><div aria-describedby="tbl-bounds-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Get more detailed summary</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-PARTIAL IDENTIFICATION BOUNDS
-======================================================================
-
-Effect Scale: OR
-Misclassified Variable: exposure
-
-----------------------------------------------------------------------
-NATURAL INDIRECT EFFECT (NIE)
-----------------------------------------------------------------------
-  Lower Bound: 1.0116
-  Upper Bound: 1.0238
-  Width:       0.0122
-
-----------------------------------------------------------------------
-NATURAL DIRECT EFFECT (NDE)
-----------------------------------------------------------------------
-  Lower Bound: 1.1729
-  Upper Bound: 1.8744
-  Width:       0.7016
-
-----------------------------------------------------------------------
-SENSITIVITY ANALYSIS
-----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          78 (78.0%)
-  Falsified sets:           22 (22.0%)
-
-======================================================================
-Use summary() for detailed diagnostics
-======================================================================
-
-
-======================================================================
-DETAILED SUMMARY
-======================================================================
-
-Sensitivity Region:
-  Sn0:     [0.700, 0.950]
-  Sp0:     [0.800, 0.950]
-  psi_Sn:    [1.000, 2.000]
-  psi_Sp:    [1.000, 1.000]
-
-Naive Estimates (no measurement error correction):
-  NIE: 0.9928
-  NDE: 1.4596
-
-Data Summary:
-  Sample size: 1000
-
-Compatible Parameter Sets (first 5):
-        sn0       sp0   psi_sn psi_sp      NIE      NDE
-1 0.9028948 0.9064690 1.791070      1 1.014813 1.428186
-2 0.7598667 0.8393076 1.880388      1 1.016780 1.325090
-3 0.7427937 0.9405130 1.275196      1 1.014344 1.489662
-5 0.8350973 0.9280376 1.223051      1 1.014778 1.507371
-7 0.7522601 0.8600748 1.822771      1 1.014543 1.306651</code></pre>
-</div>
-</div>
-</figure>
-</div>
-</section><section class="level3"><h3 id="step-4-visualize-results">Step 4: Visualize Results<a class="anchor" aria-label="anchor" href="#step-4-visualize-results"></a>
-</h3>
+<p>In a real study these ranges come from validation studies or subject knowledge, and they drive the result. See <a href="sensitivity-region.html">Choose a sensitivity region and report the result</a>.</p>
+</section><section class="level2"><h2 id="compute-the-bounds">3. Compute the bounds<a class="anchor" aria-label="anchor" href="#compute-the-bounds"></a>
+</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Use the plot() method to visualize bounds</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-bounds-plot" class="quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-bounds-plot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="introduction_files/figure-html/fig-bounds-plot-1.png" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bounds-plot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 1: Partial identification bounds for NIE and NDE
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>The plot() method creates a clear visualization showing the bounds for NIE and NDE as error bars.</p>
-<p>This plot shows:</p>
-<ul>
-<li>
-<strong>Error bars</strong>: The range of bounds for NIE and NDE</li>
-<li>
-<strong>Points</strong>: Lower and upper bounds for each effect</li>
-<li>
-<strong>Dashed red line</strong>: Null hypothesis value (OR = 1)</li>
-<li>
-<strong>Subtitle</strong>: Number of compatible vs. evaluated parameter sets</li>
-</ul></section><section class="level3"><h3 id="step-5-test-specific-hypotheses">Step 5: Test Specific Hypotheses<a class="anchor" aria-label="anchor" href="#step-5-test-specific-hypotheses"></a>
-</h3>
-<p>We can test whether specific misclassification parameters are compatible with the data:</p>
-<div id="tbl-compatibility-test" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-compatibility-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 4: Compatibility test results for specified misclassification parameters
-</figcaption><div aria-describedby="tbl-compatibility-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Test specific misclassification parameters</span></span>
-<span><span class="co"># psi must contain all four parameters: sn0, sp0, psi_sn, psi_sp</span></span>
-<span><span class="va">compatibility</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_compatibility.html">check_compatibility</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">sim_data</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span><span class="op">)</span>,</span>
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>  <span class="co"># for the resampling behind the confidence intervals</span></span>
+<span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">study</span>,</span>
+<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>, confounders <span class="op">=</span> <span class="st">"age5"</span>,</span>
 <span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  psi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    sn0 <span class="op">=</span> <span class="fl">0.85</span>, <span class="co"># Baseline sensitivity</span></span>
-<span>    sp0 <span class="op">=</span> <span class="fl">0.90</span>, <span class="co"># Baseline specificity</span></span>
-<span>    psi_sn <span class="op">=</span> <span class="fl">1.5</span>, <span class="co"># Differential sensitivity (OR)</span></span>
-<span>    psi_sp <span class="op">=</span> <span class="fl">1.0</span> <span class="co"># Non-differential specificity</span></span>
-<span>  <span class="op">)</span></span>
+<span>  sensitivity_region <span class="op">=</span> <span class="va">region</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"analytic"</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">compatibility</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-COMPATIBILITY TEST
-======================================================================
-
-Tested Parameters:
-  Sn0: 0.850
-  Sp0: 0.900
-  psi_Sn: 1.500
-  psi_Sp: 1.000
-  -&gt; Sn1: 0.895
-  -&gt; Sp1: 0.900
-
-----------------------------------------------------------------------
-RESULT: Compatible [PASS]
-----------------------------------------------------------------------
-
-The specified misclassification parameters are consistent with
-the observed data. All testable implications are satisfied.
-
-Constraints satisfied: 64 / 64
-
-Implied true causal parameters have been successfully solved.
-Use summary() to see detailed results.
-====================================================================== </code></pre>
-</div>
-</div>
-</figure>
-</div>
-</section><section class="level3"><h3 id="step-6-bootstrap-inference">Step 6: Bootstrap Inference<a class="anchor" aria-label="anchor" href="#step-6-bootstrap-inference"></a>
-</h3>
-<p>For inference, we can compute bootstrap confidence intervals. The bootstrap needs every combination of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mo>*</mo></msup><annotation encoding="application/x-tex">A^*</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> and the confounders to appear in each resample: when a resample loses a cell, no parameter set is compatible with it, and that replicate is dropped. With two confounders and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">n = 1000</annotation></semantics></math>, the rarest cell in <code>sim_data</code> holds a single observation, so about half the replicates would be dropped. We therefore draw a larger sample (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">n = 5000</annotation></semantics></math>) from the same data-generating process:</p>
-<div class="cell" data-tbl-cap="Computed bounds with bootstrap confidence intervals">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Same true effects and misclassification as sim_data, larger n</span></span>
-<span><span class="va">sim_data_boot</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_dm_data.html">simulate_dm_data</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fl">5000</span>,</span>
-<span>  true_params <span class="op">=</span> <span class="va">true_params</span>,</span>
-<span>  dm_params <span class="op">=</span> <span class="va">dm_params</span>,</span>
-<span>  misclass_type <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">123</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># This takes longer, so we use fewer bootstrap replications for the vignette</span></span>
-<span><span class="va">bounds_with_ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">sim_data_boot</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span><span class="op">)</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  bootstrap <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  bootstrap_reps <span class="op">=</span> <span class="fl">100</span>, <span class="co"># Use 1000+ for production</span></span>
-<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>, <span class="co"># Set to FALSE for CRAN vignette check</span></span>
-<span>  confidence_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"lhs"</span> <span class="co"># (default) Latin Hypercube Sampling for efficiency</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bounds_with_ci</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">bounds</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 ======================================================================
@@ -688,986 +255,148 @@ Misclassified Variable: exposure
 ----------------------------------------------------------------------
 NATURAL INDIRECT EFFECT (NIE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.0303
-  Upper Bound: 1.0446
-  Width:       0.0143
+  Lower Bound: 1.1940
+  Upper Bound: 1.2780
+  Width:       0.0839
 
 ----------------------------------------------------------------------
 NATURAL DIRECT EFFECT (NDE)
 ----------------------------------------------------------------------
-  Lower Bound: 0.9783
-  Upper Bound: 1.5257
-  Width:       0.5474
+  Lower Bound: 1.2464
+  Upper Bound: 1.9004
+  Width:       0.6540
 
 ----------------------------------------------------------------------
 SENSITIVITY ANALYSIS
 ----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          100 (100.0%)
+  Parameter sets evaluated: 2500
+  Compatible sets:          2500 (100.0%)
   Falsified sets:           0 (0.0%)
 
-----------------------------------------------------------------------
-BOOTSTRAP CONFIDENCE INTERVALS
-----------------------------------------------------------------------
-  Method: percentile
-  Replications: 100
-  Confidence Level: 95.0%
-
-  NIE Lower: [1.0039, 1.0577]
-  NIE Upper: [1.0170, 1.0892]
-  NDE Lower: [0.8000, 1.1956]
-  NDE Upper: [1.2127, 1.9946]
-
 ======================================================================
 Use summary() for detailed diagnostics
 ====================================================================== </code></pre>
 </div>
 </div>
-</section><section class="level3"><h3 id="step-6b-standalone-confidence-intervals-with-bound_ci">Step 6b: Standalone Confidence Intervals with <code>bound_ci()</code>
-<a class="anchor" aria-label="anchor" href="#step-6b-standalone-confidence-intervals-with-bound_ci"></a>
-</h3>
-<p>If you already have a <code>medrobust_bounds</code> object and want Imbens–Manski confidence intervals without re-running the full grid search, use <code><a href="../reference/bound_ci.html">bound_ci()</a></code> directly. It returns the intervals as a list and leaves the bounds object unchanged:</p>
+<p><code><a href="../reference/bound_ne.html">bound_ne()</a></code> tried 2500 combinations of the four parameters. It dropped those that the data contradict (here 0) and computed both effects for the rest. The bounds are the lowest and highest effects found, by default as odds ratios.</p>
+</section><section class="level2"><h2 id="check-the-search">4. Check the search<a class="anchor" aria-label="anchor" href="#check-the-search"></a>
+</h2>
+<p>The search samples the region, so it can only report bounds that are too narrow, never too wide. The default search does not visit the edges, where the extremes often are. Run a second search that does, and use the wider limits:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Compute Imbens-Manski CIs for an existing bounds object</span></span>
-<span><span class="va">ci_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ci.html">bound_ci</a></span><span class="op">(</span></span>
-<span>  <span class="va">bounds</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">sim_data</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span><span class="op">)</span>,</span>
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">study</span>,</span>
+<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>, confounders <span class="op">=</span> <span class="st">"age5"</span>,</span>
 <span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  n_boot <span class="op">=</span> <span class="fl">100L</span>,  <span class="co"># Use 1000+ for production</span></span>
-<span>  level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  sensitivity_region <span class="op">=</span> <span class="va">region</span>,</span>
+<span>  grid_method <span class="op">=</span> <span class="st">"regular"</span>, n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"analytic"</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: Many resamples could not be used for the confidence intervals, because
 they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 100: NIE lower 39, NIE upper 33, NDE lower 54, NDE upper 23. The
+Used of 200: NIE lower 200, NIE upper 184, NDE lower 200, NDE upper 174. The
 intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># ci_result is a list with $NIE and $NDE, each holding lower, upper, se_lower,</span></span>
-<span><span class="co"># se_upper, ci_lower and ci_upper (the Imbens-Manski interval)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ci_result</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">limits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>NDE_lower <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NDE_lower</span>, NDE_upper <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NDE_upper</span>,</span>
+<span>    NIE_lower <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NIE_lower</span>, NIE_upper <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NIE_upper</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fu">limits</span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span>, regular <span class="op">=</span> <span class="fu">limits</span><span class="op">(</span><span class="va">edges</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">wider</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">both</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">]</span>, <span class="fl">2</span>, <span class="va">min</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">both</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">]</span>, <span class="fl">2</span>, <span class="va">max</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">both</span>, wider <span class="op">=</span> <span class="va">wider</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>$NIE
-       lower        upper     se_lower     se_upper     ci_lower     ci_upper
-  1.01161600   1.02378807   0.04217015   0.05050397   0.93344855   1.11740326
-n_used_lower n_used_upper
- 39.00000000  33.00000000
-
-$NDE
-       lower        upper     se_lower     se_upper     ci_lower     ci_upper
-   1.1728607    1.8744329    0.2684890    0.4993419    0.7283274    2.7011862
-n_used_lower n_used_upper
-  54.0000000   23.0000000 </code></pre>
+<pre><code>        NDE_lower NDE_upper NIE_lower NIE_upper
+default     1.246     1.900     1.194     1.278
+regular     1.232     1.983     1.193     1.284
+wider       1.232     1.983     1.193     1.284</code></pre>
 </div>
 </div>
-<p>The Imbens–Manski (2004) construction widens each endpoint by its bootstrap standard error rather than building a joint confidence set, which restores approximately nominal coverage even when the identified interval is narrow relative to endpoint sampling uncertainty (e.g. ~0.09 → ~0.95 for the exposure NDE at <em>n</em> = 500).</p>
-</section><section class="level3"><h3 id="step-7-using-generic-methods">Step 7: Using Generic Methods<a class="anchor" aria-label="anchor" href="#step-7-using-generic-methods"></a>
-</h3>
-<p>The package provides standard S7 generic methods for all result objects:</p>
+<p>The warning is about the confidence intervals; section 5 comes back to it.</p>
+<p>If the two searches differ enough to change your conclusion, increase <code>n_grid</code> in both. The <a href="grid-search-algorithms.html">grid search article</a> explains the methods.</p>
+</section><section class="level2"><h2 id="read-the-result">5. Read the result<a class="anchor" aria-label="anchor" href="#read-the-result"></a>
+</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Summary method provides detailed statistics</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-PARTIAL IDENTIFICATION BOUNDS
-======================================================================
-
-Effect Scale: OR
-Misclassified Variable: exposure
-
-----------------------------------------------------------------------
-NATURAL INDIRECT EFFECT (NIE)
-----------------------------------------------------------------------
-  Lower Bound: 1.0116
-  Upper Bound: 1.0238
-  Width:       0.0122
-
-----------------------------------------------------------------------
-NATURAL DIRECT EFFECT (NDE)
-----------------------------------------------------------------------
-  Lower Bound: 1.1729
-  Upper Bound: 1.8744
-  Width:       0.7016
-
-----------------------------------------------------------------------
-SENSITIVITY ANALYSIS
-----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          78 (78.0%)
-  Falsified sets:           22 (22.0%)
-
-======================================================================
-Use summary() for detailed diagnostics
-======================================================================
-
-
-======================================================================
-DETAILED SUMMARY
-======================================================================
-
-Sensitivity Region:
-  Sn0:     [0.700, 0.950]
-  Sp0:     [0.800, 0.950]
-  psi_Sn:    [1.000, 2.000]
-  psi_Sp:    [1.000, 1.000]
-
-Naive Estimates (no measurement error correction):
-  NIE: 0.9928
-  NDE: 1.4596
-
-Data Summary:
-  Sample size: 1000
-
-Compatible Parameter Sets (first 5):
-        sn0       sp0   psi_sn psi_sp      NIE      NDE
-1 0.9028948 0.9064690 1.791070      1 1.014813 1.428186
-2 0.7598667 0.8393076 1.880388      1 1.016780 1.325090
-3 0.7427937 0.9405130 1.275196      1 1.014344 1.489662
-5 0.8350973 0.9280376 1.223051      1 1.014778 1.507371
-7 0.7522601 0.8600748 1.822771      1 1.014543 1.306651</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Convert to data frame for further analysis</span></span>
-<span><span class="va">bounds_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">bounds_df</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div data-pagedtable="false">
-  <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["NIE_lower"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["NIE_upper"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["NDE_lower"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["NDE_upper"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["NIE_width"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["NDE_width"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["effect_scale"],"name":[7],"type":["chr"],"align":["left"]},{"label":["misclassified_variable"],"name":[8],"type":["chr"],"align":["left"]},{"label":["n_compatible"],"name":[9],"type":["int"],"align":["right"]},{"label":["n_evaluated"],"name":[10],"type":["int"],"align":["right"]},{"label":["falsified_proportion"],"name":[11],"type":["dbl"],"align":["right"]}],"data":[{"1":"1.011616","2":"1.023788","3":"1.172861","4":"1.874433","5":"0.01217207","6":"0.7015721","7":"OR","8":"exposure","9":"78","10":"100","11":"0.22","_rn_":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
-  </script>
+<div id="fig-bounds" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="introduction_files/figure-html/fig-bounds-1.png" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1." width="672">
 </div>
-</div>
-<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Convert to list for programmatic access</span></span>
-<span><span class="va">bounds_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bounds_list</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code> [1] "NIE_lower"              "NIE_upper"              "NDE_lower"
- [4] "NDE_upper"              "effect_scale"           "misclassified_variable"
- [7] "sensitivity_region"     "compatible_sets"        "n_compatible"
-[10] "n_evaluated"            "naive_estimates"       </code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Plot method for visualization</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div>
-<figure><p><img src="introduction_files/figure-html/generic-methods-1.png" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-</section><section class="level3"><h3 id="step-8-sensitivity-plots">Step 8: Sensitivity Plots<a class="anchor" aria-label="anchor" href="#step-8-sensitivity-plots"></a>
-</h3>
-<p>Create customized sensitivity plots to visualize how bounds vary across different misclassification parameters:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Plot bounds as a function of sensitivity odds ratio</span></span>
-<span><span class="fu"><a href="../reference/sensitivity_plot.html">sensitivity_plot</a></span><span class="op">(</span></span>
-<span>  <span class="va">bounds</span>,</span>
-<span>  param <span class="op">=</span> <span class="st">"psi_sn"</span>,</span>
-<span>  effect <span class="op">=</span> <span class="st">"both"</span>,</span>
-<span>  show_naive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  show_null <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-sensitivity-params" class="quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sensitivity-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="introduction_files/figure-html/fig-sensitivity-params-1.png" width="768">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sensitivity-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 2: Bounds vs. sensitivity parameter (psi_sn)
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Bounds on the natural effects, as odds ratios
 </figcaption></figure>
 </div>
 </div>
 </div>
+<p>The bars are the bounds. The orange diamonds are the naive estimates, which ignore misclassification. The dashed line marks no effect.</p>
+<p><strong>The bounds allow for misclassification, not for chance.</strong> They are computed from the observed proportions as if the sample were the population. Because the data are simulated, we can see what that means:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Plot bounds as a function of baseline sensitivity</span></span>
-<span><span class="fu"><a href="../reference/sensitivity_plot.html">sensitivity_plot</a></span><span class="op">(</span><span class="va">bounds</span>, param <span class="op">=</span> <span class="st">"sn0"</span>, effect <span class="op">=</span> <span class="st">"NIE"</span>, theme <span class="op">=</span> <span class="st">"minimal"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-sensitivity-baseline" class="quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sensitivity-baseline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="introduction_files/figure-html/fig-sensitivity-baseline-1.png" width="768">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">@</span><span class="va">true_effects</span></span>
+<span><span class="va">ends</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span></span>
+<span><span class="va">interval</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  NDE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span>, <span class="va">edges</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  NIE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span>, <span class="va">edges</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">interval</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ends</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  true <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">NDE</span>, <span class="va">truth</span><span class="op">$</span><span class="va">NIE</span><span class="op">)</span>,</span>
+<span>  bound_lower <span class="op">=</span> <span class="va">wider</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE_lower"</span>, <span class="st">"NIE_lower"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  bound_upper <span class="op">=</span> <span class="va">wider</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE_upper"</span>, <span class="st">"NIE_upper"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  ci_lower <span class="op">=</span> <span class="va">interval</span><span class="op">[</span>, <span class="st">"ci_lower"</span><span class="op">]</span>,</span>
+<span>  ci_upper <span class="op">=</span> <span class="va">interval</span><span class="op">[</span>, <span class="st">"ci_upper"</span><span class="op">]</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE"</span>, <span class="st">"NIE"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     true bound_lower bound_upper ci_lower ci_upper
+NDE 1.475       1.232       1.983     1.02    2.422
+NIE 1.189       1.193       1.284     1.14    1.382</code></pre>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sensitivity-baseline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 3: Bounds vs. baseline sensitivity (sn0)
+</div>
+<p>The true NIE, 1.189, lies just outside its bounds. Nothing is wrong: the bounds move from sample to sample. The 95% Imbens–Manski interval (<code>ci_lower</code>, <code>ci_upper</code>; the outer ends of the two searches) adds this sampling error, and it covers the true value. So use the interval, not the bounds alone, before you say that an effect exists. It rests on 200 resamples of the data. <code><a href="../reference/bound_ne.html">bound_ne()</a></code> warns when more than 10% could not be used: the more are lost, the less reliable the interval. Here the loss is modest (174 of 200 were used at the upper limit of the NDE in the second search).</p>
+<p>The next plot shows how the bounds depend on one parameter:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sensitivity_plot.html">sensitivity_plot</a></span><span class="op">(</span><span class="va">bounds</span>, param <span class="op">=</span> <span class="st">"psi_sn"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-sensitivity" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="introduction_files/figure-html/fig-sensitivity-1.png" alt="Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: Bounds along the differential sensitivity parameter
 </figcaption></figure>
 </div>
 </div>
 </div>
-<p>These plots show:</p>
-<ul>
-<li>
-<strong>Ribbons</strong>: Lowest to highest effect across the compatible parameter sets at each parameter value. The default search uses each value only once, so neighboring values are grouped and the ribbon is drawn in steps</li>
-<li>
-<strong>Dashed lines</strong>: Upper and lower bounds</li>
-<li>
-<strong>Horizontal lines</strong>: Naive estimates (assuming no misclassification) and null values</li>
-<li>
-<strong>How bounds vary</strong>: As misclassification parameters change</li>
-</ul></section></section><section class="level2"><h2 id="planning-bound-width-by-sample-size">Planning: Bound Width by Sample Size<a class="anchor" aria-label="anchor" href="#planning-bound-width-by-sample-size"></a>
+<p>Each step shows the lowest and highest effect among parameter sets with similar <code>psi_sn</code>. Solid lines are the naive estimates.</p>
+</section><section class="level2"><h2 id="report-it">6. Report it<a class="anchor" aria-label="anchor" href="#report-it"></a>
 </h2>
-<p><code><a href="../reference/power_analysis.html">power_analysis()</a></code> simulates data sets of several sizes and shows how wide the bounds are at each. Despite its name, it does not compute statistical power: it uses the estimated bounds without a confidence interval, so do not choose a sample size from the share of samples whose bounds exclude 1.</p>
-<section class="level3"><h3 id="planning-a-study">Planning a Study<a class="anchor" aria-label="anchor" href="#planning-a-study"></a>
-</h3>
-<div class="cell" data-tbl-cap="Simulated bounds for different sample sizes">
-<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Simulate the bounds at each sample size</span></span>
-<span><span class="va">power_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/power_analysis.html">power_analysis</a></span><span class="op">(</span></span>
-<span>  true_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    beta_AM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.5</span><span class="op">)</span>, <span class="co"># A → M effect</span></span>
-<span>    theta_AY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.3</span><span class="op">)</span>, <span class="co"># A → Y direct effect</span></span>
-<span>    theta_MY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.4</span><span class="op">)</span> <span class="co"># M → Y effect</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  dm_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    sn0 <span class="op">=</span> <span class="fl">0.85</span>,</span>
-<span>    sp0 <span class="op">=</span> <span class="fl">0.90</span>,</span>
-<span>    psi_sn <span class="op">=</span> <span class="fl">1.5</span>,</span>
-<span>    psi_sp <span class="op">=</span> <span class="fl">1.0</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region</span>,</span>
-<span>  misclass_type <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sample_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1000</span>, <span class="fl">2000</span><span class="op">)</span>,</span>
-<span>  n_sim <span class="op">=</span> <span class="fl">50</span>, <span class="co"># Use 500+ for production</span></span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># View results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">power_result</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-SIMULATED BOUNDS BY SAMPLE SIZE
-======================================================================
-
-Effect: NIE
-True effect value: 1.027
-Misclassified variable: Exposure
-
-----------------------------------------------------------------------
-RESULTS
-----------------------------------------------------------------------
-
-    n n_usable excludes_null coverage mean_width median_width    sd_width
-  500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
- 1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
- 2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
- mean_lower mean_upper
-   1.009165   1.037914
-   1.019624   1.046116
-   1.021415   1.037788
-
-n_usable:      samples that gave bounds; the other columns use only these
-excludes_null: share of samples whose bounds do not contain 1. It is
-               not statistical power: it can be high when the true effect is 1.
-coverage:      share of samples whose bounds contain the true effect
-
-======================================================================
-Use plot() to see the curves
-====================================================================== </code></pre>
-</div>
-</div>
-</section><section class="level3"><h3 id="results-as-a-data-frame">Results as a Data Frame<a class="anchor" aria-label="anchor" href="#results-as-a-data-frame"></a>
-</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Detailed summary</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">power_result</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-SIMULATED BOUNDS BY SAMPLE SIZE
-======================================================================
-
-Effect: NIE
-True effect value: 1.027
-Misclassified variable: Exposure
-
-----------------------------------------------------------------------
-RESULTS
-----------------------------------------------------------------------
-
-    n n_usable excludes_null coverage mean_width median_width    sd_width
-  500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
- 1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
- 2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
- mean_lower mean_upper
-   1.009165   1.037914
-   1.019624   1.046116
-   1.021415   1.037788
-
-n_usable:      samples that gave bounds; the other columns use only these
-excludes_null: share of samples whose bounds do not contain 1. It is
-               not statistical power: it can be high when the true effect is 1.
-coverage:      share of samples whose bounds contain the true effect
-
-======================================================================
-Use plot() to see the curves
-======================================================================
-
-
-Detailed Statistics:
-----------------------------------------------------------------------
-
-     n n_usable excludes_null_pct coverage_pct median_width mean_lower
-1  500       49             83.7%        12.2%   0.02641270   1.009165
-2 1000       50               90%          12%   0.02176752   1.019624
-3 2000       50               88%          18%   0.01498081   1.021415
-  mean_upper
-1   1.037914
-2   1.046116
-3   1.037788</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Convert to data frame for custom analysis</span></span>
-<span><span class="va">power_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">power_result</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">power_df</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>     n n_usable excludes_null coverage mean_width median_width    sd_width
-1  500       49     0.8367347 0.122449 0.02874859   0.02641270 0.021811057
-2 1000       50     0.9000000 0.120000 0.02649267   0.02176752 0.020962434
-3 2000       50     0.8800000 0.180000 0.01637269   0.01498081 0.008830039
-  mean_lower mean_upper
-1   1.009165   1.037914
-2   1.019624   1.046116
-3   1.021415   1.037788</code></pre>
-</div>
-</div>
-</section><section class="level3"><h3 id="plot">Plot<a class="anchor" aria-label="anchor" href="#plot"></a>
-</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">power_result</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-power-curve" class="quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-power-curve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="introduction_files/figure-html/fig-power-curve-1.png" width="768">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-power-curve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 4: Simulated behavior of the bounds by sample size
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>The three panels show, for each sample size:</p>
-<ul>
-<li>
-<strong>Bounds exclude no effect</strong>: the share of samples whose bounds do not contain 1. This is not power; it can be high even when the true effect is 1.</li>
-<li>
-<strong>Width</strong>: the median width of the bounds, plus or minus one standard deviation.</li>
-<li>
-<strong>Bounds contain the true effect</strong>: the bounds are not confidence intervals, so this share can be far below 95%.</li>
-</ul>
-<p>The column <code>n_usable</code> counts the samples that gave bounds. The others had a cell with too few rows, or falsified the whole sensitivity region.</p>
-</section></section><section class="level2"><h2 id="example-2-mediator-misclassification">Example 2: Mediator Misclassification<a class="anchor" aria-label="anchor" href="#example-2-mediator-misclassification"></a>
+<p>For this example:</p>
+<blockquote>
+<p>We assessed how differential misclassification of the self-reported exposure could affect the results. We allowed sensitivity of 0.75 to 0.95 and specificity of 0.85 to 0.95 among people without the outcome, and odds of correctly reporting an exposure up to twice as high among people with it. Over this region the direct effect ranged from an odds ratio of 1.23 to 1.98 (95% Imbens–Manski interval 1.02 to 2.42) and the indirect effect from 1.19 to 1.28 (1.14 to 1.38).</p>
+</blockquote>
+<p>The statement holds only if the true error lies in the region and there is no unmeasured confounding; <code><a href="../reference/bound_ne.html">?bound_ne</a></code> lists all the assumptions.</p>
+</section><section class="level2"><h2 id="if-you-get-no-bounds">If you get no bounds<a class="anchor" aria-label="anchor" href="#if-you-get-no-bounds"></a>
 </h2>
-<p>Now let’s consider mediator misclassification instead:</p>
-<div id="tbl-mediator-misclass" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mediator-misclass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 5: Computed bounds on NIE and NDE under differential mediator misclassification
-</figcaption><div aria-describedby="tbl-mediator-misclass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Generate data with mediator misclassification</span></span>
-<span><span class="va">sim_data_med</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_dm_data.html">simulate_dm_data</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  true_params <span class="op">=</span> <span class="va">true_params</span>,</span>
-<span>  dm_params <span class="op">=</span> <span class="va">dm_params</span>,</span>
-<span>  misclass_type <span class="op">=</span> <span class="st">"mediator"</span>, <span class="co"># Mediator is misclassified</span></span>
-<span>  confounders <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">456</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Define sensitivity region for mediator misclassification</span></span>
-<span><span class="va">sens_region_med</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.90</span><span class="op">)</span>,</span>
-<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.90</span><span class="op">)</span>,</span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.5</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Compute bounds</span></span>
-<span><span class="va">bounds_med</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">sim_data_med</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M_star"</span>, <span class="co"># Misclassified mediator</span></span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="st">"C1"</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region_med</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"lhs"</span> <span class="co"># (default) Latin Hypercube Sampling for efficiency</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bounds_med</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-PARTIAL IDENTIFICATION BOUNDS
-======================================================================
-
-Effect Scale: OR
-Misclassified Variable: mediator
-
-----------------------------------------------------------------------
-NATURAL INDIRECT EFFECT (NIE)
-----------------------------------------------------------------------
-  Lower Bound: 1.0560
-  Upper Bound: 1.1384
-  Width:       0.0824
-
-----------------------------------------------------------------------
-NATURAL DIRECT EFFECT (NDE)
-----------------------------------------------------------------------
-  Lower Bound: 1.4166
-  Upper Bound: 1.5271
-  Width:       0.1105
-
-----------------------------------------------------------------------
-SENSITIVITY ANALYSIS
-----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          67 (67.0%)
-  Falsified sets:           33 (33.0%)
-
-======================================================================
-Use summary() for detailed diagnostics
-====================================================================== </code></pre>
-</div>
-</div>
-</figure>
-</div>
-</section><section class="level2"><h2 id="example-3-non-differential-misclassification">Example 3: Non-Differential Misclassification<a class="anchor" aria-label="anchor" href="#example-3-non-differential-misclassification"></a>
-</h2>
-<p>As a special case, we can handle non-differential misclassification by setting <code>psi_sn = 1.0</code> and <code>psi_sp = 1.0</code>:</p>
-<div id="tbl-nondiff-misclass" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nondiff-misclass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 6: Computed bounds on NIE and NDE under non-differential exposure misclassification
-</figcaption><div aria-describedby="tbl-nondiff-misclass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Non-differential misclassification: error doesn't depend on Y</span></span>
-<span><span class="va">sens_region_nondiff</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.90</span><span class="op">)</span>,</span>
-<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.90</span><span class="op">)</span>,</span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span>, <span class="co"># No differential sensitivity</span></span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span> <span class="co"># No differential specificity</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bounds_nondiff</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">sim_data</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span><span class="op">)</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region_nondiff</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bounds_nondiff</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-PARTIAL IDENTIFICATION BOUNDS
-======================================================================
-
-Effect Scale: OR
-Misclassified Variable: exposure
-
-----------------------------------------------------------------------
-NATURAL INDIRECT EFFECT (NIE)
-----------------------------------------------------------------------
-  Lower Bound: 1.0171
-  Upper Bound: 1.0249
-  Width:       0.0078
-
-----------------------------------------------------------------------
-NATURAL DIRECT EFFECT (NDE)
-----------------------------------------------------------------------
-  Lower Bound: 1.6260
-  Upper Bound: 1.7925
-  Width:       0.1665
-
-----------------------------------------------------------------------
-SENSITIVITY ANALYSIS
-----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          67 (67.0%)
-  Falsified sets:           33 (33.0%)
-
-======================================================================
-Use summary() for detailed diagnostics
-====================================================================== </code></pre>
-</div>
-</div>
-</figure>
-</div>
-<p>Notice that bounds are typically <strong>tighter</strong> under non-differential misclassification compared to differential misclassification, because we’ve made a stronger assumption.</p>
-</section><section class="level2"><h2 id="understanding-the-output">Understanding the Output<a class="anchor" aria-label="anchor" href="#understanding-the-output"></a>
-</h2>
-<section class="level3"><h3 id="bound-interpretation">Bound Interpretation<a class="anchor" aria-label="anchor" href="#bound-interpretation"></a>
-</h3>
-<p>The bounds tell us:</p>
-<ul>
-<li>
-<strong>NIE bounds</strong>: The range of plausible natural indirect effects (mediated effect)</li>
-<li>
-<strong>NDE bounds</strong>: The range of plausible natural direct effects</li>
-<li>
-<strong>Width</strong>: The amount of uncertainty remaining</li>
-</ul>
-<p><strong>Example interpretation:</strong></p>
-<p>If NIE is bounded in <code>[1.2, 1.8]</code> on the odds ratio scale:</p>
-<ul>
-<li>The true mediated effect is at least 20% increase in odds (OR ≥ 1.2)</li>
-<li>The true mediated effect is at most 80% increase in odds (OR ≤ 1.8)</li>
-<li>We cannot pin down the effect more precisely without stronger assumptions</li>
-</ul></section><section class="level3"><h3 id="compatibility-testing">Compatibility Testing<a class="anchor" aria-label="anchor" href="#compatibility-testing"></a>
-</h3>
-<p>The <code><a href="../reference/check_compatibility.html">check_compatibility()</a></code> function tests whether hypothesized misclassification parameters are <strong>consistent with the observed data</strong> using testable implications.</p>
-<ul>
-<li>
-<strong>Compatible</strong>: The parameters could have generated the observed data</li>
-<li>
-<strong>Falsified</strong>: The parameters are inconsistent with the data (violated testable constraints)</li>
-<li>
-<strong>Not tested</strong> (<code>NA</code>): No violation was found, but some cells have too few rows to be tested</li>
-</ul>
-<p>Confounders are matched on their exact values, and every cell needs at least <code>min_cell_size</code> rows (5 by default). Group a continuous confounder before the analysis, for example into fifths with <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>. Otherwise nearly every row is its own group, <code><a href="../reference/check_compatibility.html">check_compatibility()</a></code> returns <code>NA</code>, and <code><a href="../reference/bound_ne.html">bound_ne()</a></code> returns <code>NA</code> bounds with a warning. See the section on confounders in <code><a href="../reference/bound_ne.html">?bound_ne</a></code>.</p>
-</section><section class="level3"><h3 id="falsification-analysis">Falsification Analysis<a class="anchor" aria-label="anchor" href="#falsification-analysis"></a>
-</h3>
-<p>The sensitivity analysis automatically performs falsification:</p>
-<ul>
-<li>
-<strong>Compatible sets</strong>: Parameter combinations that satisfy all testable implications</li>
-<li>
-<strong>Falsified proportion</strong>: What fraction of the sensitivity region is ruled out</li>
-</ul>
-<p>A high falsification rate (e.g., 95%) means the data strongly constrain plausible scenarios.</p>
-</section></section><section class="level2"><h2 id="advanced-features">Advanced Features<a class="anchor" aria-label="anchor" href="#advanced-features"></a>
-</h2>
-<section class="level3"><h3 id="extracting-results">Extracting Results<a class="anchor" aria-label="anchor" href="#extracting-results"></a>
-</h3>
-<p>You can extract various components from the results using built-in methods:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Convert to data frame for custom analysis</span></span>
-<span><span class="va">bounds_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bounds_df</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Convert to list for programmatic access</span></span>
-<span><span class="va">bounds_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bounds_list</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Access compatible parameter sets directly</span></span>
-<span><span class="va">compatible_sets</span> <span class="op">&lt;-</span> <span class="va">bounds</span><span class="op">@</span><span class="va">compatible_sets</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">compatible_sets</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</div>
-</section><section class="level3"><h3 id="comparing-different-scenarios">Comparing Different Scenarios<a class="anchor" aria-label="anchor" href="#comparing-different-scenarios"></a>
-</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Compare bounds under different sensitivity assumptions</span></span>
-<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_bounds.html">compare_bounds</a></span><span class="op">(</span></span>
-<span>  bounds_list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Differential"</span> <span class="op">=</span> <span class="va">bounds</span>,</span>
-<span>    <span class="st">"Non-differential"</span> <span class="op">=</span> <span class="va">bounds_nondiff</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>                         analysis NIE_lower NIE_upper NDE_lower NDE_upper
-Differential         Differential  1.011616  1.023788  1.172861  1.874433
-Non-differential Non-differential  1.017087  1.024852  1.625963  1.792505
-                 falsified_prop
-Differential               0.22
-Non-differential           0.33</code></pre>
-</div>
-</div>
-</section><section class="level3"><h3 id="falsification-summary">Falsification Summary<a class="anchor" aria-label="anchor" href="#falsification-summary"></a>
-</h3>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Get detailed falsification summary</span></span>
-<span><span class="va">falsif_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/falsification_summary.html">falsification_summary</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">falsif_summary</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-======================================================================
-FALSIFICATION SUMMARY
-======================================================================
-
-Overall Falsification:
-  Total parameter sets evaluated: 100
-  Compatible sets: 78 (78.0%)
-  Falsified sets: 22 (22.0%)
-
-  -&gt; Low falsification: Weak data constraints
-     Most of the sensitivity region remains compatible.
-
-----------------------------------------------------------------------
-Parameter-Specific Falsification:
-----------------------------------------------------------------------
-
- Parameter Mean_Falsification Min_Falsification Max_Falsification
-       sn0              0.220             0.100             0.400
-       sp0              0.220             0.000             1.000
-    psi_sn              0.220             0.000             0.500
-    psi_sp              0.220             0.220             0.220
-
-Most constrained parameters: sn0, sp0
-Least constrained parameters: psi_sn, psi_sp
-
-====================================================================== </code></pre>
-</div>
-<div id="tbl-falsification-summary" class="cell quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-falsification-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 7: Falsification summary for the sensitivity analysis
-</figcaption><div aria-describedby="tbl-falsification-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output-display">
-<div>
-<figure><p><img src="introduction_files/figure-html/tbl-falsification-summary-1.png" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-</figure>
-</div>
-</div>
-</section></section><section class="level2"><h2 id="practical-recommendations">Practical Recommendations<a class="anchor" aria-label="anchor" href="#practical-recommendations"></a>
-</h2>
-<section class="level3"><h3 id="choosing-the-sensitivity-region">Choosing the Sensitivity Region<a class="anchor" aria-label="anchor" href="#choosing-the-sensitivity-region"></a>
-</h3>
-<ol type="1">
-<li>
-<strong>Literature review</strong>: What misclassification rates have been reported in similar studies?</li>
-<li>
-<strong>Pilot studies</strong>: Can you conduct a small validation study?</li>
-<li>
-<strong>Expert judgment</strong>: Consult domain experts on plausible ranges</li>
-<li>
-<strong>Conservative approach</strong>: Use wide ranges initially, then refine based on falsification</li>
-</ol></section><section class="level3"><h3 id="grid-resolution">Grid Resolution<a class="anchor" aria-label="anchor" href="#grid-resolution"></a>
-</h3>
-<ul>
-<li>Start with <code>n_grid = 10</code> for exploration</li>
-<li>Use <code>n_grid = 20-50</code> for publication</li>
-<li>Higher values increase computational time but improve precision</li>
-</ul></section><section class="level3"><h3 id="bootstrap-replications">Bootstrap Replications<a class="anchor" aria-label="anchor" href="#bootstrap-replications"></a>
-</h3>
-<ul>
-<li>Use <code>bootstrap_reps = 1000</code> or more for final results</li>
-<li>Percentile method is fast and simple</li>
-<li>BCa method provides better coverage but is slower</li>
-</ul></section><section class="level3"><h3 id="parallel-processing">Parallel Processing<a class="anchor" aria-label="anchor" href="#parallel-processing"></a>
-</h3>
-<p>For large datasets or fine grids, enable parallelization:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bounds_parallel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">sim_data</span><span class="op">@</span><span class="va">observed</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>,</span>
-<span>  mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span><span class="op">)</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>  parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  n_cores <span class="op">=</span> <span class="fl">4</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-</section></section><section class="level2"><h2 id="interpreting-results">Interpreting Results<a class="anchor" aria-label="anchor" href="#interpreting-results"></a>
-</h2>
-<section class="level3"><h3 id="when-bounds-are-tight">When Bounds are Tight<a class="anchor" aria-label="anchor" href="#when-bounds-are-tight"></a>
-</h3>
-<p>If bounds are narrow (e.g., NIE in [1.3, 1.4]):</p>
-<ul>
-<li>Strong evidence for mediation despite measurement error</li>
-<li>Conclusions are robust to misclassification assumptions</li>
-<li>Sensitivity region may be well-chosen</li>
-</ul></section><section class="level3"><h3 id="when-bounds-are-wide">When Bounds are Wide<a class="anchor" aria-label="anchor" href="#when-bounds-are-wide"></a>
-</h3>
-<p>If bounds are wide (e.g., NIE in [0.8, 2.5]):</p>
-<ul>
-<li>High uncertainty about mediation effects</li>
-<li>Need stronger assumptions or better measurements</li>
-<li>Consider collecting validation data</li>
-</ul></section><section class="level3"><h3 id="when-most-parameters-are-falsified">When Most Parameters Are Falsified<a class="anchor" aria-label="anchor" href="#when-most-parameters-are-falsified"></a>
-</h3>
-<p>If 90%+ of sensitivity region is falsified:</p>
-<ul>
-<li>Data strongly constrain plausible scenarios</li>
-<li>Observed patterns rule out many error mechanisms</li>
-<li>Tighter bounds may be achievable with refined sensitivity region</li>
-</ul></section></section><section class="level2"><h2 id="common-use-cases">Common Use Cases<a class="anchor" aria-label="anchor" href="#common-use-cases"></a>
-</h2>
-<section class="level3"><h3 id="recall-bias-in-epidemiology">1. Recall Bias in Epidemiology<a class="anchor" aria-label="anchor" href="#recall-bias-in-epidemiology"></a>
-</h3>
-<p>When participants with disease may recall exposures differently:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Disease may improve recall of past exposure</span></span>
-<span><span class="va">sens_region_recall</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.60</span>, <span class="fl">0.80</span><span class="op">)</span>, <span class="co"># Lower baseline sensitivity</span></span>
-<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="co"># High specificity</span></span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">2.5</span><span class="op">)</span>, <span class="co"># Cases recall better</span></span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.9</span>, <span class="fl">1.1</span><span class="op">)</span> <span class="co"># Specificity stable</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-</section><section class="level3"><h3 id="social-desirability-bias">2. Social Desirability Bias<a class="anchor" aria-label="anchor" href="#social-desirability-bias"></a>
-</h3>
-<p>When participants may underreport stigmatized behaviors:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Underreporting of risk behaviors</span></span>
-<span><span class="va">sens_region_social</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.70</span><span class="op">)</span>, <span class="co"># Low sensitivity (underreporting)</span></span>
-<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.98</span><span class="op">)</span>, <span class="co"># High specificity</span></span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span>, <span class="co"># Non-differential</span></span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-</section><section class="level3"><h3 id="instrument-quality">3. Instrument Quality<a class="anchor" aria-label="anchor" href="#instrument-quality"></a>
-</h3>
-<p>When measurement instruments have known error rates:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Based on validation study</span></span>
-<span><span class="va">sens_region_validated</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_region.html">sensitivity_region</a></span><span class="op">(</span></span>
-<span>  sn0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.82</span>, <span class="fl">0.88</span><span class="op">)</span>, <span class="co"># Narrow range from validation</span></span>
-<span>  sp0_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.87</span>, <span class="fl">0.93</span><span class="op">)</span>,</span>
-<span>  psi_sn_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.3</span><span class="op">)</span>, <span class="co"># Slight differential</span></span>
-<span>  psi_sp_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">1.0</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-</section></section><section class="level2"><h2 id="computational-performance">Computational Performance<a class="anchor" aria-label="anchor" href="#computational-performance"></a>
-</h2>
-<p>The <code><a href="../reference/bound_ne.html">bound_ne()</a></code> function evaluates many parameter combinations, which can be time-consuming. Here are strategies to optimize performance:</p>
-<section class="level3"><h3 id="grid-resolution-trade-offs">Grid Resolution Trade-offs<a class="anchor" aria-label="anchor" href="#grid-resolution-trade-offs"></a>
-</h3>
-<p>The <code>n_grid</code> parameter controls the number of points evaluated per dimension:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb51"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Quick exploration (625 combinations, ~10-30 seconds)</span></span>
-<span><span class="va">quick_bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span><span class="va">...</span>, n_grid <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Standard analysis (10,000 combinations, 2-5 minutes)</span></span>
-<span><span class="va">standard_bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span><span class="va">...</span>, n_grid <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># High resolution (2.5 million combinations, 30-60 minutes)</span></span>
-<span><span class="va">detailed_bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span><span class="va">...</span>, n_grid <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
-</div>
-<p><strong>Recommendation</strong>: Start with <code>n_grid = 5</code> for exploratory analysis, then increase to <code>n_grid = 10-20</code> for final results.</p>
-</section><section class="level3"><h3 id="parallel-processing-1">Parallel Processing<a class="anchor" aria-label="anchor" href="#parallel-processing-1"></a>
-</h3>
-<p>Enable parallel processing to dramatically reduce computation time:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb52"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Detect available cores</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">parallel</span><span class="op">)</span></span>
-<span><span class="va">n_cores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">detectCores</a></span><span class="op">(</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span> <span class="co"># Leave two cores free</span></span>
-<span></span>
-<span><span class="co"># Enable parallelization</span></span>
-<span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  <span class="va">...</span>,</span>
-<span>  parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  n_cores <span class="op">=</span> <span class="va">n_cores</span> <span class="co"># Use all available cores</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<p><strong>Performance gain</strong>: With 8 cores, expect 5-7x speedup compared to single-core execution.</p>
-</section><section class="level3"><h3 id="grid-search-algorithms">Grid Search Algorithms<a class="anchor" aria-label="anchor" href="#grid-search-algorithms"></a>
-</h3>
-<p>The <code>grid_method</code> parameter controls which algorithm is used to search the parameter space. The default is Latin Hypercube Sampling (LHS), which provides dramatic speedups:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Latin Hypercube Sampling (default) - 99% fewer evaluations</span></span>
-<span><span class="va">bounds_lhs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  <span class="va">...</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"lhs"</span> <span class="co"># Default - fastest for most cases</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Regular exhaustive grid - exact but slow</span></span>
-<span><span class="va">bounds_regular</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  <span class="va">...</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"regular"</span> <span class="co"># 10^4 = 10,000 evaluations</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Auto-select best method based on data characteristics</span></span>
-<span><span class="va">bounds_auto</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  <span class="va">...</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"auto"</span> <span class="co"># Probes parameter space first</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<p><strong>Available methods</strong>:</p>
-<ul>
-<li>
-<code>"lhs"</code> (default): Latin Hypercube Sampling - space-filling design that reduces evaluations by 99% while maintaining broad coverage (McKay et al., 1979)</li>
-<li>
-<code>"auto"</code>: Automatically selects best method based on problem characteristics</li>
-<li>
-<code>"regular"</code>: Exhaustive grid search (use for exact bounds when time permits)</li>
-<li>
-<code>"sobol"</code>: Halton low-discrepancy sequence (not a Sobol’ sequence, despite the name) - similar to LHS</li>
-<li>
-<code>"adaptive"</code>: Two-stage coarse-to-fine refinement</li>
-<li>
-<code>"binary"</code>: Binary search on parameter boundaries (efficient when bounds are monotonic)</li>
-</ul>
-<p><strong>Performance comparison</strong> (n_grid = 10):</p>
-<table class="table caption-top">
-<thead><tr class="header">
-<th>Method</th>
-<th>Evaluations</th>
-<th>Time</th>
-<th>Speedup</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>Regular</td>
-<td>10,000</td>
-<td>45 sec</td>
-<td>1x</td>
-</tr>
-<tr class="even">
-<td>LHS</td>
-<td>100</td>
-<td>0.7 sec</td>
-<td>67x</td>
-</tr>
-<tr class="odd">
-<td>Sobol</td>
-<td>100</td>
-<td>0.7 sec</td>
-<td>64x</td>
-</tr>
-<tr class="even">
-<td>Auto</td>
-<td>100-500</td>
-<td>0.4-2 sec</td>
-<td>25-100x</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Recommendation</strong>: Use the default <code>"lhs"</code> for most analyses. Use <code>"regular"</code> only when exact bounds are required and computational budget allows.</p>
-</section><section class="level3"><h3 id="computational-complexity">Computational Complexity<a class="anchor" aria-label="anchor" href="#computational-complexity"></a>
-</h3>
-<p>Computation time scales as:</p>
-<ul>
-<li>
-<strong>Grid size</strong>: O(n_grid^4) - exponential in grid resolution</li>
-<li>
-<strong>Sample size</strong>: O(n) - linear in data size</li>
-<li>
-<strong>Bootstrap</strong>: O(bootstrap_reps) - linear in number of replicates</li>
-</ul>
-<p><strong>Example timings</strong> (approximate, on modern laptop): - n_grid = 5, no bootstrap: 10-30 seconds - n_grid = 10, no bootstrap: 2-5 minutes - n_grid = 10, parallel (4 cores): 30-60 seconds - n_grid = 50, parallel (8 cores): 10-20 minutes</p>
-</section></section><section class="level2"><h2 id="limitations-and-assumptions">Limitations and Assumptions<a class="anchor" aria-label="anchor" href="#limitations-and-assumptions"></a>
-</h2>
-<p>The methods assume:</p>
-<ol type="1">
-<li>
-<strong>No unmeasured confounding</strong> of A-M, M-Y, and A-Y relationships</li>
-<li>
-<strong>Binary variables</strong>: A, M, and Y are all binary</li>
-<li>
-<strong>Conditional exchangeability</strong>: Standard causal identification assumptions hold</li>
-<li>
-<strong>Monotonicity</strong>: Misclassification probabilities follow specified parametric form</li>
-</ol>
-<p>The bounds are:</p>
-<ul>
-<li>
-<strong>Partial identification</strong>: Not point identification (intervals, not points)</li>
-<li>
-<strong>Sensitive to sensitivity region</strong>: Wide regions → wide bounds</li>
-<li>
-<strong>Computationally intensive</strong>: Grid search over parameter space</li>
-</ul></section><section class="level2"><h2 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
-</h2>
-<p>After completing this introduction:</p>
-<ol type="1">
-<li>
-<strong>Explore your own data</strong>: Apply the methods to your research questions</li>
-<li>
-<strong>Read the methodology vignette</strong>: Understand the theoretical foundations</li>
-<li>
-<strong>Check advanced examples</strong>: See complex scenarios and diagnostics</li>
-<li>
-<strong>Consult the reference manual</strong>: Detailed documentation of all functions</li>
-</ol></section><section class="level2"><h2 id="getting-help">Getting Help<a class="anchor" aria-label="anchor" href="#getting-help"></a>
+<p><code>NA</code> bounds have two very different causes: every parameter set was contradicted by the data, or some cells were too small to test any. See <a href="troubleshooting.html">Troubleshooting</a>.</p>
+</section><section class="level2"><h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <ul>
 <li>
-<strong>Package documentation</strong>: <code><a href="../reference/bound_ne.html">?bound_ne</a></code>, <code><a href="../reference/simulate_dm_data.html">?simulate_dm_data</a></code>, etc.</li>
+<a href="gesthtn-bounds.html">Worked example: a misclassified mediator</a>, gestational hypertension on birth certificates</li>
 <li>
-<strong>GitHub issues</strong>: Report bugs at <a href="https://github.com/data-wise/medrobust/issues" class="external-link uri">https://github.com/data-wise/medrobust/issues</a>
-</li>
+<a href="nhanes_pa-bounds.html">Worked example: a misclassified exposure</a>, self-reported physical inactivity</li>
+<li><a href="sensitivity-region.html">Choose a sensitivity region and report the result</a></li>
 <li>
-<strong>Vignettes</strong>: Browse other vignettes for specific topics</li>
-</ul></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
-</h2>
-<p>Tofighi, D. (2025). Partial identification bounds for causal mediation effects under differential misclassification. <em>Manuscript in preparation</em>.</p>
-<p>VanderWeele, T. J. (2015). <em>Explanation in Causal Inference: Methods for Mediation and Interaction</em>. Oxford University Press.</p>
-<p>McKay, M. D., Beckman, R. J., &amp; Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. <em>Technometrics</em>, 21(2), 239-245.</p>
-<p>Sobol’, I. M. (1967). On the distribution of points in a cube and the approximate evaluation of integrals. <em>USSR Computational Mathematics and Mathematical Physics</em>, 7(4), 86-112.</p>
-</section><section class="level2"><h2 id="session-information">Session Information<a class="anchor" aria-label="anchor" href="#session-information"></a>
-</h2>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb54"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.2 (2026-10-29)
-Platform: x86_64-pc-linux-gnu
-Running under: Ubuntu 26.04.1 LTS
-
-Matrix products: default
-BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
-LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
-
-locale:
- [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8
- [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8
- [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C
-[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C
-
-time zone: UTC
-tzcode source: system (glibc)
-
-attached base packages:
-[1] parallel  stats     graphics  grDevices utils     datasets  methods
-[8] base
-
-other attached packages:
-[1] medrobust_0.4.4
-
-loaded via a namespace (and not attached):
- [1] vctrs_0.7.4        cli_3.6.6          knitr_1.53         rlang_1.3.0
- [5] xfun_0.64          otel_0.3.0         generics_0.1.4     S7_1.0.1
- [9] jsonlite_2.1.0     labeling_0.4.3     glue_1.8.1         htmltools_0.5.9
-[13] gridExtra_2.3.1    scales_1.4.0       rmarkdown_2.33     grid_4.6.2
-[17] evaluate_1.0.5     tibble_3.3.1       fastmap_1.2.0      yaml_2.3.12
-[21] lifecycle_1.0.5    compiler_4.6.2     dplyr_1.2.1        RColorBrewer_1.1-3
-[25] pkgconfig_2.0.3    farver_2.1.2       digest_0.6.39      R6_2.6.1
-[29] tidyselect_1.2.1   pillar_1.11.1      magrittr_2.0.5     withr_3.0.3
-[33] tools_4.6.2        gtable_0.3.6       ggplot2_4.0.5     </code></pre>
-</div>
-</div>
-</section><script id="quarto-html-after-body" type="application/javascript">
+<a href="identification-math.html">Method and identification mathematics</a>, the model and its assumptions</li>
+<li>
+<a href="refcard.html">Reference card</a>, the calls and checks on one page</li>
+</ul></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -1819,11 +548,11 @@ loaded via a namespace (and not attached):
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer>

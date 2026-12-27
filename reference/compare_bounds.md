@@ -23,7 +23,8 @@ compare_bounds(bounds_list, labels = NULL)
 
 ## Value
 
-A data frame comparing the bounds, and optionally a plot.
+A data frame with one row per analysis: its label, the bounds of both
+effects with their widths, and the falsified proportion.
 
 ## Examples
 
@@ -103,7 +104,7 @@ bounds1 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.15 seconds
+#> Time elapsed: 2.33 seconds
 #> Compatible parameter sets: 84 / 100 (84.0%)
 #> 
 #> NIE Bounds (OR scale): [1.156, 1.295]
@@ -172,7 +173,7 @@ bounds2 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.11 seconds
+#> Time elapsed: 2.23 seconds
 #> Compatible parameter sets: 77 / 100 (77.0%)
 #> 
 #> NIE Bounds (OR scale): [1.143, 1.315]
@@ -181,14 +182,14 @@ bounds2 <- do.call(bound_ne, c(args0, list(sensitivity_region = list(
 #> 
 
 comparison <- compare_bounds(
-  list(conservative = bounds1, liberal = bounds2)
+  list(narrow_region = bounds1, wide_region = bounds2)
 )
 print(comparison)
-#>                  analysis NIE_lower NIE_upper NDE_lower NDE_upper
-#> conservative conservative  1.155871  1.294767  2.288433  2.563423
-#> liberal           liberal  1.143389  1.315085  2.253076  2.591408
-#>              falsified_prop
-#> conservative           0.16
-#> liberal                0.23
+#>                    analysis NIE_lower NIE_upper NDE_lower NDE_upper
+#> narrow_region narrow_region  1.155871  1.294767  2.288433  2.563423
+#> wide_region     wide_region  1.143389  1.315085  2.253076  2.591408
+#>               falsified_prop
+#> narrow_region           0.16
+#> wide_region             0.23
 # }
 ```

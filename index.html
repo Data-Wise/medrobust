@@ -23,7 +23,7 @@
 <meta property="og:description" content="Tools for conducting sensitivity analysis for causal mediation effects when the exposure or mediator is measured with differential misclassification. Provides partial identification bounds and data-driven falsification.
 ">
 <meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@dtofighi">
 <meta name="twitter:site" content="@dtofighi">
 </head>
@@ -35,8 +35,12 @@
 
     <a class="navbar-brand me-2" href="index.html">medrobust</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
+    <div class="medrobust-switch" role="group" aria-label="Documentation version">
+  <a href="https://data-wise.github.io/medrobust/" aria-label="Release documentation">Release</a>
+  <a href="https://data-wise.github.io/medrobust/dev/" aria-label="Development documentation">Dev</a>
+</div>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -50,27 +54,31 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-start">
 <li><a class="dropdown-item" href="articles/introduction.html">Getting started</a></li>
     <li><a class="dropdown-item" href="index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="articles/troubleshooting.html">Troubleshooting</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bounds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bounds</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bounds">
-<li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+<li><a class="dropdown-item" href="articles/sensitivity-region.html">Choose a region and report</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="articles/gesthtn-bounds.html">Mediator: gestational hypertension</a></li>
     <li><a class="dropdown-item" href="articles/nhanes_pa-bounds.html">Exposure: physical inactivity (NHANES)</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Test data</h6></li>
-    <li><a class="dropdown-item" href="articles/heals-synthetic-data.html">Synthetic HEALS data</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
+<li><a class="dropdown-item" href="articles/refcard.html">Reference card</a></li>
+    <li><a class="dropdown-item" href="reference/index.html">All functions</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
-<li><a class="dropdown-item" href="articles/identification-math.html">Identification mathematics</a></li>
-    <li><a class="dropdown-item" href="articles/methodology.html">Methodology</a></li>
-    <li><a class="dropdown-item" href="articles/grid-search-algorithms.html">Grid search algorithms</a></li>
-    <li><a class="dropdown-item" href="articles/s7-documentation.html">S7 class design</a></li>
+<li><a class="dropdown-item" href="articles/identification-math.html">Method and identification</a></li>
+    <li><a class="dropdown-item" href="articles/grid-search-algorithms.html">Grid search</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -184,42 +192,34 @@
 </tr>
 </tbody>
 </table>
-<p>See <a href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md" class="external-link">Ecosystem Coordination</a> for version compatibility and development guidelines.</p>
+<p>See the <a href="https://data-wise.github.io/mediationverse/articles/ecosystem.html" class="external-link">ecosystem overview</a> for how the packages fit together.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="section level3">
-<h3 id="development-version-from-github">Development version from GitHub<a class="anchor" aria-label="anchor" href="#development-version-from-github"></a>
+<h3 id="released-version">Released version<a class="anchor" aria-label="anchor" href="#released-version"></a>
 </h3>
+<p>From r-universe, with binaries for Windows, macOS, and Linux (no compiler needed):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install devtools if needed</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://devtools.r-lib.org/" class="external-link">"devtools"</a></span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"devtools"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Install medrobust</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"data-wise/medrobust"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="from-r-universe-pre-built-binaries">From r-universe (pre-built binaries)<a class="anchor" aria-label="anchor" href="#from-r-universe-pre-built-binaries"></a>
-</h3>
-<p>No compiler needed — binaries for Windows, macOS, and Linux:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"medrobust"</span>,</span>
 <span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://data-wise.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="from-cran-coming-soon">From CRAN (coming soon)<a class="anchor" aria-label="anchor" href="#from-cran-coming-soon"></a>
+<h3 id="development-version">Development version<a class="anchor" aria-label="anchor" href="#development-version"></a>
 </h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"medrobust"</span><span class="op">)</span></span></code></pre></div>
+<p>From the <code>dev</code> branch on GitHub, documented at <a href="https://data-wise.github.io/medrobust/dev/" class="uri">https://data-wise.github.io/medrobust/dev/</a>:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"data-wise/medrobust@dev"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/data-wise/medrobust" class="external-link">medrobust</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Simulate data with a known mediator-misclassification mechanism</span></span>
@@ -278,6 +278,10 @@
 </tr></thead>
 <tbody>
 <tr>
+<td><code><a href="reference/sensitivity_region.html">sensitivity_region()</a></code></td>
+<td>Define the plausible range of the misclassification parameters</td>
+</tr>
+<tr>
 <td><code><a href="reference/bound_ne.html">bound_ne()</a></code></td>
 <td>Compute partial identification bounds for NDE and NIE</td>
 </tr>
@@ -311,7 +315,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/power_analysis.html">power_analysis()</a></code></td>
-<td>Estimate sample size for target bound precision</td>
+<td>Simulate the width of the bounds at several sample sizes</td>
 </tr>
 </tbody>
 </table>
@@ -359,7 +363,7 @@ Use summary() for detailed diagnostics
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
 <p>Detailed documentation and tutorials are available:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># View main function documentation</span></span>
 <span><span class="op">?</span><span class="va">bound_ne</span></span>
 <span></span>
@@ -368,8 +372,10 @@ Use summary() for detailed diagnostics
 <p>Long-form articles are published on the <a href="https://data-wise.github.io/medrobust/articles/">package website</a> (they are not installed as vignettes):</p>
 <ul>
 <li><a href="https://data-wise.github.io/medrobust/articles/introduction.html">Getting Started with medrobust</a></li>
-<li><a href="https://data-wise.github.io/medrobust/articles/methodology.html">Methodology: Partial Identification Under Differential Misclassification</a></li>
-<li><a href="https://data-wise.github.io/medrobust/articles/identification-math.html">Identification Mathematics</a></li>
+<li><a href="https://data-wise.github.io/medrobust/articles/sensitivity-region.html">Choose a Sensitivity Region and Report the Result</a></li>
+<li><a href="https://data-wise.github.io/medrobust/articles/troubleshooting.html">Troubleshooting: No Bounds, NA and Warnings</a></li>
+<li><a href="https://data-wise.github.io/medrobust/articles/refcard.html">Reference Card</a></li>
+<li><a href="https://data-wise.github.io/medrobust/articles/identification-math.html">Method and Identification Mathematics</a></li>
 <li><a href="https://data-wise.github.io/medrobust/articles/gesthtn-bounds.html">Worked example: misclassified mediator (gestational hypertension)</a></li>
 <li><a href="https://data-wise.github.io/medrobust/articles/nhanes_pa-bounds.html">Worked example: misclassified exposure (physical inactivity)</a></li>
 </ul>
@@ -377,18 +383,17 @@ Use summary() for detailed diagnostics
 <div class="section level2">
 <h2 id="methodological-background">Methodological Background<a class="anchor" aria-label="anchor" href="#methodological-background"></a>
 </h2>
-<p>This package implements methods from:</p>
-<blockquote>
-<p>Tofighi, D. (2025). “Partial Identification of Causal Mediation Effects Under Differential Misclassification.” <em>Biostatistics</em>, XX(X), XXX-XXX.</p>
-</blockquote>
 <p>The package handles two scenarios:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Mediator Misclassification</strong> (Section 4): When M is measured with error as M*, and error depends on Y</li>
-<li>
-<strong>Exposure Misclassification</strong> (Section 5): When A is measured with error as A*, and error depends on Y</li>
+<p><strong>Mediator misclassification</strong>: M is measured with error as M*, and the error depends on Y. The method is described in:</p>
+<blockquote>
+<p>Tofighi, D. (2026). A Semiparametric Bounding Framework for Causal Mediation Effects Under Differential Misclassification of the Mediator. Manuscript in preparation.</p>
+</blockquote>
+</li>
+<li><p><strong>Exposure misclassification</strong>: A is measured with error as A*, and the error depends on Y. The derivation is in the article <a href="https://data-wise.github.io/medrobust/articles/identification-math.html">Method and Identification Mathematics</a>.</p></li>
 </ol>
-<p>Both scenarios use testable implications to falsify incompatible misclassification parameters and derive sharp identification bounds for natural effects.</p>
+<p>In both, testable implications rule out misclassification parameters that the data contradict. The bounds are the lowest and highest effects over the remaining values that were evaluated.</p>
 </div>
 <div class="section level2">
 <h2 id="use-cases">Use Cases<a class="anchor" aria-label="anchor" href="#use-cases"></a>
@@ -418,28 +423,25 @@ Use summary() for detailed diagnostics
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>If you use this package, please cite both the software and the paper:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Please cite the package, and for bounds with a misclassified mediator also the manuscript:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"medrobust"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="va">@Article</span>{<span class="ot">tofighi2025medrobust</span>,</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="dt">title</span> = {Partial Identification of Causal Mediation Effects Under</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>           Differential Misclassification},</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="dt">journal</span> = {Biostatistics},</span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="dt">year</span> = {2025},</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  <span class="dt">volume</span> = {XX},</span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="dt">pages</span> = {XXX--XXX},</span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  <span class="dt">doi</span> = {10.1093/biostatistics/xxxxx},</span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>}</span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">medrobust2025</span>,</span>
-<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>  <span class="dt">title</span> = {medrobust: Robust Causal Mediation Analysis Under</span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>           Differential Misclassification},</span>
-<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
-<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>  <span class="dt">year</span> = {2025},</span>
-<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.4.4},</span>
-<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>  <span class="dt">url</span> = {https://github.com/data-wise/medrobust},</span>
-<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">medrobust</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="dt">title</span> = {medrobust: Robust Causal Mediation Analysis Under</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>           Differential Misclassification},</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="dt">note</span> = {R package version 0.5.0},</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="dt">url</span> = {https://github.com/data-wise/medrobust},</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>}</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="va">@Unpublished</span>{<span class="ot">tofighi_bounding</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="dt">title</span> = {A Semiparametric Bounding Framework for Causal Mediation Effects</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>           Under Differential Misclassification of the Mediator},</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  <span class="dt">author</span> = {Davood Tofighi},</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  <span class="dt">year</span> = {2026},</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  <span class="dt">note</span> = {Manuscript in preparation},</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="getting-help">Getting Help<a class="anchor" aria-label="anchor" href="#getting-help"></a>
@@ -449,24 +451,19 @@ Use summary() for detailed diagnostics
 <strong>Bug reports and feature requests</strong>: <a href="https://github.com/data-wise/medrobust/issues" class="external-link">GitHub Issues</a>
 </li>
 <li>
-<strong>Questions</strong>: Email <a href="mailto:dtofighi@gmail.com" class="email">dtofighi@gmail.com</a> or use <a href="https://stackoverflow.com/" class="external-link">Stack Overflow</a> with tags <code>[r]</code> and <code>[medrobust]</code>
+<strong>Questions</strong>: Email <a href="mailto:dtofighi@gmail.com" class="email">dtofighi@gmail.com</a> or use <a href="https://stackoverflow.com/questions/tagged/r" class="external-link">Stack Overflow</a> with the tag <code>[r]</code>
 </li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
 </h2>
-<p>Contributions are welcome! Please see <a href="CONTRIBUTING.html">CONTRIBUTING.md</a> for guidelines.</p>
+<p>Contributions are welcome! Please see the <a href="https://data-wise.github.io/mediationverse/articles/contributing.html" class="external-link">contributing guide</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p>This package is licensed under the MIT License. See <a href="LICENSE">LICENSE</a> for details.</p>
-</div>
-<div class="section level2">
-<h2 id="acknowledgments">Acknowledgments<a class="anchor" aria-label="anchor" href="#acknowledgments"></a>
-</h2>
-<p>Development of this package was supported by [funding sources to be added].</p>
+<p>This package is licensed under the MIT License. See the <a href="https://data-wise.github.io/medrobust/LICENSE-text.html">license text</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="package">
@@ -492,8 +489,6 @@ Use summary() for detailed diagnostics
 <li><a href="https://github.com/data-wise/medrobust/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/data-wise/medrobust/issues" class="external-link">Report a bug</a></li>
 <li><a href="https://data-wise.r-universe.dev/medrobust" class="external-link">r-universe (binaries)</a></li>
-<li><a href="https://github.com/data-wise/medrobust" class="external-link">Source Code</a></li>
-<li><a href="https://github.com/data-wise/medrobust/issues" class="external-link">Report Issues</a></li>
 <li><a href="https://github.com/data-wise/medrobust/issues/new" class="external-link">Request Feature</a></li>
 </ul>
 </div>
@@ -527,11 +522,11 @@ Use summary() for detailed diagnostics
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer>
