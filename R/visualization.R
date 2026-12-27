@@ -29,13 +29,13 @@
 #' The plot shows how the lower and upper bounds vary as a function
 #' of one sensitivity parameter. At each value, the band runs from the lowest to
 #' the highest effect among the compatible sets, over all values of the other
-#' parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
-#' \code{\link{bound_ne}} use each value only once, so neighboring values are
+#' parameters. The sample of the default search and the searches
+#' \code{"lhs"} and \code{"sobol"} of \code{\link{bound_ne}} use each value only once, so neighboring values are
 #' grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
 #' The band covers only the points evaluated, so the full bounds at a value can be
 #' wider. Use \code{grid_method = "regular"} for a band at exact values.
 #'
-#' With \code{grid_method = "edges"} the band shows the sample of the region, and
+#' With the default search, \code{grid_method = "edges"}, the band shows the sample of the region, and
 #' long-dashed lines show the bounds, which are wider.
 #'
 #' @examples
@@ -140,13 +140,17 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
   }
 
   # The band: the lowest and highest effect in each group of compatible sets
-  compat_data <- compat_data[!is.na(compat_data$NIE) & !is.na(compat_data$NDE), ]
-  if (nrow(compat_data) == 0) {
-    stop("No compatible parameter sets with both effects. Cannot create sensitivity plot.")
+  wanted <- if (effect == "both") c("NIE", "NDE") else effect
+  defined <- vapply(wanted, function(e) any(!is.na(compat_data[[e]])), logical(1))
+  if (!any(defined)) {
+    stop("The effect is not defined for any compatible parameter set. Cannot create sensitivity plot.")
   }
+  compat_data <- compat_data[rowSums(!is.na(compat_data[wanted])) > 0, ]
   x <- compat_data[[param]]
   group <- .band_groups(x)
-  by_group <- function(v, f) as.numeric(tapply(v, group, f))
+  by_group <- function(v, f) {
+    as.numeric(tapply(v, group, function(u) if (all(is.na(u))) NA else f(u, na.rm = TRUE)))
+  }
   plot_data <- data.frame(
     param_value = by_group(x, min),
     nie_lower = by_group(compat_data$NIE, min),
@@ -176,7 +180,18 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
     caption <- paste(c(
       caption, "Long-dashed lines: the bounds over the whole region, from the search of its edges."
     ), collapse = "\n")
+    limits <- .edge_values(extremes)
+    limits <- limits[sub("_.*", "", names(limits)) %in% wanted[defined]]
+    limits <- limits[is.infinite(limits)]
+    if (length(limits) > 0) {
+      caption <- paste0(caption, "\nNot drawn, because infinite: ",
+                        paste(sub("_", " ", names(limits)), collapse = ", "), " bound.")
+    }
   }
+  if (!all(defined)) {
+    caption <- paste(c(caption, paste0("The ", wanted[!defined], " is not defined.")), collapse = "\n")
+  }
+  if (effect == "both" && !all(defined)) effect <- wanted[defined]
 
   # Create parameter label
   param_label <- switch(param,

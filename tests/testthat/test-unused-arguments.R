@@ -25,6 +25,9 @@ test_that("bound_ne() warns about arguments without effect", {
 test_that("bound_ne() announces the number of parameter sets it evaluates", {
   out <- capture.output(b <- unused_fit(verbose = TRUE))
   expect_equal(b@n_evaluated, 100)
+  expect_match(out, "Parameter sets to sample besides the search: 100 *$", all = FALSE)
+  out <- capture.output(b <- unused_fit(verbose = TRUE, grid_method = "lhs"))
+  expect_equal(b@n_evaluated, 100)
   expect_match(out, "Parameter sets to evaluate: 100 *$", all = FALSE)
   expect_no_match(out, "10000")
 })

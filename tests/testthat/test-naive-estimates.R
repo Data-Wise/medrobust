@@ -24,6 +24,7 @@ naive_bounds <- function(effect_scale = "OR") {
       psi_sp_range = c(0.8, 1.2)
     ),
     n_grid = 10,
+    grid_method = "lhs",                           # "edges" adds lines at the bounds
     effect_scale = effect_scale,
     bootstrap = FALSE,
     verbose = FALSE

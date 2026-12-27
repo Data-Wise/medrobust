@@ -417,3 +417,46 @@ test_that("sensitivity_plot() shows the bounds next to the band of the sample", 
   expect_s3_class(as.list(b)$extremes, "data.frame")
   expect_output(summary(b), "Lower Limits Set by the Data")
 })
+
+test_that("bound_ne() and power_analysis() use this search by default", {
+  expect_identical(eval(formals(bound_ne)$grid_method)[1], "edges")
+
+  # The bounds of a sampling search would change with n_grid
+  power <- function(n_grid) {
+    suppressWarnings(power_analysis(
+      true_params = list(beta_AM = 0.5, theta_AY = 0.3, theta_MY = 0.8),
+      dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1),
+      misclass_type = "exposure", sample_sizes = 500, n_sim = 3, n_grid = n_grid,
+      sensitivity_region = region_of(c(0.8, 0.95), c(0.8, 0.95), c(1, 2)), parallel = FALSE, verbose = FALSE
+    ))@power_curve
+  }
+  expect_identical(power(10), power(20))
+})
+
+test_that("one undefined effect does not spoil the other", {
+  d <- rows_of(array(c(60, 50, 40, 50, 20, 0, 30, 0), c(2, 2, 2)))
+  region <- region_of(c(0.6, 0.95), c(0.6, 0.95))
+  for (method in c("percentile", "bca")) {
+    b <- fit_edges(d, region = region, confounders = NULL, bootstrap = TRUE, bootstrap_reps = 100,
+                   bootstrap_method = method)
+    r <- b@bootstrap_results
+    expect_equal(c(r@nde_lower_ci, r@nde_upper_ci), rep(0, 4))
+    expect_true(all(is.na(c(r@nie_lower_ci, r@nie_upper_ci))))
+    expect_identical(r@n_failed, 0L)
+  }
+
+  draw <- function(effect) sensitivity_plot(b, "psi_sn", effect = effect, show_naive = FALSE)
+  expect_no_warning(ggplot2::ggplot_build(draw("NDE")))
+  expect_no_warning(p <- draw("both"))
+  expect_match(p$labels$caption, "The NIE is not defined")
+  expect_error(draw("NIE"), "not defined")
+})
+
+test_that("sensitivity_plot() names the infinite bounds that it cannot draw", {
+  d <- rows_of(one_group(rbind(c(0.55, 0.60), c(0.40, 0.35))))
+  b <- fit_edges(d, region = region_of(c(0.5, 0.95), c(0.5, 0.95), c(0.5, 2), c(0.5, 2)), confounders = NULL)
+  caption <- function(effect) sensitivity_plot(b, "psi_sn", effect = effect)$labels$caption
+  expect_match(caption("NDE"), "Not drawn, because infinite: NDE upper bound")
+  expect_no_match(caption("NDE"), "NIE")
+  expect_match(caption("both"), "NIE upper, NDE upper bound")
+})

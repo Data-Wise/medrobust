@@ -51,7 +51,7 @@ lossy <- function(...) {
   bound_ne(d, "A", "M_star", "Y", "C1", "mediator",
            list(sn0_range = c(0.6, 0.99), sp0_range = c(0.6, 0.99),
                 psi_sn_range = c(0.5, 2), psi_sp_range = c(0.5, 2)),
-           n_grid = 10, verbose = FALSE, ...)
+           n_grid = 10, grid_method = "lhs", verbose = FALSE, ...)
 }
 
 test_that("bound_ci() returns and warns about the resamples it could not use", {

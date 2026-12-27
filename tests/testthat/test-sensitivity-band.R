@@ -1,5 +1,5 @@
 # The band of sensitivity_plot() (#67): with a search that uses each parameter
-# value once ("lhs", the default, and "sobol"), neighboring values are grouped,
+# value once ("lhs" and "sobol"), neighboring values are grouped,
 # so that the band has a width.
 
 band_bounds <- function(method, n_grid = 10) {
@@ -88,7 +88,7 @@ test_that(".band_groups() groups only values that are not repeated", {
 test_that("a plot without any effect stops with a clear message", {
   b <- band_bounds("lhs")
   sets <- b@compatible_sets
-  sets$NDE <- NA_real_
+  sets$NIE <- sets$NDE <- NA_real_
   b@compatible_sets <- sets
-  expect_error(sensitivity_plot(b), "No compatible parameter sets with both effects")
+  expect_error(sensitivity_plot(b), "not defined for any compatible parameter set")
 })

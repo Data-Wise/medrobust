@@ -2,7 +2,7 @@
 title: "Getting Started with medrobust"
 author: "Davood Tofighi, Ph.D."
 date: "2026-12-26"
-description: "From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result."
+description: "From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, see what gives them, and read the result."
 format:
   html:
     toc: true
@@ -120,48 +120,33 @@ bounds <- bound_ne(
 bounds
 ```
 
-`bound_ne()` tried `r bounds@n_evaluated` combinations of the four parameters. It dropped those that
-the data contradict (here `r bounds@n_evaluated - bounds@n_compatible`) and computed both effects for the rest. The bounds are
-the lowest and highest effects found, by default as odds ratios.
+The bounds are the lowest and highest effects over all parameter sets in the region that fit the data, by
+default as odds ratios. `bound_ne()` looks for them on the edges of the region and where the data begin to
+contradict it, because the extremes are usually there.
 
-## 4. Check the search
+The counts at the end describe something else: an even sample of `r bounds@n_evaluated` parameter sets, which shows how
+much of the region the data contradict. Here they contradict `r bounds@n_evaluated - bounds@n_compatible` of them.
 
-The search samples the region, so it can only report bounds that are too narrow, never too
-wide. The default search does not visit the edges, where the extremes often are. Run a second
-search that does, and use the wider limits:
+## 4. See what gives the bounds
 
 ```{r}
-#| label: second-search
-edges <- bound_ne(
-  data = study,
-  exposure = "A_star", mediator = "M", outcome = "Y", confounders = "age5",
-  misclassified_variable = "exposure",
-  sensitivity_region = region,
-  grid_method = "regular", n_grid = 10,
-  ci_method = "analytic",
-  verbose = FALSE
-)
-
-limits <- function(fit) {
-  c(NDE_lower = fit@NDE_lower, NDE_upper = fit@NDE_upper,
-    NIE_lower = fit@NIE_lower, NIE_upper = fit@NIE_upper)
-}
-both <- rbind(default = limits(bounds), regular = limits(edges))
-wider <- c(apply(both[, c(1, 3)], 2, min), apply(both[, c(2, 4)], 2, max))[colnames(both)]
-round(rbind(both, wider = wider), 3)
+#| label: extremes
+bounds@extremes[c("bound", "sn0", "sp0", "psi_sn", "NIE", "NDE")]
 ```
 
-The warning is about the confidence intervals; section 5 comes back to it.
+Each row is the parameter set behind one bound. All of them are at an end of a range, so a wider region
+would give wider bounds. Ask whether these values are believable: the bounds are only as good as the
+region.
 
-If the two searches differ enough to change your conclusion, increase `n_grid` in both. The
-[grid search article](grid-search-algorithms.html) explains the methods.
+The search is numerical and very accurate in our tests, but it is not a proof. The
+[search article](grid-search-algorithms.html) explains it.
 
 ## 5. Read the result
 
 ```{r}
 #| label: fig-bounds
 #| fig-cap: "Bounds on the natural effects, as odds ratios"
-#| fig-alt: "Bounds plot on the odds ratio scale. The direct effect bar runs from 1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1."
+#| fig-alt: "Bounds plot on the odds ratio scale. The direct effect bar runs from 1.23 to 1.98 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1."
 #| fig-width: 7
 #| fig-height: 3.5
 plot(bounds)
@@ -177,16 +162,11 @@ what that means:
 ```{r}
 #| label: truth
 truth <- sim@true_effects
-ends <- c("ci_lower", "ci_upper")
-interval <- rbind(
-  NDE = range(bounds@analytic_ci$NDE[ends], edges@analytic_ci$NDE[ends]),
-  NIE = range(bounds@analytic_ci$NIE[ends], edges@analytic_ci$NIE[ends])
-)
-colnames(interval) <- ends
+interval <- rbind(NDE = bounds@analytic_ci$NDE, NIE = bounds@analytic_ci$NIE)
 data.frame(
   true = c(truth$NDE, truth$NIE),
-  bound_lower = wider[c("NDE_lower", "NIE_lower")],
-  bound_upper = wider[c("NDE_upper", "NIE_upper")],
+  bound_lower = interval[, "lower"],
+  bound_upper = interval[, "upper"],
   ci_lower = interval[, "ci_lower"],
   ci_upper = interval[, "ci_upper"],
   row.names = c("NDE", "NIE")
@@ -194,25 +174,24 @@ data.frame(
 ```
 
 The true NIE, `r round(truth$NIE, 3)`, lies just outside its bounds. Nothing is wrong: the bounds move from
-sample to sample. The 95% Imbens--Manski interval (`ci_lower`, `ci_upper`; the outer ends of the
-two searches) adds this sampling error, and it covers the true value. So use the interval, not the bounds alone, before you say
+sample to sample. The 95% Imbens--Manski interval (`ci_lower`, `ci_upper`) adds this sampling error, and it covers the true value. So use the interval, not the bounds alone, before you say
 that an effect exists. It rests on 200 resamples of the data. `bound_ne()` warns when more than 10% could
-not be used: the more are lost, the less reliable the interval. Here the loss is modest
-(`r edges@analytic_ci$NDE[["n_used_upper"]]` of 200 were used at the upper limit of the NDE in the second search).
+not be used: the more are lost, the less reliable the interval. Here
+all `r bounds@analytic_ci$NDE[["n_used_upper"]]` were used.
 
 The next plot shows how the bounds depend on one parameter:
 
 ```{r}
 #| label: fig-sensitivity
 #| fig-cap: "Bounds along the differential sensitivity parameter"
-#| fig-alt: "Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1."
+#| fig-alt: "Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1. Long-dashed lines mark the bounds over the whole region, wider than the bands: 1.23 and 1.98, and 1.19 and 1.28."
 #| fig-width: 7
 #| fig-height: 4.5
 sensitivity_plot(bounds, param = "psi_sn")
 ```
 
-Each step shows the lowest and highest effect among parameter sets with similar `psi_sn`. Solid
-lines are the naive estimates.
+Each step shows the lowest and highest effect among sampled parameter sets with similar `psi_sn`. The
+long-dashed lines are the bounds over the whole region, and the solid lines the naive estimates.
 
 ## 6. Report it
 
@@ -221,8 +200,8 @@ For this example:
 > We assessed how differential misclassification of the self-reported exposure could affect the
 > results. We allowed sensitivity of 0.75 to 0.95 and specificity of 0.85 to 0.95 among people without the
 > outcome, and odds of correctly reporting an exposure up to twice as high among people with it.
-> Over this region the direct effect ranged from an odds ratio of `r sprintf("%.2f", wider["NDE_lower"])` to `r sprintf("%.2f", wider["NDE_upper"])` (95% Imbens--Manski
-> interval `r sprintf("%.2f", interval["NDE", "ci_lower"])` to `r sprintf("%.2f", interval["NDE", "ci_upper"])`) and the indirect effect from `r sprintf("%.2f", wider["NIE_lower"])` to `r sprintf("%.2f", wider["NIE_upper"])` (`r sprintf("%.2f", interval["NIE", "ci_lower"])` to `r sprintf("%.2f", interval["NIE", "ci_upper"])`).
+> Over this region the direct effect ranged from an odds ratio of `r sprintf("%.2f", bounds@NDE_lower)` to `r sprintf("%.2f", bounds@NDE_upper)` (95% Imbens--Manski
+> interval `r sprintf("%.2f", interval["NDE", "ci_lower"])` to `r sprintf("%.2f", interval["NDE", "ci_upper"])`) and the indirect effect from `r sprintf("%.2f", bounds@NIE_lower)` to `r sprintf("%.2f", bounds@NIE_upper)` (`r sprintf("%.2f", interval["NIE", "ci_lower"])` to `r sprintf("%.2f", interval["NIE", "ci_upper"])`).
 
 The statement holds only if the true error lies in the region and there is no unmeasured
 confounding; `?bound_ne` lists all the assumptions.

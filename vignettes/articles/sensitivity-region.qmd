@@ -129,10 +129,9 @@ the results for more than one region.
 1. Which variable is misclassified, and why the error may depend on the outcome.
 2. The region, with a source or reason for each range.
 3. How continuous confounders were grouped, and the smallest cell.
-4. The search: `grid_method`, `n_grid`, the number of parameter sets evaluated, and the second search
-   that covers the edges.
+4. The search, if it is not the default, and the parameter sets behind the bounds (`@extremes`).
 5. The share of parameter sets the data contradicted, and which values remained.
-6. The naive estimates, the bounds, and the Imbens--Manski intervals (the outer ends of both searches), with the number of resamples
+6. The naive estimates, the bounds, and the Imbens--Manski intervals, with the number of resamples
    used if some were lost.
 7. The remaining assumptions: no unmeasured confounding, no confounder of mediator and outcome that
    the exposure affects, no other misclassified variable, and errors that depend only on the true

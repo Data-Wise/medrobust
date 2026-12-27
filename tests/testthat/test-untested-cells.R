@@ -201,7 +201,8 @@ test_that("the bootstrap is skipped when nothing was tested, and passes the limi
   })
   suppressWarnings(original(
     d[1:300, ], "A", "M_star", "Y", "C1", "mediator", region, n_grid = 10, verbose = FALSE,
-    min_cell_size = 7, bootstrap = TRUE, bootstrap_reps = 3, bootstrap_method = "bca"
+    min_cell_size = 7, bootstrap = TRUE, bootstrap_reps = 3, bootstrap_method = "bca",
+    grid_method = "lhs"                            # "edges" does not call bound_ne() again
   ))
   expect_identical(length(limits), 3L + 1L + 200L)
   expect_true(all(limits == 7L))

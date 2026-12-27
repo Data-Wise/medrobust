@@ -49,7 +49,8 @@ odds ratio scale. Default is "NIE".}
 \item{n_sim}{Integer. Number of simulation replicates per sample size.
 Default is 100.}
 
-\item{n_grid}{Integer. Grid resolution for bound_ne. Default is 30.}
+\item{n_grid}{Integer. Passed to \code{\link{bound_ne}}, which uses its default search,
+so it does not affect the bounds. Default is 30.}
 
 \item{confounders}{Integer. Number of confounders. Default is 1.}
 
@@ -69,7 +70,8 @@ An S7 object of class \code{power_analysis_result} containing:
     and, over the usable samples, \code{excludes_null}, the share whose bounds do not
     contain 1; \code{coverage}, the share whose bounds contain the true effect;
     \code{mean_width}, \code{median_width} and \code{sd_width}; and
-    \code{mean_lower} and \code{mean_upper}}
+    \code{mean_lower} and \code{mean_upper}. If a sample has an infinite bound, the means
+    that use it are infinite and \code{sd_width} is \code{NA}; use the median width}
   \item{true_effect}{True effect value}
   \item{target_width}{Target bound width (if specified)}
   \item{recommended_n_width}{Smallest sample size whose median width meets the target}
@@ -87,8 +89,8 @@ when the true effect is 1. Do not choose a sample size from it.
 }
 \examples{
 \donttest{
-# Exposure misclassification with moderate effects. Very few samples and a coarse
-# search, to run quickly; use n_sim = 100 or more and a larger n_grid.
+# Exposure misclassification with moderate effects. Very few samples,
+# to run quickly; use n_sim = 100 or more.
 result <- power_analysis(
   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),

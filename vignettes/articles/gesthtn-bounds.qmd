@@ -82,34 +82,22 @@ b <- bound_ne(
 )
 ```
 
-The default search does not visit the edges of the region, so we add one that does and keep the wider
-limits:
-
 ```{r}
-#| label: edges
-#| warning: false
-edges <- bound_ne(
-  data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
-  confounders = "C1", misclassified_variable = "mediator",
-  sensitivity_region = region, grid_method = "regular", n_grid = 10,
-  ci_method = "analytic", verbose = FALSE
-)
-
-result <- data.frame(
+#| label: table
+data.frame(
   naive = c(b@naive_estimates$nde, b@naive_estimates$nie),
-  lower = c(min(b@NDE_lower, edges@NDE_lower), min(b@NIE_lower, edges@NIE_lower)),
-  upper = c(max(b@NDE_upper, edges@NDE_upper), max(b@NIE_upper, edges@NIE_upper)),
+  lower = c(b@NDE_lower, b@NIE_lower),
+  upper = c(b@NDE_upper, b@NIE_upper),
   row.names = c("NDE", "NIE")
-)
-round(result, 2)
+) |> round(2)
 ```
 
 The naive column ignores the misclassification. All values are odds ratios.
 
 ```{r}
 #| label: fig-bounds
-#| fig-cap: "Bounds from the default search, with the naive estimates (diamonds)"
-#| fig-alt: "Bounds plot on the odds ratio scale. The direct effect bar runs from 0.96 to 1.29, across 1, with the naive estimate, 1.24, near its upper end. The indirect effect bar runs from 1.04 to 1.39, above 1, with the naive estimate, 1.04, near its lower end."
+#| fig-cap: "Bounds, with the naive estimates (diamonds)"
+#| fig-alt: "Bounds plot on the odds ratio scale. The direct effect bar runs from 0.85 to 1.29, across 1, with the naive estimate, 1.24, near its upper end. The indirect effect bar runs from 1.03 to 1.58, above 1, with the naive estimate, 1.04, near its lower end."
 #| fig-width: 7
 #| fig-height: 3.5
 plot(b)
@@ -119,35 +107,39 @@ plot(b)
 
 ```{r}
 #| label: falsified
-round(b@falsified_proportion, 2)                 # share of parameter sets contradicted
-round(range(b@compatible_sets$sp0), 3)           # specificity that remains
+b@data_limits
+round(b@falsified_proportion, 2)  # share of an even sample of the region
 ```
 
-Only specificity above about `r sprintf("%.2f", min(b@compatible_sets$sp0))` fits these data: with a lower one, false positives alone would exceed
-the recorded cases. This check makes no allowance for sampling error, so take the limit as
-approximate.
+`b@data_limits` shows the lowest sensitivity and specificity that fit these data, at each outcome, and the group that
+sets each limit. Specificity must be at least `r sprintf("%.3f", b@data_limits$lower_limit[3])`, because among younger mothers with earlier births and a term
+birth only `r sprintf("%.1f", 100 * (1 - b@data_limits$lower_limit[3]))`% have the diagnosis on record, and false positives alone cannot exceed that. This check makes no
+allowance for sampling error, so take the limit as approximate.
+
+### What gives the bounds
+
+```{r}
+#| label: extremes
+b@extremes[c("bound", "sn0", "sp0", "psi_sn", "NDE", "NIE")]
+```
+
+The lowest direct effect and the highest indirect effect come from the same parameter set: the lowest
+sensitivity in the region, no dependence on the outcome, and the lowest specificity that the data allow.
 
 ### The confidence intervals
 
 ```{r}
 #| label: intervals
-parts <- c("ci_lower", "ci_upper", "n_used_lower", "n_used_upper")
-intervals <- rbind(
-  NDE_default = b@analytic_ci$NDE[parts], NDE_edges = edges@analytic_ci$NDE[parts],
-  NIE_default = b@analytic_ci$NIE[parts], NIE_edges = edges@analytic_ci$NIE[parts]
-)
-round(intervals, 2)
+round(rbind(NDE = b@analytic_ci$NDE, NIE = b@analytic_ci$NIE), 2)
 ```
 
-Many of the 200 resamples were lost at two of the four limits, in the second search most of them, because
-they contradict the parameter set of that bound. These intervals are therefore unreliable, and probably
-too narrow. All of them include 1.
+All `r b@analytic_ci$NDE[["n_used_lower"]]` resamples were used at every limit. Both intervals include 1.
 
 ## Reading the result
 
 **Misclassification alone could account for the direct effect, but not for the indirect effect.** Within
-this region the direct effect can be as low as `r sprintf("%.2f", result["NDE", "lower"])`, below 1. The indirect effect stays above 1, and it could
-be much larger than the naive `r sprintf("%.2f", result["NIE", "naive"])`: up to `r sprintf("%.2f", result["NIE", "upper"])`. If most cases are missing from the certificates, a
+this region the direct effect can be as low as `r sprintf("%.2f", b@NDE_lower)`, below 1. The indirect effect stays above 1, and it could
+be much larger than the naive `r sprintf("%.2f", b@naive_estimates$nie)`: up to `r sprintf("%.2f", b@NIE_upper)`. If most cases are missing from the certificates, a
 larger part of the association with age may go through hypertension.
 
 **These data do not establish either effect.** Sampling error comes on top, and the intervals include 1.
@@ -167,7 +159,7 @@ narrower <- function(psi_sn_range) {
       sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
       psi_sn_range = psi_sn_range, psi_sp_range = c(1, 1)
     ),
-    grid_method = "regular", n_grid = 10, verbose = FALSE
+    verbose = FALSE
   )
   c(NDE_lower = fit@NDE_lower, NDE_upper = fit@NDE_upper,
     NIE_lower = fit@NIE_lower, NIE_upper = fit@NIE_upper)

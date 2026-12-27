@@ -112,7 +112,7 @@ navbar:
       menu:
       - text: "Method and identification"
         href: articles/identification-math.html
-      - text: "Grid search"
+      - text: "How the bounds are searched"
         href: articles/grid-search-algorithms.html
     project:
       text: Project

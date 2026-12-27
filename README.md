@@ -110,7 +110,6 @@ bounds <- bound_ne(
   confounders = "C1",
   misclassified_variable = "mediator",
   sensitivity_region = sens_region,
-  n_grid = 10,
   ci_method = "analytic",
   ci_n_boot = 50   # fast demo; the default (200) gives more stable CI endpoints
 )
@@ -154,22 +153,24 @@ Misclassified Variable: mediator
 ----------------------------------------------------------------------
 NATURAL INDIRECT EFFECT (NIE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.1483
-  Upper Bound: 1.4575
-  Width:       0.3092
+  Lower Bound: 1.1316
+  Upper Bound: 1.6310
+  Width:       0.4993
 
 ----------------------------------------------------------------------
 NATURAL DIRECT EFFECT (NDE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.2709
-  Upper Bound: 1.6130
-  Width:       0.3421
+  Lower Bound: 1.1357
+  Upper Bound: 1.6369
+  Width:       0.5011
 
 ----------------------------------------------------------------------
 SENSITIVITY ANALYSIS
 ----------------------------------------------------------------------
-  Parameter sets evaluated: 100
-  Compatible sets:          100 (100.0%)
+  The bounds come from a search of the edges. The counts describe a separate
+  even sample of the region.
+  Parameter sets sampled:   2500
+  Compatible sets:          2500 (100.0%)
   Falsified sets:           0 (0.0%)
 
 ======================================================================
@@ -181,8 +182,10 @@ and `bounds@analytic_ci$NDE` gives the raw bound with its Imbens–Manski
 confidence interval:
 
 ```
-     lower      upper   se_lower   se_upper   ci_lower   ci_upper
-1.27088581 1.61302492 0.08751905 0.10507136 1.12692987 1.78585183
+       lower        upper     se_lower     se_upper     ci_lower     ci_upper
+  1.13572351   1.63685853   0.07211406   0.09023612   1.01710652   1.78528365
+n_used_lower n_used_upper
+ 50.00000000  50.00000000
 ```
 
 ## Documentation

@@ -55,13 +55,13 @@ as a function of sensitivity parameters.
 The plot shows how the lower and upper bounds vary as a function
 of one sensitivity parameter. At each value, the band runs from the lowest to
 the highest effect among the compatible sets, over all values of the other
-parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
-\code{\link{bound_ne}} use each value only once, so neighboring values are
+parameters. The sample of the default search and the searches
+\code{"lhs"} and \code{"sobol"} of \code{\link{bound_ne}} use each value only once, so neighboring values are
 grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
 The band covers only the points evaluated, so the full bounds at a value can be
 wider. Use \code{grid_method = "regular"} for a band at exact values.
 
-With \code{grid_method = "edges"} the band shows the sample of the region, and
+With the default search, \code{grid_method = "edges"}, the band shows the sample of the region, and
 long-dashed lines show the bounds, which are wider.
 }
 \examples{
