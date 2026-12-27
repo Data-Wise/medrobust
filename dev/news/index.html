@@ -73,7 +73,16 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="medrobust-development-version">medrobust (development version)<a class="anchor" aria-label="anchor" href="#medrobust-development-version"></a></h2>
-</div>
+<ul><li>
+<strong>A search that reaches the edges (<a href="https://github.com/data-wise/medrobust/issues/82" class="external-link">#82</a>).</strong> <code>bound_ne(grid_method = "edges")</code> works out which parameter sets the data allow and looks for the extremes there, on the edges of the sensitivity region and at the limits set by the data. The other searches do not reach these, so their bounds can be much too narrow. For <code>gesthtn</code> and the region of its article, the indirect effect (odds ratio) is [1.03, 1.58] instead of [1.04, 1.39] with the default search. We recommend <code>"edges"</code>; the default is still <code>"lhs"</code> in this version.
+<ul><li>The result has two new properties: <code>@extremes</code>, the parameter set behind each bound, and <code>@data_limits</code>, the lowest sensitivity and specificity that the data allow.</li>
+<li>A bound that is truly 0 or infinite is reported as such.</li>
+<li>
+<code><a href="../reference/bound_ci.html">bound_ci()</a></code> repeats a short search in each resample, so few or no resamples are lost at a limit set by the data. The bootstrap resamples the cell counts and takes seconds.</li>
+</ul></li>
+<li>
+<strong>BCa intervals.</strong> They no longer stop with an error when all or none of the bootstrap estimates are below the bound.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="medrobust-050-2026-12-26">medrobust 0.5.0 (2026-12-26)<a class="anchor" aria-label="anchor" href="#medrobust-050-2026-12-26"></a></h2>
 <div class="section level3">

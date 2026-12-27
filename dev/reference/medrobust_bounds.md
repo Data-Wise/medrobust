@@ -88,6 +88,17 @@ and indirect effects under differential misclassification.
 
   Smallest number of rows for a cell to be tested
 
+- extremes:
+
+  For `grid_method = "edges"`, a data frame with the parameter set
+  behind each bound; otherwise `NULL`. See
+  [`bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
+
+- data_limits:
+
+  For `grid_method = "edges"`, a data frame with the lower limits that
+  the data set for sensitivity and specificity; otherwise `NULL`
+
 ## Value
 
 An S7 object of class `medrobust_bounds` containing the partial

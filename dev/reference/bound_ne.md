@@ -31,7 +31,7 @@ bound_ne(
   verbose = TRUE,
   stratify_by = NULL,
   use_adaptive_grid = TRUE,
-  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary"),
+  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary", "edges"),
   min_cell_size = 5
 )
 ```
@@ -80,7 +80,9 @@ bound_ne(
   Integer from 10 to 200. Sets how many parameter sets are evaluated:
   `ceiling(n_grid^2)` in all for `grid_method = "lhs"` (the default) and
   `"sobol"`, and `n_grid` values per parameter, so `n_grid^4` sets, for
-  `"regular"`. See `grid_method` for the others. Default is 50.
+  `"regular"`. For `"edges"` it does not affect the bounds: it sets the
+  size of the sample that shows how much of the region the data
+  contradict. See `grid_method` for the others. Default is 50.
 
 - effect_scale:
 
@@ -157,15 +159,18 @@ bound_ne(
 - grid_method:
 
   Character string specifying which points of the sensitivity region are
-  evaluated. The bounds are the minimum and maximum over the compatible
-  points evaluated, so they are an inner approximation of the identified
-  set: a method that evaluates fewer points, or no corners, tends to
-  report narrower bounds. Every method except `"binary"` tends to report
-  wider bounds as `n_grid` grows. Before reporting, compare the default
-  with a search that covers the edges, such as `"regular"` with
-  `n_grid = 10`, and report the wider limits. That `"lhs"` gives the
-  same bounds at a larger `n_grid` does not show that they are wide
-  enough.
+  evaluated. The lowest and highest effects usually lie on an edge of
+  the region, or where the data begin to contradict it. Only `"edges"`
+  searches there, and we recommend it. The other methods report the
+  minimum and maximum over the compatible points they evaluate, which
+  can be much too narrow. Every one of them except `"binary"` tends to
+  report wider bounds as `n_grid` grows, but that `"lhs"` gives the same
+  bounds at a larger `n_grid` does not show that they are wide enough.
+
+  - `"edges"`: works out which parameter sets the data allow, evaluates
+    8,625 fixed points of that part of the region, many of them on or
+    near its edges, and improves the best ones with an optimizer.
+    Deterministic. See the section on this search.
 
   - `"lhs"` (default): Latin hypercube sample of `ceiling(n_grid^2)`
     points (McKay et al., 1979; 2,500 at the default `n_grid = 50`),
@@ -276,9 +281,11 @@ for example `bounds@NIE_lower`:
 - reason:
 
   `NULL`, or why there are no bounds: `"insufficient_stratum_support"`
-  (some cells have too few rows, so nothing was tested) or
+  (some cells have too few rows, so nothing was tested),
   `"infeasible_no_compatible_sets"` (every parameter set evaluated was
-  falsified)
+  falsified; with `"edges"`, no set in the region fits the observed
+  proportions) or `"no_defined_effect"` (only with `"edges"`: the
+  effects are not defined at any set that fits)
 
 - call:
 
@@ -295,6 +302,19 @@ for example `bounds@NIE_lower`:
 - min_cell_size:
 
   The limit used for the size of a cell
+
+- extremes:
+
+  For `grid_method = "edges"`, a data frame with one row per bound: the
+  parameter set that attains it, both effects there, its position
+  between the lowest (0) and highest (1) value allowed, and whether the
+  bound is `infinite`. Otherwise `NULL`
+
+- data_limits:
+
+  For `grid_method = "edges"`, a data frame with the lowest sensitivity
+  and specificity that the data allow at each outcome, and the cell that
+  sets each limit. Otherwise `NULL`
 
 ## Details
 
@@ -360,6 +380,35 @@ confounders:
 - only one of exposure and mediator is misclassified, its error depends
   on its true value and the outcome alone, and its sensitivity and
   specificity lie in `sensitivity_region`.
+
+## The search of the edges
+
+Among the cells with outcome `y`, let `q` be the share recorded as 1.
+The data allow a parameter set exactly when the specificity at `y` is at
+least 1 minus the smallest share, and the sensitivity at least the
+largest. `grid_method = "edges"` uses these limits, which are in
+`bounds@data_limits`.
+
+- The search is numerical. It is not a proof that no lower or higher
+  effect exists.
+
+- A bound of 0 or `Inf` on the OR or RR scale is the true limit: a mean
+  outcome reaches 0 or 1 there. Either the region is too wide for the
+  data to bound the effect on that side, which happens above all without
+  confounders, or an exposure group has no events.
+
+- The limits are the smallest and largest of several shares that vary by
+  chance. With many groups or few rows the bounds are therefore too
+  narrow on average, and the region can be reported as falsified
+  although it contains the truth.
+
+- `compatible_sets`, `evaluated_sets`, `n_compatible`, `n_evaluated` and
+  `falsified_proportion` describe a separate Latin hypercube sample of
+  `ceiling(n_grid^2)` points of the region, not the search. There can be
+  bounds although no point of the sample is compatible.
+
+- Points where sensitivity and specificity add up to 1.01 or less are
+  left out, as by the other methods, with a warning.
 
 ## Confounders
 
@@ -502,7 +551,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.37 seconds
+#> Time elapsed: 3.28 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

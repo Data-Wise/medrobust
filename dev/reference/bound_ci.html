@@ -160,7 +160,7 @@ an error.</p></dd>
     <p>Endpoint standard errors are obtained by re-evaluating the effect at the fixed
 minimizing/maximizing sensitivity parameter on resampled data (one evaluation per
 resample, with no grid search), which is far cheaper than a full bootstrap of the
-whole grid.</p>
+whole grid. Fits with <code>grid_method = "edges"</code> differ; see below.</p>
     </div>
     <div class="section level2">
     <h2 id="resamples-that-cannot-be-used">Resamples that cannot be used<a class="anchor" aria-label="anchor" href="#resamples-that-cannot-be-used"></a></h2>
@@ -174,6 +174,18 @@ often lie at the edge of the compatible region. The elements <code>n_used_lower<
 10% are lost at any endpoint, <code>bound_ci()</code> warns: the interval may then be too
 narrow and can change with the seed. A larger <code>n_boot</code> makes it more stable but
 does not remove the first problem.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="fits-that-searched-the-edges">Fits that searched the edges<a class="anchor" aria-label="anchor" href="#fits-that-searched-the-edges"></a></h2>
+
+
+<p>For a fit with <code>grid_method = "edges"</code> the search is repeated in each resample, in a
+short form. A bound at a limit set by the data then moves with the data, and a resample is
+lost only when no parameter set in the region fits it, or a cell has too few rows. A bound
+of 0 or <code>Inf</code> that is marked as infinite has no standard error: the interval ends
+there, and the other end uses the one-sided critical value. The interval does not correct
+for the bounds being too narrow on average with many groups or few rows
+(see <code><a href="bound_ne.html">bound_ne</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

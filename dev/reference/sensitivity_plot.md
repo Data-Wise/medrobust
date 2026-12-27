@@ -82,6 +82,9 @@ groups) and the band is drawn in steps; the caption says so. The band
 covers only the points evaluated, so the full bounds at a value can be
 wider. Use `grid_method = "regular"` for a band at exact values.
 
+With `grid_method = "edges"` the band shows the sample of the region,
+and long-dashed lines show the bounds, which are wider.
+
 ## Examples
 
 ``` r
@@ -162,7 +165,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.31 seconds
+#> Time elapsed: 3.21 seconds
 #> Compatible parameter sets: 100 / 100 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.148, 1.457]

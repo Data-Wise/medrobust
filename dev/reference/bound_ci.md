@@ -78,7 +78,8 @@ and the element `NIE_reason` or `NDE_reason` says why.
 Endpoint standard errors are obtained by re-evaluating the effect at the
 fixed minimizing/maximizing sensitivity parameter on resampled data (one
 evaluation per resample, with no grid search), which is far cheaper than
-a full bootstrap of the whole grid.
+a full bootstrap of the whole grid. Fits with `grid_method = "edges"`
+differ; see below.
 
 ## Resamples that cannot be used
 
@@ -92,6 +93,18 @@ give the number used. If more than 10% are lost at any endpoint,
 `bound_ci()` warns: the interval may then be too narrow and can change
 with the seed. A larger `n_boot` makes it more stable but does not
 remove the first problem.
+
+## Fits that searched the edges
+
+For a fit with `grid_method = "edges"` the search is repeated in each
+resample, in a short form. A bound at a limit set by the data then moves
+with the data, and a resample is lost only when no parameter set in the
+region fits it, or a cell has too few rows. A bound of 0 or `Inf` that
+is marked as infinite has no standard error: the interval ends there,
+and the other end uses the one-sided critical value. The interval does
+not correct for the bounds being too narrow on average with many groups
+or few rows (see
+[`bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)).
 
 ## References
 
