@@ -506,7 +506,7 @@ bounds <- bound_ne(
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 0.24 seconds
+#> Time elapsed: 0.19 seconds
 #> Compatible parameter sets: 2500 / 2500 (100.0%)
 #> 
 #> NIE Bounds (OR scale): [1.132, 1.631]
