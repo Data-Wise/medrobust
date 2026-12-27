@@ -55,26 +55,28 @@ See the [ecosystem overview](https://data-wise.github.io/mediationverse/articles
 
 ## Installation
 
-### Released version
-
-From r-universe, with binaries for Windows, macOS, and Linux (no compiler needed):
-
 ```r
 install.packages(
   "medrobust",
-  repos = c("https://data-wise.r-universe.dev", "https://cloud.r-project.org")
+  repos = c(
+    "https://data-wise.r-universe.dev",
+    "https://cloud.r-project.org"
+  )
 )
 ```
 
-### Development version
+This installs the latest release from the [Data-Wise r-universe](https://data-wise.r-universe.dev/medrobust), which has
+binaries for recent R versions on many systems; elsewhere R builds the package from source.
 
-From the `dev` branch on GitHub, documented at
-<https://data-wise.github.io/medrobust/dev/>:
+For the `dev` branch, with changes since that release, use [pak](https://pak.r-lib.org):
 
 ```r
-# install.packages("pak")
-pak::pak("data-wise/medrobust@dev")
+pak::pak("Data-Wise/medrobust@dev")
 ```
+
+For a fixed [release](https://github.com/Data-Wise/medrobust/releases), for example for a paper, put its tag after the `@`.
+
+The `dev` branch is documented at <https://data-wise.github.io/medrobust/dev/>.
 
 ## Quick Start
 
