@@ -23,6 +23,8 @@
 
 * **BCa intervals.** They no longer stop with an error when all or none of the bootstrap estimates are
   below the bound.
+* **One undefined effect.** When only one of the two effects can be computed, the bootstrap and `sensitivity_plot()` still
+  give the other.
 
 # medrobust 0.5.0 (2026-12-26)
 

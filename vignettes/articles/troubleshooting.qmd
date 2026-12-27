@@ -28,13 +28,14 @@ library(medrobust)
 |---|---|---|
 | `NA` bounds, reason `insufficient_stratum_support` | Some cells have too few rows. **Nothing was tested.** | [Nothing was tested](#nothing-was-tested) |
 | `NA` bounds, reason `infeasible_no_compatible_sets` | The data contradict every parameter set in the region. | [Everything is falsified](#everything-is-falsified) |
+| `NA` bounds, reason `no_defined_effect` | The effect cannot be computed, for example without events. | [The effect is not defined](#not-defined) |
 | `check_compatibility()` returns `NA` | No tested cell contradicts the values, but some were too small to test. | [NA from check_compatibility](#na-from-check_compatibility) |
 | "Many resamples could not be used" | The confidence intervals rest on few resamples. | [Lost resamples](#lost-resamples) |
 | A bound is 0 or `Inf` | The region is too wide, or a group has no events. | [A bound of 0 or Inf](#infinite) |
 | Bounds are wider than in an older analysis | The old default search missed the extremes. | [Older analyses](#the-bounds-move) |
 | Bounds exclude 1, the interval includes it | The bounds ignore sampling error. | [Getting started](introduction.html#read-the-result) |
 
-Both kinds of `NA` bounds look the same in a table and mean opposite things. The reason tells them
+The `NA` bounds look the same in a table and mean very different things. The reason tells them
 apart:
 
 ```{r}
@@ -201,6 +202,13 @@ If most were lost, do not interpret the interval: it is probably too narrow, and
 seed. More resamples (`ci_n_boot`) make it steadier but do not remove the problem. Report the bounds,
 the numbers used, and that sampling error could not be assessed well. The
 [physical inactivity example](nhanes_pa-bounds.html) is such a case.
+
+## The effect is not defined {#not-defined}
+
+An odds ratio or risk ratio compares two mean outcomes. If both are 0, for example because nobody in an exposure group
+has the event, there is no ratio. The reason is then `no_defined_effect`. This says nothing about your region, so do not
+change it. Often only one of the two effects is missing, and the other is reported as usual. The risk difference
+(`effect_scale = "RD"`) is defined in these cases.
 
 ## A bound of 0 or `Inf` {#infinite}
 

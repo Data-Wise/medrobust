@@ -52,8 +52,7 @@ Printing does not show the intervals. They are here:
 t(sapply(fit@analytic_ci[c("NDE", "NIE")], function(x) unlist(x[c("ci_lower", "ci_upper")])))
 ```
 
-This is one search. Before you report, run a second one: see
-[Before you report](#before-you-report).
+For what to check next, see [Before you report](#before-you-report).
 
 ## Data
 

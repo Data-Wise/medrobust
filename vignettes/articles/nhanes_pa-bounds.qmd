@@ -137,7 +137,7 @@ estimate of `r sprintf("%.2f", naive$nde)`: here ignoring the misclassification 
 
 **As the dependence grows, the direct effect becomes uncertain.** Its lower limit falls from
 `r sprintf("%.2f", bounds$NDE_lower[1])` to `r sprintf("%.2f", bounds$NDE_lower[2])` when the odds of reporting inactivity correctly may be twice as high in people with
-the disease, and to `r sprintf("%.2f", bounds$NDE_lower[3])` when they may be three times as high. At that point a higher rate of reported
+the disease, and to `r sprintf("%.2f", bounds$NDE_lower[3])` when they may be three times as high. So even at twice the odds, a higher rate of reported
 inactivity among people with heart disease could be a matter of reporting alone.
 
 **If people with the disease report inactivity less accurately**, the direct effect could also be larger

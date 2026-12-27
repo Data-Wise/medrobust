@@ -140,16 +140,22 @@ compute_bootstrap_ci <- function(data,
   # Convert to matrix
   boot_matrix <- do.call(rbind, boot_results)
 
-  # Remove failed iterations
-  complete_rows <- complete.cases(boot_matrix)
+  # Remove failed iterations. One effect can be undefined while the other is not.
+  usable <- cbind(NIE = complete.cases(boot_matrix[, 1:2]), NDE = complete.cases(boot_matrix[, 3:4]))
+  complete_rows <- rowSums(usable) > 0
   n_failed <- sum(!complete_rows)
+  undefined <- sum(complete_rows) - colSums(usable)
+  for (effect in names(undefined)[undefined > 0]) {
+    warning("The ", effect, " is undefined in ", undefined[[effect]], " bootstrap iterations. ",
+            "Its interval uses the others.")
+  }
 
   if (n_failed > 0) {
     warning(n_failed, " bootstrap iterations failed and were removed")
     boot_matrix <- boot_matrix[complete_rows, , drop = FALSE]
   }
 
-  if (nrow(boot_matrix) < 100) {
+  if (min(colSums(usable)) < 100) {
     warning("Fewer than 100 successful bootstrap iterations. ",
             "Results may be unreliable.")
   }
@@ -327,8 +333,9 @@ compute_bca_ci <- function(boot_estimates,
   # z0 = Phi^{-1}(proportion of bootstrap estimates < theta_hat)
   z0 <- sapply(1:4, function(j) {
     prop_less <- mean(boot_estimates[, j] < theta_hat[j], na.rm = TRUE)
+    if (is.na(prop_less)) return(NA_real_)       # this effect is undefined
     # At 0 or 1 the correction would be infinite, and the percentiles below NaN
-    least <- 0.5 / nrow(boot_estimates)
+    least <- 0.5 / sum(!is.na(boot_estimates[, j]))
     qnorm(min(max(prop_less, least), 1 - least))
   })
 

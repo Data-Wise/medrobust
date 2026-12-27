@@ -84,7 +84,7 @@ which is computationally intensive for large datasets.}
 
 \item{parallel}{Logical. Whether to use parallel processing. It applies to
 \code{grid_method = "regular"} and to the bootstrap with 100 or more replicates.
-Default is FALSE.}
+The default search does not need it and ignores it. Default is FALSE.}
 
 \item{n_cores}{Integer. Number of cores for parallel processing. If NULL, uses
 detectCores() - 1. Default is NULL.}

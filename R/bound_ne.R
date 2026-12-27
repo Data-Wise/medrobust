@@ -42,7 +42,7 @@
 #'   which is computationally intensive for large datasets.
 #' @param parallel Logical. Whether to use parallel processing. It applies to
 #'   \code{grid_method = "regular"} and to the bootstrap with 100 or more replicates.
-#'   Default is FALSE.
+#'   The default search does not need it and ignores it. Default is FALSE.
 #' @param n_cores Integer. Number of cores for parallel processing. If NULL, uses
 #'   detectCores() - 1. Default is NULL.
 #' @param cache,cache_dir Not implemented. They have no effect; setting either gives a
@@ -370,9 +370,10 @@ bound_ne <- function(data,
     # The other searches choose their number of sets as they go
     searched <- if (grid_method == "adaptive" && !use_adaptive_grid) "regular" else grid_method
     n_sets <- switch(searched, lhs = , sobol = , edges = ceiling(n_grid^2), regular = n_grid^4)
+    label <- if (searched == "edges") "Parameter sets to sample besides the search:" else "Parameter sets to evaluate:"
     cat("Search method:", grid_method, "\n")
     if (!is.null(n_sets)) {
-      cat("Parameter sets to evaluate:", format(n_sets, scientific = FALSE), "\n")
+      cat(label, format(n_sets, scientific = FALSE), "\n")
     }
     cat("\n")
   }
