@@ -44,7 +44,7 @@ as a function of sensitivity parameters."><meta property="og:image" content="htt
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -152,12 +152,12 @@ ggplot2 layers to the result.</p></dd>
     <p>The plot shows how the lower and upper bounds vary as a function
 of one sensitivity parameter. At each value, the band runs from the lowest to
 the highest effect among the compatible sets, over all values of the other
-parameters. The searches <code>"lhs"</code> (the default) and <code>"sobol"</code> of
-<code><a href="bound_ne.html">bound_ne</a></code> use each value only once, so neighboring values are
+parameters. The sample of the default search and the searches
+<code>"lhs"</code> and <code>"sobol"</code> of <code><a href="bound_ne.html">bound_ne</a></code> use each value only once, so neighboring values are
 grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
 The band covers only the points evaluated, so the full bounds at a value can be
 wider. Use <code>grid_method = "regular"</code> for a band at exact values.</p>
-<p>With <code>grid_method = "edges"</code> the band shows the sample of the region, and
+<p>With the default search, <code>grid_method = "edges"</code>, the band shows the sample of the region, and
 long-dashed lines show the bounds, which are wider.</p>
     </div>
 
@@ -185,66 +185,18 @@ long-dashed lines show the bounds, which are wider.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for mediator misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: edges </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to sample besides the search: 100 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Using advanced grid search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> === Latin Hypercube Sampling ===</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Samples: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |====                                                                  |   5%
-  |                                                                            
-  |=======                                                               |  10%
-  |                                                                            
-  |==========                                                            |  15%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |=====================                                                 |  30%
-  |                                                                            
-  |========================                                              |  35%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |==============================================                        |  65%
-  |                                                                            
-  |=================================================                     |  70%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |============================================================          |  85%
-  |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
-  |==================================================================    |  95%
-  |                                                                            
-  |======================================================================| 100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible: 100/100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.21 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.24 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [1.271, 1.613]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.132, 1.631]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [1.136, 1.637]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>

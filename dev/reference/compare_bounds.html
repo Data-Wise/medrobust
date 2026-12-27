@@ -44,7 +44,7 @@ sensitivity regions, different datasets, different assumptions)."><meta property
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -125,66 +125,18 @@ If NULL, uses names from bounds_list.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for mediator misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: edges </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to sample besides the search: 100 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Using advanced grid search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> === Latin Hypercube Sampling ===</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Samples: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |====                                                                  |   5%
-  |                                                                            
-  |=======                                                               |  10%
-  |                                                                            
-  |==========                                                            |  15%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |=====================                                                 |  30%
-  |                                                                            
-  |========================                                              |  35%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |==============================================                        |  65%
-  |                                                                            
-  |=================================================                     |  70%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |============================================================          |  85%
-  |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
-  |==================================================================    |  95%
-  |                                                                            
-  |======================================================================| 100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible: 84/100 (84.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 2.86 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.18 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 84 / 100 (84.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.156, 1.295]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [2.288, 2.563]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.136, 1.416]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [2.092, 2.608]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">bounds2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">bound_ne</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args0</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sensitivity_region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
@@ -194,66 +146,18 @@ If NULL, uses names from bounds_list.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for mediator misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: edges </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to sample besides the search: 100 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Using advanced grid search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> === Latin Hypercube Sampling ===</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Samples: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |====                                                                  |   5%
-  |                                                                            
-  |=======                                                               |  10%
-  |                                                                            
-  |==========                                                            |  15%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |=====================                                                 |  30%
-  |                                                                            
-  |========================                                              |  35%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |==============================================                        |  65%
-  |                                                                            
-  |=================================================                     |  70%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |============================================================          |  85%
-  |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
-  |==================================================================    |  95%
-  |                                                                            
-  |======================================================================| 100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible: 77/100 (77.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 2.76 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.18 seconds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 77 / 100 (77.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.143, 1.315]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [2.253, 2.591]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.126, 1.485]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [1.995, 2.631]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
@@ -262,8 +166,8 @@ If NULL, uses names from bounds_list.</p></dd>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    analysis NIE_lower NIE_upper NDE_lower NDE_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> narrow_region narrow_region  1.155871  1.294767  2.288433  2.563423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wide_region     wide_region  1.143389  1.315085  2.253076  2.591408</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> narrow_region narrow_region  1.136047   1.41640  2.091915  2.608155</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wide_region     wide_region  1.126076   1.48531  1.994862  2.631250</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               falsified_prop</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> narrow_region           0.16</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> wide_region             0.23</span>

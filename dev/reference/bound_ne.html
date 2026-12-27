@@ -46,7 +46,7 @@ to differential misclassification. The method does not require validation data."
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -107,7 +107,7 @@ to differential misclassification. The method does not require validation data.<
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  stratify_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  use_adaptive_grid <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lhs"</span>, <span class="st">"auto"</span>, <span class="st">"regular"</span>, <span class="st">"adaptive"</span>, <span class="st">"sobol"</span>, <span class="st">"binary"</span>, <span class="st">"edges"</span><span class="op">)</span>,</span>
+<span>  grid_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edges"</span>, <span class="st">"lhs"</span>, <span class="st">"auto"</span>, <span class="st">"regular"</span>, <span class="st">"adaptive"</span>, <span class="st">"sobol"</span>, <span class="st">"binary"</span><span class="op">)</span>,</span>
 <span>  min_cell_size <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -153,11 +153,11 @@ differential specificity.</p></dd>
 
 
 <dt id="arg-n-grid">n_grid<a class="anchor" aria-label="anchor" href="#arg-n-grid"></a></dt>
-<dd><p>Integer from 10 to 200. Sets how many parameter sets are evaluated:
-<code>ceiling(n_grid^2)</code> in all for <code>grid_method = "lhs"</code> (the default) and
-<code>"sobol"</code>, and <code>n_grid</code> values per parameter, so <code>n_grid^4</code> sets, for
-<code>"regular"</code>. For <code>"edges"</code> it does not affect the bounds: it sets the size of
-the sample that shows how much of the region the data contradict. See
+<dd><p>Integer from 10 to 200. With the default search, <code>"edges"</code>, it does not
+affect the bounds: it sets the size, <code>ceiling(n_grid^2)</code>, of the sample that shows how
+much of the region the data contradict. For the other searches it sets how many parameter
+sets are evaluated: <code>ceiling(n_grid^2)</code> in all for <code>"lhs"</code> and <code>"sobol"</code>,
+and <code>n_grid</code> values per parameter, so <code>n_grid^4</code> sets, for <code>"regular"</code>. See
 <code>grid_method</code> for the others. Default is 50.</p></dd>
 
 
@@ -199,7 +199,7 @@ which is computationally intensive for large datasets.</p></dd>
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
 <dd><p>Logical. Whether to use parallel processing. It applies to
 <code>grid_method = "regular"</code> and to the bootstrap with 100 or more replicates.
-Default is FALSE.</p></dd>
+The default search does not need it and ignores it. Default is FALSE.</p></dd>
 
 
 <dt id="arg-n-cores">n_cores<a class="anchor" aria-label="anchor" href="#arg-n-cores"></a></dt>
@@ -232,15 +232,16 @@ Adaptive refinement does not reduce the number of evaluations (see
 <dt id="arg-grid-method">grid_method<a class="anchor" aria-label="anchor" href="#arg-grid-method"></a></dt>
 <dd><p>Character string specifying which points of the sensitivity
 region are evaluated. The lowest and highest effects usually lie on an edge of the
-region, or where the data begin to contradict it. Only <code>"edges"</code> searches there,
-and we recommend it. The other methods report the minimum and maximum over the
-compatible points they evaluate, which can be much too narrow.
+region, or where the data begin to contradict it. Only <code>"edges"</code>, the default,
+searches there. The other methods report the minimum and maximum over the
+compatible points they evaluate, which can be much too narrow. Use them to reproduce
+an analysis made with version 0.5.0 or earlier, where <code>"lhs"</code> was the default.
 Every one of them except <code>"binary"</code> tends to report wider bounds as
 <code>n_grid</code> grows, but that <code>"lhs"</code> gives the same bounds at a larger
-<code>n_grid</code> does not show that they are wide enough.</p><ul><li><p><code>"edges"</code>: works out which parameter sets the data allow, evaluates 8,625
+<code>n_grid</code> does not show that they are wide enough.</p><ul><li><p><code>"edges"</code> (default): works out which parameter sets the data allow, evaluates 8,625
     fixed points of that part of the region, many of them on or near its edges, and
     improves the best ones with an optimizer. Deterministic. See the section on this search.</p></li>
-<li><p><code>"lhs"</code> (default): Latin hypercube sample of <code>ceiling(n_grid^2)</code>
+<li><p><code>"lhs"</code>: Latin hypercube sample of <code>ceiling(n_grid^2)</code>
     points (McKay et al., 1979; 2,500 at the default <code>n_grid = 50</code>), from a
     fixed internal design, so the bounds are reproducible. It evaluates no corners,
     and with few points (small <code>n_grid</code>) its bounds can be much narrower than
@@ -491,75 +492,26 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.
 <span class="r-in"><span>  confounders <span class="op">=</span> <span class="st">"C1"</span>,</span></span>
 <span class="r-in"><span>  misclassified_variable <span class="op">=</span> <span class="st">"mediator"</span>,</span></span>
 <span class="r-in"><span>  sensitivity_region <span class="op">=</span> <span class="va">sens_region</span>,</span></span>
-<span class="r-in"><span>  n_grid <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"analytic"</span>, ci_n_boot <span class="op">=</span> <span class="fl">50</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Validating inputs...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparing data...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing bounds for mediator misclassification...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to evaluate: 100 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Search method: edges </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter sets to sample besides the search: 2500 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Using advanced grid search method: lhs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> === Latin Hypercube Sampling ===</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Samples: 100 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |====                                                                  |   5%
-  |                                                                            
-  |=======                                                               |  10%
-  |                                                                            
-  |==========                                                            |  15%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |=====================                                                 |  30%
-  |                                                                            
-  |========================                                              |  35%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |==============================================                        |  65%
-  |                                                                            
-  |=================================================                     |  70%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |============================================================          |  85%
-  |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
-  |==================================================================    |  95%
-  |                                                                            
-  |======================================================================| 100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible: 100/100 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Computing analytic (Imbens-Manski) confidence intervals...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> COMPUTATION COMPLETE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 3.28 seconds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 100 / 100 (100.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Time elapsed: 0.24 seconds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Compatible parameter sets: 2500 / 2500 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.148, 1.457]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [1.271, 1.613]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NIE Bounds (OR scale): [1.132, 1.631]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NDE Bounds (OR scale): [1.136, 1.637]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
@@ -576,22 +528,24 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NATURAL INDIRECT EFFECT (NIE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.1483</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.4575</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.3092</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.1316</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.6310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.4993</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NATURAL DIRECT EFFECT (NDE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.2709</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.6130</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.3421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.1357</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.6369</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.5011</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> SENSITIVITY ANALYSIS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Parameter sets evaluated: 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Compatible sets:          100 (100.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   The bounds come from a search of the edges. The counts describe a separate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   even sample of the region.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Parameter sets sampled:   2500</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Compatible sets:          2500 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Falsified sets:           0 (0.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
@@ -610,22 +564,24 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NATURAL INDIRECT EFFECT (NIE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.1483</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.4575</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.3092</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.1316</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.6310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.4993</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NATURAL DIRECT EFFECT (NDE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.2709</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.6130</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.3421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Lower Bound: 1.1357</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Upper Bound: 1.6369</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Width:       0.5011</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> SENSITIVITY ANALYSIS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Parameter sets evaluated: 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Compatible sets:          100 (100.0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   The bounds come from a search of the edges. The counts describe a separate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   even sample of the region.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Parameter sets sampled:   2500</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Compatible sets:          2500 (100.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Falsified sets:           0 (0.0%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ====================================================================== </span>
@@ -650,17 +606,31 @@ a computer code. <em>Technometrics</em>, 21(2), 239-245.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Data Summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Sample size: 8000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter Sets Behind the Bounds:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      bound  sn0  sp0 psi_sn psi_sp      NIE      NDE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  NIE_lower 0.99 0.99    1.5    0.8 1.131628 1.636859</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  NIE_upper 0.80 0.80    0.8    1.5 1.630955 1.135724</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  NDE_lower 0.80 0.80    0.8    1.5 1.630955 1.135724</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  NDE_upper 0.99 0.99    1.5    0.8 1.131628 1.636859</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lower Limits Set by the Data:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  parameter outcome lower_limit          cell</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sn0       0   0.4060377 A = 1, C1 = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sn1       1   0.5914742 A = 1, C1 = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sp0       0   0.7831382 A = 0, C1 = 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sp1       1   0.6288344 A = 0, C1 = 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Compatible Parameter Sets (first 5):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         sn0       sp0    psi_sn    psi_sp      NIE      NDE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.9542000 0.9348607 1.3537490 0.9619354 1.160986 1.595467</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.8454987 0.8497896 1.4162717 1.0896619 1.265177 1.464075</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.8325232 0.9779831 0.9926369 1.0026117 1.201886 1.541173</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.9305171 0.8085158 0.8983405 1.0358055 1.313987 1.409690</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.9026740 0.9621810 0.9561360 0.9497378 1.177392 1.573235</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.9815320 0.9585506 0.8808358 0.9098073 1.148836 1.612340</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.9832783 0.9898728 1.4851147 1.0471658 1.133380 1.634327</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.9177752 0.9255008 0.8886549 1.2274103 1.203345 1.539304</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.9547766 0.9187892 1.4561644 1.0303258 1.170362 1.582684</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.9295343 0.9735714 1.2368344 1.0909767 1.151959 1.607969</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span>   <span class="co"># raw [L, U] plus Imbens-Manski confidence interval</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        lower        upper     se_lower     se_upper     ci_lower     ci_upper </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1.27088581   1.61302492   0.08751905   0.10507136   1.12692987   1.78585183 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1.13572351   1.63685853   0.07117624   0.08686498   1.01864909   1.77973862 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> n_used_lower n_used_upper </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  50.00000000  50.00000000 </span>
 <span class="r-in"><span></span></span>

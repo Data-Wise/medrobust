@@ -49,52 +49,35 @@ in any of them; that is another assumption.
 
 ## The bounds
 
-For each region we combine the default search with one that covers the
-edges:
-
 ``` r
 
 set.seed(2026)  # for the resampling behind the confidence intervals
 confounders <- c("C1", "C2", "C3")
-fits <- lapply(list(c(1, 1), c(1, 2), c(1, 3), c(1 / 3, 3)), function(psi) {
-  run <- function(...) {
-    bound_ne(
-      data = nhanes_pa, exposure = "A_star", mediator = "M", outcome = "Y",
-      confounders = confounders, misclassified_variable = "exposure",
-      sensitivity_region = sensitivity_region(
-        sn0_range = c(0.80, 0.95), sp0_range = c(0.80, 0.95),
-        psi_sn_range = psi, psi_sp_range = c(1, 1)
-      ),
-      verbose = FALSE, ...
-    )
-  }
-  list(psi = psi, default = run(ci_method = "analytic"),
-       edges = run(grid_method = "regular", n_grid = 10))
-})
-
-bounds <- do.call(rbind, lapply(fits, function(f) {
-  data.frame(
-    psi_sn = paste(round(f$psi, 2), collapse = " to "),
-    NDE_lower = min(f$default@NDE_lower, f$edges@NDE_lower),
-    NDE_upper = max(f$default@NDE_upper, f$edges@NDE_upper),
-    NIE_lower = min(f$default@NIE_lower, f$edges@NIE_lower),
-    NIE_upper = max(f$default@NIE_upper, f$edges@NIE_upper),
-    falsified = f$default@falsified_proportion
+regions <- list(c(1, 1), c(1, 2), c(1, 3), c(1 / 3, 3))
+fits <- lapply(regions, function(psi) {
+  bound_ne(
+    data = nhanes_pa, exposure = "A_star", mediator = "M", outcome = "Y",
+    confounders = confounders, misclassified_variable = "exposure",
+    sensitivity_region = sensitivity_region(
+      sn0_range = c(0.80, 0.95), sp0_range = c(0.80, 0.95),
+      psi_sn_range = psi, psi_sp_range = c(1, 1)
+    ),
+    ci_method = "analytic", verbose = FALSE
   )
-}))
-# Each region contains the one before, so its limits are at least as wide
-for (v in c("NDE_lower", "NIE_lower")) bounds[[v]] <- cummin(bounds[[v]])
-for (v in c("NDE_upper", "NIE_upper")) bounds[[v]] <- cummax(bounds[[v]])
+})
+labels <- vapply(regions, function(psi) paste(round(psi, 2), collapse = " to "), character(1))
 
-naive <- fits[[1]]$default@naive_estimates
-data.frame(bounds[1], round(bounds[-1], 3))
+bounds <- do.call(rbind, lapply(fits, as.data.frame))
+naive <- fits[[1]]@naive_estimates
+data.frame(psi_sn = labels, round(bounds[c("NDE_lower", "NDE_upper", "NIE_lower", "NIE_upper")], 3),
+           falsified = round(bounds$falsified_proportion, 2))
 ```
 
          psi_sn NDE_lower NDE_upper NIE_lower NIE_upper falsified
-    1    1 to 1     1.673     1.935     1.015     1.018     0.728
-    2    1 to 2     1.001     1.935     1.015     1.023     0.482
-    3    1 to 3     0.823     1.935     1.015     1.023     0.385
-    4 0.33 to 3     0.823     2.322     1.015     1.023     0.513
+    1    1 to 1     1.673     1.944     1.015     1.018      0.73
+    2    1 to 2     0.973     1.944     1.015     1.024      0.48
+    3    1 to 3     0.798     1.944     1.015     1.024      0.39
+    4 0.33 to 3     0.798     2.396     1.015     1.024      0.51
 
 ``` r
 
@@ -104,8 +87,8 @@ round(c(naive_NDE = naive$nde, naive_NIE = naive$nie), 3)
     naive_NDE naive_NIE
         1.577     1.011 
 
-All effects are odds ratios. `falsified` is the share of parameter sets
-the data contradict.
+All effects are odds ratios. `falsified` is the share of an even sample
+of the region that the data contradict.
 
 **One very small cell drives that share:**
 
@@ -128,45 +111,45 @@ narrow, most of all in the first region.
 
 ``` r
 
-sensitivity_plot(fits[[4]]$default, param = "psi_sn", effect = "NDE")
+sensitivity_plot(fits[[4]], param = "psi_sn", effect = "NDE")
 ```
 
 ![Bounds of the direct effect along psi_sn. Below 1 the band runs from
 1.72 to 2.32. It falls as psi_sn grows, to about 0.82 to 1.42 at 3, and
 its lower limit reaches 1 near 2. The naive estimate, 1.58, lies below
-the band for psi_sn under 1 and above it from about
-1.5.](nhanes_pa-bounds_files/figure-html/fig-sensitivity-1.png)
+the band for psi_sn under 1 and above it from about 1.5. Long-dashed
+lines mark the bounds over the whole region, 0.80 and
+2.40.](nhanes_pa-bounds_files/figure-html/fig-sensitivity-1.png)
 
-Figure 1: Direct effect for psi_sn from 1/3 to 3 (default search)
+Figure 1: Direct effect for psi_sn from 1/3 to 3
 
 ## Can we trust the confidence intervals?
 
-Here we cannot. They rest on resampled data, and most resamples
-contradict the parameter sets that give the bounds:
+Here we cannot. They rest on resampled data, and most resamples have a
+group with fewer than 5 people, or contradict the whole region:
 
 ``` r
 
 used <- do.call(rbind, lapply(fits, function(f) {
-  ci <- f$default@analytic_ci
+  ci <- f@analytic_ci
   data.frame(
-    psi_sn = paste(round(f$psi, 2), collapse = " to "),
     NDE_lower = ci$NDE[["n_used_lower"]], NDE_upper = ci$NDE[["n_used_upper"]],
     NIE_lower = ci$NIE[["n_used_lower"]], NIE_upper = ci$NIE[["n_used_upper"]]
   )
 }))
-used  # resamples used, of 200
+data.frame(psi_sn = labels, used)  # resamples used, of 200
 ```
 
          psi_sn NDE_lower NDE_upper NIE_lower NIE_upper
-    1    1 to 1        26        11        42         9
-    2    1 to 2         6        14        32         3
-    3    1 to 3        24         9        32         7
-    4 0.33 to 3        11        13        45         9
+    1    1 to 1        17        17        17        17
+    2    1 to 2        29        29        29        29
+    3    1 to 3        35        35        35        35
+    4 0.33 to 3        29        29        29        29
 
-At most 45 of 200 were usable, and in one case only 3. Intervals from so
-few resamples are probably too narrow and change with the seed, so we do
-not report them. The bounds say what misclassification can do; how much
-chance adds is not settled by this analysis.
+At most 35 of 200 were usable, and in one region only 17. Intervals from
+so few resamples are probably too narrow and change with the seed, so we
+do not report them. The bounds say what misclassification can do; how
+much chance adds is not settled by this analysis.
 
 ## Reading the result
 
@@ -175,18 +158,18 @@ effect lie *above* the naive estimate of 1.58: here ignoring the
 misclassification makes the association look too small.
 
 **As the dependence grows, the direct effect becomes uncertain.** Its
-lower limit falls from 1.67 to 1.00 when the odds of reporting
+lower limit falls from 1.67 to 0.97 when the odds of reporting
 inactivity correctly may be twice as high in people with the disease,
-and to 0.82 when they may be three times as high. At that point a higher
-rate of reported inactivity among people with heart disease could be a
-matter of reporting alone.
+and to 0.80 when they may be three times as high. So even at twice the
+odds, a higher rate of reported inactivity among people with heart
+disease could be a matter of reporting alone.
 
 **If people with the disease report inactivity less accurately**, the
 direct effect could also be larger than any of this suggests: the upper
-limit rises to 2.32.
+limit rises to 2.40.
 
 **The indirect effect is very small in all four regions**: between 1.015
-and 1.023. Misclassification of this kind barely moves it.
+and 1.024. Misclassification of this kind barely moves it.
 
 ## What the bounds do not cover
 

@@ -53,37 +53,37 @@ bounds@bootstrap_results                                  # intervals
 #> Replications: 5 (failed: 0)
 #> Confidence Level: 95%
 #> 
-#> NIE Lower: [1.0132, 1.0492]
-#> NIE Upper: [1.0788, 1.1832]
-#> NDE Lower: [1.0788, 1.4757]
-#> NDE Upper: [1.2380, 1.5725]
+#> NIE Lower: [0.8478, 1.0632]
+#> NIE Upper: [0.9865, 1.3252]
+#> NDE Lower: [1.0232, 1.3733]
+#> NDE Upper: [1.2597, 1.6107]
 #> -------------------------------------------------- 
 #> 
 compute_bound_se(bounds@bootstrap_results)                # standard errors
 #> nie_lower_se nie_upper_se nde_lower_se nde_upper_se 
-#>   0.01613856   0.04535683   0.16253520   0.14563661 
+#>   0.09153116   0.13819988   0.13831805   0.14830541 
 bootstrap_width_summary(bounds@bootstrap_results, "NIE")  # width of the bounds
 #> $mean_width
-#> [1] 0.09603587
+#> [1] 0.1561867
 #> 
 #> $median_width
-#> [1] 0.08726104
+#> [1] 0.1472449
 #> 
 #> $sd_width
-#> [1] 0.03788067
+#> [1] 0.07779031
 #> 
 #> $min_width
-#> [1] 0.06543044
+#> [1] 0.06206178
 #> 
 #> $max_width
-#> [1] 0.1580245
+#> [1] 0.2708086
 #> 
 #> $iqr_width
-#> [1] 0.03543802
+#> [1] 0.0642019
 #> 
 #> $quantiles
-#>        25%        50%        75% 
-#> 0.06701266 0.08726104 0.10245068 
+#>       25%       50%       75% 
+#> 0.1183082 0.1472449 0.1825101 
 #> 
 plot_bootstrap_distribution(bounds@bootstrap_results, "NIE", bounds)
 

@@ -75,30 +75,19 @@ b <- bound_ne(
 )
 ```
 
-The default search does not visit the edges of the region, so we add one
-that does and keep the wider limits:
-
 ``` r
 
-edges <- bound_ne(
-  data = gesthtn, exposure = "A", mediator = "M_star", outcome = "Y",
-  confounders = "C1", misclassified_variable = "mediator",
-  sensitivity_region = region, grid_method = "regular", n_grid = 10,
-  ci_method = "analytic", verbose = FALSE
-)
-
-result <- data.frame(
+data.frame(
   naive = c(b@naive_estimates$nde, b@naive_estimates$nie),
-  lower = c(min(b@NDE_lower, edges@NDE_lower), min(b@NIE_lower, edges@NIE_lower)),
-  upper = c(max(b@NDE_upper, edges@NDE_upper), max(b@NIE_upper, edges@NIE_upper)),
+  lower = c(b@NDE_lower, b@NIE_lower),
+  upper = c(b@NDE_upper, b@NIE_upper),
   row.names = c("NDE", "NIE")
-)
-round(result, 2)
+) |> round(2)
 ```
 
         naive lower upper
-    NDE  1.24  0.86  1.29
-    NIE  1.04  1.03  1.55
+    NDE  1.24  0.85  1.29
+    NIE  1.04  1.03  1.58
 
 The naive column ignores the misclassification. All values are odds
 ratios.
@@ -109,63 +98,76 @@ plot(b)
 ```
 
 ![Bounds plot on the odds ratio scale. The direct effect bar runs from
-0.96 to 1.29, across 1, with the naive estimate, 1.24, near its upper
-end. The indirect effect bar runs from 1.04 to 1.39, above 1, with the
+0.85 to 1.29, across 1, with the naive estimate, 1.24, near its upper
+end. The indirect effect bar runs from 1.03 to 1.58, above 1, with the
 naive estimate, 1.04, near its lower
 end.](gesthtn-bounds_files/figure-html/fig-bounds-1.png)
 
-Figure 1: Bounds from the default search, with the naive estimates
-(diamonds)
+Figure 1: Bounds, with the naive estimates (diamonds)
 
 ### What the data rule out
 
 ``` r
 
-round(b@falsified_proportion, 2)                 # share of parameter sets contradicted
+b@data_limits
+```
+
+      parameter outcome lower_limit          cell
+    1       sn0       0   0.1028534 A = 0, C1 = 0
+    2       sn1       1   0.2857143 A = 1, C1 = 0
+    3       sp0       0   0.9386839 A = 0, C1 = 1
+    4       sp1       1   0.8657718 A = 0, C1 = 1
+
+``` r
+
+round(b@falsified_proportion, 2)  # share of an even sample of the region
 ```
 
     [1] 0.43
 
+`b@data_limits` shows the lowest sensitivity and specificity that fit
+these data, at each outcome, and the group that sets each limit.
+Specificity must be at least 0.939, because among younger mothers with
+earlier births and a term birth only 6.1% have the diagnosis on record,
+and false positives alone cannot exceed that. This check makes no
+allowance for sampling error, so take the limit as approximate.
+
+### What gives the bounds
+
 ``` r
 
-round(range(b@compatible_sets$sp0), 3)           # specificity that remains
+b@extremes[c("bound", "sn0", "sp0", "psi_sn", "NDE", "NIE")]
 ```
 
-    [1] 0.939 0.990
+          bound sn0       sp0 psi_sn       NDE      NIE
+    1 NIE_lower 0.3 0.9900000      3 1.2946181 1.032278
+    2 NIE_upper 0.3 0.9386839      1 0.8462318 1.579244
+    3 NDE_lower 0.3 0.9386839      1 0.8462318 1.579244
+    4 NDE_upper 0.3 0.9900000      3 1.2946181 1.032278
 
-Only specificity above about 0.94 fits these data: with a lower one,
-false positives alone would exceed the recorded cases. This check makes
-no allowance for sampling error, so take the limit as approximate.
+The lowest direct effect and the highest indirect effect come from the
+same parameter set: the lowest sensitivity in the region, no dependence
+on the outcome, and the lowest specificity that the data allow.
 
 ### The confidence intervals
 
 ``` r
 
-parts <- c("ci_lower", "ci_upper", "n_used_lower", "n_used_upper")
-intervals <- rbind(
-  NDE_default = b@analytic_ci$NDE[parts], NDE_edges = edges@analytic_ci$NDE[parts],
-  NIE_default = b@analytic_ci$NIE[parts], NIE_edges = edges@analytic_ci$NIE[parts]
-)
-round(intervals, 2)
+round(rbind(NDE = b@analytic_ci$NDE, NIE = b@analytic_ci$NIE), 2)
 ```
 
-                ci_lower ci_upper n_used_lower n_used_upper
-    NDE_default     0.68     1.52           97          200
-    NDE_edges       0.48     1.55           49          200
-    NIE_default     0.97     1.77          200           88
-    NIE_edges       0.96     2.00          200           65
+        lower upper se_lower se_upper ci_lower ci_upper n_used_lower n_used_upper
+    NDE  0.85  1.29     0.20     0.18     0.51     1.60          200          200
+    NIE  1.03  1.58     0.08     0.34     0.91     2.13          200          200
 
-Many of the 200 resamples were lost at two of the four limits, in the
-second search most of them, because they contradict the parameter set of
-that bound. These intervals are therefore unreliable, and probably too
-narrow. All of them include 1.
+All 200 resamples were used at every limit. Both intervals include 1.
 
 ## Reading the result
 
 **Misclassification alone could account for the direct effect, but not
 for the indirect effect.** Within this region the direct effect can be
-as low as 0.86, below 1. The indirect effect stays above 1, and it could
-be much larger than the naive 1.04: up to 1.55. If most cases are
+as low as 0.85, below 1. The indirect effect stays above 1, and it could
+be much larger than the naive 1.04: up to 1.58. If most cases are
 missing from the certificates, a larger part of the association with age
 may go through hypertension.
 
@@ -187,7 +189,7 @@ narrower <- function(psi_sn_range) {
       sn0_range = c(0.50, 0.70), sp0_range = c(0.90, 0.99),
       psi_sn_range = psi_sn_range, psi_sp_range = c(1, 1)
     ),
-    grid_method = "regular", n_grid = 10, verbose = FALSE
+    verbose = FALSE
   )
   c(NDE_lower = fit@NDE_lower, NDE_upper = fit@NDE_upper,
     NIE_lower = fit@NIE_lower, NIE_upper = fit@NIE_upper)
@@ -197,8 +199,8 @@ data.frame(sn0 = "0.50 to 0.70", psi_sn = c("1 to 3", "0.5 to 3"), round(limits,
 ```
 
                sn0   psi_sn NDE_lower NDE_upper NIE_lower NIE_upper
-    1 0.50 to 0.70   1 to 3      1.10      1.29      1.03      1.22
-    2 0.50 to 0.70 0.5 to 3      0.89      1.29      1.03      1.51
+    1 0.50 to 0.70   1 to 3      1.09      1.29      1.03      1.23
+    2 0.50 to 0.70 0.5 to 3      0.88      1.29      1.03      1.52
 
 With sensitivity of at least 0.50, and recording at least as good for
 preterm births, the direct effect stays above 1. It needs both

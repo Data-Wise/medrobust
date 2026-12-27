@@ -54,7 +54,7 @@ when the true effect is 1. Do not choose a sample size from it."><meta property=
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -164,7 +164,8 @@ Default is 100.</p></dd>
 
 
 <dt id="arg-n-grid">n_grid<a class="anchor" aria-label="anchor" href="#arg-n-grid"></a></dt>
-<dd><p>Integer. Grid resolution for bound_ne. Default is 30.</p></dd>
+<dd><p>Integer. Passed to <code><a href="bound_ne.html">bound_ne</a></code>, which uses its default search,
+so it does not affect the bounds. Default is 30.</p></dd>
 
 
 <dt id="arg-confounders">confounders<a class="anchor" aria-label="anchor" href="#arg-confounders"></a></dt>
@@ -197,7 +198,8 @@ Default is 100.</p></dd>
     and, over the usable samples, <code>excludes_null</code>, the share whose bounds do not
     contain 1; <code>coverage</code>, the share whose bounds contain the true effect;
     <code>mean_width</code>, <code>median_width</code> and <code>sd_width</code>; and
-    <code>mean_lower</code> and <code>mean_upper</code></p></dd>
+    <code>mean_lower</code> and <code>mean_upper</code>. If a sample has an infinite bound, the means
+    that use it are infinite and <code>sd_width</code> is <code>NA</code>; use the median width</p></dd>
 
   <dt>true_effect</dt>
 <dd><p>True effect value</p></dd>
@@ -220,8 +222,8 @@ Default is 100.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="co"># Exposure misclassification with moderate effects. Very few samples and a coarse</span></span></span>
-<span class="r-in"><span><span class="co"># search, to run quickly; use n_sim = 100 or more and a larger n_grid.</span></span></span>
+<span class="r-in"><span><span class="co"># Exposure misclassification with moderate effects. Very few samples,</span></span></span>
+<span class="r-in"><span><span class="co"># to run quickly; use n_sim = 100 or more.</span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">power_analysis</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  true_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_AM <span class="op">=</span> <span class="fl">0.405</span>, theta_AY <span class="op">=</span> <span class="fl">0.405</span>, theta_MY <span class="op">=</span> <span class="fl">0.405</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  dm_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sn0 <span class="op">=</span> <span class="fl">0.85</span>, sp0 <span class="op">=</span> <span class="fl">0.85</span>, psi_sn <span class="op">=</span> <span class="fl">1.5</span>, psi_sp <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span>,</span></span>
@@ -252,11 +254,11 @@ Default is 100.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     n n_usable excludes_null coverage mean_width median_width    sd_width</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   500        5           0.8        0 0.01355737  0.012719589 0.007685643</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1000        5           1.0        0 0.01139962  0.008772863 0.005644974</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   500        5           0.6      0.2 0.01692191   0.01374774 0.010334515</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1000        5           1.0      0.2 0.01583639   0.01293948 0.007891631</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_lower mean_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    1.020316   1.033873</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    1.048788   1.060188</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.019403   1.036325</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.047333   1.063170</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> n_usable:      samples that gave bounds; the other columns use only these</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> excludes_null: share of samples whose bounds do not contain 1. It is</span>

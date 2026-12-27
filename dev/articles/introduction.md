@@ -142,21 +142,23 @@ bounds
     ----------------------------------------------------------------------
     NATURAL INDIRECT EFFECT (NIE)
     ----------------------------------------------------------------------
-      Lower Bound: 1.1940
-      Upper Bound: 1.2780
-      Width:       0.0839
+      Lower Bound: 1.1932
+      Upper Bound: 1.2835
+      Width:       0.0903
 
     ----------------------------------------------------------------------
     NATURAL DIRECT EFFECT (NDE)
     ----------------------------------------------------------------------
-      Lower Bound: 1.2464
-      Upper Bound: 1.9004
-      Width:       0.6540
+      Lower Bound: 1.2320
+      Upper Bound: 1.9830
+      Width:       0.7510
 
     ----------------------------------------------------------------------
     SENSITIVITY ANALYSIS
     ----------------------------------------------------------------------
-      Parameter sets evaluated: 2500
+      The bounds come from a search of the edges. The counts describe a separate
+      even sample of the region.
+      Parameter sets sampled:   2500
       Compatible sets:          2500 (100.0%)
       Falsified sets:           0 (0.0%)
 
@@ -164,60 +166,37 @@ bounds
     Use summary() for detailed diagnostics
     ====================================================================== 
 
+The bounds are the lowest and highest effects over all parameter sets in
+the region that fit the data, by default as odds ratios.
 [`bound_ne()`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
-tried 2500 combinations of the four parameters. It dropped those that
-the data contradict (here 0) and computed both effects for the rest. The
-bounds are the lowest and highest effects found, by default as odds
-ratios.
+looks for them on the edges of the region and where the data begin to
+contradict it, because the extremes are usually there.
 
-## 4. Check the search
+The counts at the end describe something else: an even sample of 2500
+parameter sets, which shows how much of the region the data contradict.
+Here they contradict 0 of them.
 
-The search samples the region, so it can only report bounds that are too
-narrow, never too wide. The default search does not visit the edges,
-where the extremes often are. Run a second search that does, and use the
-wider limits:
+## 4. See what gives the bounds
 
 ``` r
 
-edges <- bound_ne(
-  data = study,
-  exposure = "A_star", mediator = "M", outcome = "Y", confounders = "age5",
-  misclassified_variable = "exposure",
-  sensitivity_region = region,
-  grid_method = "regular", n_grid = 10,
-  ci_method = "analytic",
-  verbose = FALSE
-)
+bounds@extremes[c("bound", "sn0", "sp0", "psi_sn", "NIE", "NDE")]
 ```
 
-    Warning: Many resamples could not be used for the confidence intervals, because
-    they falsify the parameter set of the bound or have too few rows in a cell.
-    Used of 200: NIE lower 200, NIE upper 184, NDE lower 200, NDE upper 174. The
-    intervals may be too narrow and can change with the seed; see ?bound_ci.
+          bound  sn0  sp0 psi_sn      NIE      NDE
+    1 NIE_lower 0.95 0.95      2 1.193248 1.455647
+    2 NIE_upper 0.75 0.85      1 1.283539 1.982971
+    3 NDE_lower 0.75 0.95      2 1.229952 1.231976
+    4 NDE_upper 0.75 0.85      1 1.283539 1.982971
 
-``` r
+Each row is the parameter set behind one bound. All of them are at an
+end of a range, so a wider region would give wider bounds. Ask whether
+these values are believable: the bounds are only as good as the region.
 
-limits <- function(fit) {
-  c(NDE_lower = fit@NDE_lower, NDE_upper = fit@NDE_upper,
-    NIE_lower = fit@NIE_lower, NIE_upper = fit@NIE_upper)
-}
-both <- rbind(default = limits(bounds), regular = limits(edges))
-wider <- c(apply(both[, c(1, 3)], 2, min), apply(both[, c(2, 4)], 2, max))[colnames(both)]
-round(rbind(both, wider = wider), 3)
-```
-
-            NDE_lower NDE_upper NIE_lower NIE_upper
-    default     1.246     1.900     1.194     1.278
-    regular     1.232     1.983     1.193     1.284
-    wider       1.232     1.983     1.193     1.284
-
-The warning is about the confidence intervals; section 5 comes back to
-it.
-
-If the two searches differ enough to change your conclusion, increase
-`n_grid` in both. The [grid search
+The search is numerical and very accurate in our tests, but it is not a
+proof. The [search
 article](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md)
-explains the methods.
+explains it.
 
 ## 5. Read the result
 
@@ -227,7 +206,7 @@ plot(bounds)
 ```
 
 ![Bounds plot on the odds ratio scale. The direct effect bar runs from
-1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect
+1.23 to 1.98 with the naive estimate, 1.46, inside it. The indirect
 effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies
 just below it. Both bars are above
 1.](introduction_files/figure-html/fig-bounds-1.png)
@@ -244,16 +223,11 @@ population. Because the data are simulated, we can see what that means:
 ``` r
 
 truth <- sim@true_effects
-ends <- c("ci_lower", "ci_upper")
-interval <- rbind(
-  NDE = range(bounds@analytic_ci$NDE[ends], edges@analytic_ci$NDE[ends]),
-  NIE = range(bounds@analytic_ci$NIE[ends], edges@analytic_ci$NIE[ends])
-)
-colnames(interval) <- ends
+interval <- rbind(NDE = bounds@analytic_ci$NDE, NIE = bounds@analytic_ci$NIE)
 data.frame(
   true = c(truth$NDE, truth$NIE),
-  bound_lower = wider[c("NDE_lower", "NIE_lower")],
-  bound_upper = wider[c("NDE_upper", "NIE_upper")],
+  bound_lower = interval[, "lower"],
+  bound_upper = interval[, "upper"],
   ci_lower = interval[, "ci_lower"],
   ci_upper = interval[, "ci_upper"],
   row.names = c("NDE", "NIE")
@@ -261,19 +235,17 @@ data.frame(
 ```
 
          true bound_lower bound_upper ci_lower ci_upper
-    NDE 1.475       1.232       1.983     1.02    2.422
-    NIE 1.189       1.193       1.284     1.14    1.382
+    NDE 1.475       1.232       1.983    1.025    2.462
+    NIE 1.189       1.193       1.284    1.141    1.375
 
 The true NIE, 1.189, lies just outside its bounds. Nothing is wrong: the
 bounds move from sample to sample. The 95% Imbens–Manski interval
-(`ci_lower`, `ci_upper`; the outer ends of the two searches) adds this
-sampling error, and it covers the true value. So use the interval, not
-the bounds alone, before you say that an effect exists. It rests on 200
-resamples of the data.
+(`ci_lower`, `ci_upper`) adds this sampling error, and it covers the
+true value. So use the interval, not the bounds alone, before you say
+that an effect exists. It rests on 200 resamples of the data.
 [`bound_ne()`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)
 warns when more than 10% could not be used: the more are lost, the less
-reliable the interval. Here the loss is modest (174 of 200 were used at
-the upper limit of the NDE in the second search).
+reliable the interval. Here all 200 were used.
 
 The next plot shows how the bounds depend on one parameter:
 
@@ -284,13 +256,16 @@ sensitivity_plot(bounds, param = "psi_sn")
 
 ![Bounds along psi_sn from 1 to 2. The band of the direct effect falls
 from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the
-indirect effect stays near 1.20 to 1.28. Neither band reaches
-1.](introduction_files/figure-html/fig-sensitivity-1.png)
+indirect effect stays near 1.20 to 1.28. Neither band reaches 1.
+Long-dashed lines mark the bounds over the whole region, wider than the
+bands: 1.23 and 1.98, and 1.19 and
+1.28.](introduction_files/figure-html/fig-sensitivity-1.png)
 
 Figure 2: Bounds along the differential sensitivity parameter
 
-Each step shows the lowest and highest effect among parameter sets with
-similar `psi_sn`. Solid lines are the naive estimates.
+Each step shows the lowest and highest effect among sampled parameter
+sets with similar `psi_sn`. The long-dashed lines are the bounds over
+the whole region, and the solid lines the naive estimates.
 
 ## 6. Report it
 
@@ -301,7 +276,7 @@ For this example:
 > 0.95 and specificity of 0.85 to 0.95 among people without the outcome,
 > and odds of correctly reporting an exposure up to twice as high among
 > people with it. Over this region the direct effect ranged from an odds
-> ratio of 1.23 to 1.98 (95% Imbens–Manski interval 1.02 to 2.42) and
+> ratio of 1.23 to 1.98 (95% Imbens–Manski interval 1.03 to 2.46) and
 > the indirect effect from 1.19 to 1.28 (1.14 to 1.38).
 
 The statement holds only if the true error lies in the region and there

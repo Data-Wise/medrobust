@@ -42,7 +42,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -75,7 +75,7 @@
       <div class="section-desc"></div>
 
       <dl><dt><a href="introduction.html">Getting Started with medrobust</a></dt>
-        <dd><p>From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result.</p>
+        <dd><p>From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, see what gives them, and read the result.</p>
         </dd><dt><a href="troubleshooting.html">Troubleshooting: No Bounds, NA and Warnings</a></dt>
         <dd><p>What it means when all parameter sets are falsified, when nothing was tested, when a result is NA, or when resamples are lost, and what to do.</p>
         </dd><dt><a href="refcard.html">Reference Card</a></dt>
@@ -98,8 +98,8 @@
 
       <dl><dt><a href="identification-math.html">Method and Identification Mathematics</a></dt>
         <dd><p>The effects, the assumptions, how the true probabilities are recovered from misclassified data, which error rates the data can contradict, and how the bounds and intervals are built.</p>
-        </dd><dt><a href="grid-search-algorithms.html">Grid Search: Which Parameter Sets Are Tried</a></dt>
-        <dd><p>How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds are wide enough.</p>
+        </dd><dt><a href="grid-search-algorithms.html">How the Bounds Are Searched</a></dt>
+        <dd><p>How bound_ne() finds the lowest and highest effect in the sensitivity region, why the default search looks at the edges, and what the older searches miss.</p>
       </dd></dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

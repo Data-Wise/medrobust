@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Grid Search: Which Parameter Sets Are Tried • medrobust</title>
-<meta name="description" content="How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds are wide enough.">
-<meta property="og:description" content="How bound_ne() searches the sensitivity region: what each grid_method evaluates, how long it takes, and how to check that the bounds are wide enough.">
+<title>How the Bounds Are Searched • medrobust</title>
+<meta name="description" content="How bound_ne() finds the lowest and highest effect in the sensitivity region, why the default search looks at the edges, and what the older searches miss.">
+<meta property="og:description" content="How bound_ne() finds the lowest and highest effect in the sensitivity region, why the default search looks at the edges, and what the older searches miss.">
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -21,7 +21,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="grid-search-algorithms_files/libs/quarto-html/popper.min.js"></script><script src="grid-search-algorithms_files/libs/quarto-html/tippy.umd.min.js"></script><link href="grid-search-algorithms_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="grid-search-algorithms_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Grid Search: Which Parameter Sets Are Tried">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="How the Bounds Are Searched">
 <meta property="og:image" content="https://data-wise.github.io/medrobust/logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@dtofighi">
@@ -79,7 +79,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
 <li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -113,7 +113,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Grid Search: Which Parameter Sets Are Tried</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>How the Bounds Are Searched</h1>
 
       <p class="author">Davood Tofighi, Ph.D.</p>
       <p class="date">2026-12-26</p>
@@ -131,18 +131,40 @@
 </h2>
 <ul>
 <li>
-<strong>Run two searches and report the wider limits</strong>: the default (<code>"lhs"</code>, <code>n_grid = 50</code>) and one that covers the edges of the region (<code>"regular"</code> with <code>n_grid = 10</code> or more).</li>
+<strong>Use the default, <code>"edges"</code>.</strong> It looks where the extreme effects are: on the edges of the region, and where the data begin to contradict it.</li>
 <li>
-<strong>Do not rely on one method agreeing with itself.</strong> In the example below, <code>"lhs"</code> gives almost the same bounds with 2,500 and with 10,000 points, and both miss much of the range.</li>
+<strong>The other searches can miss the extremes.</strong> They give bounds that are too narrow, and nothing in the result says so. In the example below, <code>"lhs"</code> gives almost the same bounds with 2,500 and with 10,000 points, and both miss much of the range.</li>
+<li>
+<strong>Up to version 0.5.0 the default was <code>"lhs"</code>.</strong> Bounds from an older analysis are likely to become wider.</li>
 </ul></section><section class="level2"><h2 id="why-the-search-matters">Why the search matters<a class="anchor" aria-label="anchor" href="#why-the-search-matters"></a>
 </h2>
-<p><code><a href="../reference/bound_ne.html">bound_ne()</a></code> tries parameter sets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ψ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><mi>s</mi><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><msub><mi>ψ</mi><mrow><mi>s</mi><mi>n</mi></mrow></msub><mo>,</mo><msub><mi>ψ</mi><mrow><mi>s</mi><mi>p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Psi = (sn_0, sp_0, \psi_{sn}, \psi_{sp})</annotation></semantics></math> from the sensitivity region, keeps those compatible with the data, and reports the lowest and highest effect over them. A parameter set that is never tried cannot widen the bounds. The reported bounds are therefore an <strong>inner approximation</strong>: they can be too narrow, never too wide, for the region and the data given.</p>
+<p>The bounds are the lowest and highest effect over all parameter sets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ψ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><mi>s</mi><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><msub><mi>ψ</mi><mrow><mi>s</mi><mi>n</mi></mrow></msub><mo>,</mo><msub><mi>ψ</mi><mrow><mi>s</mi><mi>p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Psi = (sn_0, sp_0, \psi_{sn}, \psi_{sp})</annotation></semantics></math> in the sensitivity region that fit the data. A search that only tries some of them can report bounds that are too narrow for the region and the data, never too wide.</p>
+<p>The extremes are usually on a boundary. There are two kinds:</p>
 <ul>
-<li>The effects are often most extreme at the edges of the region. Methods that try the edges tend to find wider bounds.</li>
-<li>The run time grows with the number of parameter sets tried.</li>
-<li>Except for <code>"binary"</code>, which ignores <code>n_grid</code>, every method tends to report wider bounds as <code>n_grid</code> grows. None is exact.</li>
-</ul></section><section class="level2"><h2 id="points-evaluated-by-each-method">Points evaluated by each method<a class="anchor" aria-label="anchor" href="#points-evaluated-by-each-method"></a>
+<li>
+<strong>the edges of the region</strong>, for example the lowest sensitivity that you allow;</li>
+<li>
+<strong>the limits set by the data</strong>. If 6% of the people in some group are recorded as exposed, specificity in that group’s outcome is at least 0.94, because false positives alone cannot exceed the share recorded. Likewise, sensitivity is at least the highest share recorded in any group.</li>
+</ul>
+<p>Points spread evenly over the region almost never fall on either.</p>
+</section><section class="level2"><h2 id="the-default-search-edges">The default search (<code>"edges"</code>)<a class="anchor" aria-label="anchor" href="#the-default-search-edges"></a>
 </h2>
+<ol type="1">
+<li>
+<strong>Work out the limits set by the data</strong>: the lowest sensitivity and specificity that fit all groups, at each outcome. They are in the result as <code>@data_limits</code>.</li>
+<li>
+<strong>Try 625 parameter sets on a grid and 8,000 near the edges</strong>, all within those limits.</li>
+<li>
+<strong>Improve the best ones</strong> with a numerical optimizer, from twelve starting points for each of the four bounds.</li>
+<li>
+<strong>Report the extremes</strong>, and the parameter set behind each, as <code>@extremes</code>.</li>
+</ol>
+<p>It gives the same bounds on every run and leaves your random numbers alone. It is a numerical search, so a slightly more extreme value can exist. In our tests against much longer searches it missed very little.</p>
+<p>A parameter set is kept when the corrected counts it implies are possible in every group. The search does not allow for sampling error in the data; the <a href="introduction.html#read-the-result">confidence intervals</a> do.</p>
+<p><strong>What <code>n_grid</code> does.</strong> With <code>"edges"</code> it has no effect on the bounds. It sets the size, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n_{grid}^2 \rceil</annotation></semantics></math>, of a separate even sample of the region. That sample gives <code>@falsified_proportion</code>, the share of the region that the data contradict, and the points in the sensitivity plots.</p>
+</section><section class="level2"><h2 id="the-other-searches">The other searches<a class="anchor" aria-label="anchor" href="#the-other-searches"></a>
+</h2>
+<p>They evaluate a set of points and report the lowest and highest effect among the compatible ones. Use them to reproduce an older analysis, or to see how a plain search behaves.</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -152,7 +174,7 @@
 <thead><tr class="header">
 <th><code>grid_method</code></th>
 <th>Points evaluated</th>
-<th>Deterministic?</th>
+<th>Same bounds on every run?</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -162,11 +184,10 @@
 <td>yes</td>
 </tr>
 <tr class="even">
+<td><code>"lhs"</code></td>
 <td>
-<code>"lhs"</code> (default)</td>
-<td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n_{grid}^2 \rceil</annotation></semantics></math> (100 at <code>n_grid = 10</code>; 2,500 at the default <code>n_grid = 50</code>)</td>
-<td>yes (fixed internal design)</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n_{grid}^2 \rceil</annotation></semantics></math> (2,500 at <code>n_grid = 50</code>)</td>
+<td>yes</td>
 </tr>
 <tr class="odd">
 <td><code>"sobol"</code></td>
@@ -181,7 +202,8 @@
 <tr class="odd">
 <td><code>"binary"</code></td>
 <td>16 corners, then 50 or 10,000 more points</td>
-<td>no (uses your random stream)</td>
+<td>only after <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>
+</td>
 </tr>
 <tr class="even">
 <td><code>"auto"</code></td>
@@ -191,14 +213,12 @@
 </tbody>
 </table>
 <p><code>n_grid</code> must be between 10 and 200; the default is 50.</p>
-</section><section class="level2"><h2 id="the-methods">The methods<a class="anchor" aria-label="anchor" href="#the-methods"></a>
-</h2>
 <section class="level3"><h3 id="regular-grid-regular">Regular grid (<code>"regular"</code>)<a class="anchor" aria-label="anchor" href="#regular-grid-regular"></a>
 </h3>
-<p>Evaluates every combination of <code>n_grid</code> equally spaced values per parameter, including all corners of the region. It is the only method that uses <code>parallel = TRUE</code>; every other method evaluates its points one at a time.</p>
-</section><section class="level3"><h3 id="latin-hypercube-sampling-lhs-the-default">Latin hypercube sampling (<code>"lhs"</code>, the default)<a class="anchor" aria-label="anchor" href="#latin-hypercube-sampling-lhs-the-default"></a>
+<p>Evaluates every combination of <code>n_grid</code> equally spaced values per parameter, including all corners of the region. It finds extremes at the corners, but not those at a limit set by the data. It is the only method that uses <code>parallel = TRUE</code>.</p>
+</section><section class="level3"><h3 id="latin-hypercube-sampling-lhs">Latin hypercube sampling (<code>"lhs"</code>)<a class="anchor" aria-label="anchor" href="#latin-hypercube-sampling-lhs"></a>
 </h3>
-<p>Divides each parameter range into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">N = \lceil n_{grid}^2 \rceil</annotation></semantics></math> intervals, draws one value in each, and permutes the columns (McKay et al., 1979). The design is generated with a fixed internal seed, so the same inputs always give the same bounds, and your own random number stream is left untouched. It evaluates no corners and seldom a point near one, so its bounds can be well inside those of a search that covers the edges, even with many points (see the benchmark below).</p>
+<p>Divides each parameter range into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">N = \lceil n_{grid}^2 \rceil</annotation></semantics></math> intervals, draws one value in each, and permutes the columns (McKay et al., 1979). The design is generated with a fixed internal seed, so the same inputs always give the same bounds, and your own random number stream is left untouched. It evaluates no corners and seldom a point near one.</p>
 </section><section class="level3"><h3 id="low-discrepancy-sequence-sobol">Low-discrepancy sequence (<code>"sobol"</code>)<a class="anchor" aria-label="anchor" href="#low-discrepancy-sequence-sobol"></a>
 </h3>
 <p>Despite its name, this method does not use a Sobol’ sequence. It uses a simple radical-inverse (van der Corput) sequence with a different base for each parameter (bases 2, 3, 5 and 7), a Halton design with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msubsup><mi>n</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n_{grid}^2 \rceil</annotation></semantics></math> points. Like LHS it is deterministic and evaluates no corners.</p>
@@ -282,8 +302,8 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">configs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lhs"</span>, <span class="st">"lhs"</span>, <span class="st">"lhs"</span>, <span class="st">"sobol"</span>, <span class="st">"regular"</span>, <span class="st">"regular"</span>, <span class="st">"adaptive"</span>, <span class="st">"binary"</span><span class="op">)</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">50</span>, <span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edges"</span>, <span class="st">"lhs"</span>, <span class="st">"lhs"</span>, <span class="st">"lhs"</span>, <span class="st">"sobol"</span>, <span class="st">"regular"</span>, <span class="st">"regular"</span>, <span class="st">"adaptive"</span>, <span class="st">"binary"</span><span class="op">)</span>,</span>
+<span>  n_grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">10</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">50</span>, <span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">configs</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
@@ -317,26 +337,26 @@
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">results</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Method"</span>, <span class="st">"`n_grid`"</span>, <span class="st">"Tried"</span>, <span class="st">"Compatible"</span>, <span class="st">"Seconds"</span>,</span>
+<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Method"</span>, <span class="st">"`n_grid`"</span>, <span class="st">"Points"</span>, <span class="st">"Compatible"</span>, <span class="st">"Seconds"</span>,</span>
 <span>                <span class="st">"NIE lower"</span>, <span class="st">"NIE upper"</span>, <span class="st">"NDE lower"</span>, <span class="st">"NDE upper"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<table class="table caption-top" style="width:100%;">
+<table class="table caption-top">
 <colgroup>
 <col style="width: 10%">
 <col style="width: 10%">
-<col style="width: 7%">
+<col style="width: 8%">
 <col style="width: 13%">
 <col style="width: 9%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">Method</th>
 <th style="text-align: right;"><code>n_grid</code></th>
-<th style="text-align: right;">Tried</th>
+<th style="text-align: right;">Points</th>
 <th style="text-align: right;">Compatible</th>
 <th style="text-align: right;">Seconds</th>
 <th style="text-align: right;">NIE lower</th>
@@ -346,88 +366,99 @@
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td style="text-align: left;">edges</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">2500</td>
+<td style="text-align: right;">1686</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.050</td>
+<td style="text-align: right;">1.111</td>
+<td style="text-align: right;">0.768</td>
+<td style="text-align: right;">5.812</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">lhs</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">68</td>
-<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.3</td>
 <td style="text-align: right;">1.053</td>
 <td style="text-align: right;">1.078</td>
 <td style="text-align: right;">1.069</td>
 <td style="text-align: right;">2.755</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">lhs</td>
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">2500</td>
 <td style="text-align: right;">1686</td>
-<td style="text-align: right;">10.9</td>
+<td style="text-align: right;">8.2</td>
 <td style="text-align: right;">1.050</td>
 <td style="text-align: right;">1.099</td>
 <td style="text-align: right;">0.870</td>
 <td style="text-align: right;">4.518</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">lhs</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">10000</td>
 <td style="text-align: right;">6711</td>
-<td style="text-align: right;">45.0</td>
+<td style="text-align: right;">34.7</td>
 <td style="text-align: right;">1.050</td>
 <td style="text-align: right;">1.097</td>
 <td style="text-align: right;">0.878</td>
 <td style="text-align: right;">4.564</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">sobol</td>
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">2500</td>
 <td style="text-align: right;">1673</td>
-<td style="text-align: right;">10.8</td>
+<td style="text-align: right;">8.0</td>
 <td style="text-align: right;">1.051</td>
 <td style="text-align: right;">1.096</td>
 <td style="text-align: right;">0.891</td>
 <td style="text-align: right;">4.159</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">regular</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10000</td>
 <td style="text-align: right;">6390</td>
-<td style="text-align: right;">40.1</td>
+<td style="text-align: right;">29.7</td>
 <td style="text-align: right;">1.050</td>
 <td style="text-align: right;">1.098</td>
 <td style="text-align: right;">0.776</td>
 <td style="text-align: right;">4.977</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">regular</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">50625</td>
 <td style="text-align: right;">32185</td>
-<td style="text-align: right;">205.7</td>
+<td style="text-align: right;">154.4</td>
 <td style="text-align: right;">1.050</td>
 <td style="text-align: right;">1.105</td>
 <td style="text-align: right;">0.779</td>
 <td style="text-align: right;">5.781</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">adaptive</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10065</td>
 <td style="text-align: right;">6423</td>
-<td style="text-align: right;">42.9</td>
+<td style="text-align: right;">32.2</td>
 <td style="text-align: right;">1.050</td>
 <td style="text-align: right;">1.098</td>
 <td style="text-align: right;">0.776</td>
 <td style="text-align: right;">4.977</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">binary</td>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">10016</td>
 <td style="text-align: right;">5888</td>
-<td style="text-align: right;">39.3</td>
+<td style="text-align: right;">29.4</td>
 <td style="text-align: right;">1.050</td>
 <td style="text-align: right;">1.100</td>
 <td style="text-align: right;">0.811</td>
@@ -440,74 +471,24 @@
 <p>Reading the table:</p>
 <ul>
 <li>
-<strong><code>"lhs"</code> agrees with itself and is still too narrow.</strong> Its upper NDE limit is 4.52 with 2,500 points and 4.56 with 10,000. The regular grid reaches 4.98 with 10,000 points and 5.78 with 50,625. The highest effect lies at an edge of the region.</li>
+<strong><code>"edges"</code> gives the widest bounds</strong>, on both sides and for both effects. Its “Points” are the even sample, not the search.</li>
 <li>
-<strong>A small <code>n_grid</code> can change the conclusion.</strong> With <code>"lhs"</code> at <code>n_grid = 10</code> the lower NDE limit is 1.07, above 1. At the default it is 0.87.</li>
+<strong><code>"lhs"</code> agrees with itself and is still too narrow.</strong> Its upper NDE limit is 4.52 with 2,500 points and 4.56 with 10,000, against 5.81 for <code>"edges"</code>. More points of the same kind hardly help.</li>
 <li>
-<strong>The regular grid is not exact either.</strong> From <code>n_grid = 10</code> to 15 its upper NDE limit rises. Its lower limit moves in slightly, because the two grids share few points.</li>
+<strong>A small <code>n_grid</code> can change the conclusion.</strong> With <code>"lhs"</code> at <code>n_grid = 10</code> the lower NDE limit is 1.07, above 1. The true lower limit is 0.77 or less.</li>
 <li>
-<strong>The NIE hardly moves.</strong> How much the search matters depends on the effect and the region.</li>
+<strong>The regular grid comes closer but does not get there.</strong> Its upper NDE limit is 4.98 with 10,000 points and 5.78 with 50,625.</li>
 <li>
-<strong><code>"adaptive"</code></strong> gives the same bounds as the regular grid at the same <code>n_grid</code>, and saves no time: the compatible points span the whole region, so its box is the whole region.</li>
-<li>
-<strong><code>"binary"</code></strong> found some corners incompatible, so it drew 10,000 random points, most of them near the edges.</li>
+<strong><code>"adaptive"</code></strong> gives the same bounds as the regular grid at the same <code>n_grid</code>: the compatible points span the whole region, so its box is the whole region.</li>
 </ul>
-<p>Times are from the computer that built this page. They grow with the number of parameter sets, and a misclassified mediator takes longer for each one than a misclassified exposure.</p>
-</section><section class="level2"><h2 id="choosing-a-method">Choosing a method<a class="anchor" aria-label="anchor" href="#choosing-a-method"></a>
+<p>Times are from the computer that built this page. For all methods but <code>"edges"</code> they grow with the number of parameter sets.</p>
+</section><section class="level2"><h2 id="what-to-report">What to report<a class="anchor" aria-label="anchor" href="#what-to-report"></a>
 </h2>
-<ol type="1">
-<li>
-<strong>Start with the default</strong>, <code>"lhs"</code> at <code>n_grid = 50</code>. It is reproducible and spreads its points evenly. Avoid a small <code>n_grid</code> with <code>"lhs"</code> or <code>"sobol"</code>.</li>
-<li>
-<strong>Add a search that covers the edges</strong>: <code>"regular"</code> at <code>n_grid = 10</code> (10,000 parameter sets), or 15 if time allows. It is the only method that uses <code>parallel = TRUE</code>. At <code>n_grid = 50</code> it would try 6.25 million.</li>
-<li>
-<strong>Report the wider limits</strong>, and name both searches.</li>
-<li>
-<strong>If the two differ enough to change a conclusion</strong>, raise <code>n_grid</code>, above all of the regular grid, until the conclusion stays the same. Keep the widest limits over all searches.</li>
-</ol>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">wide</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">[</span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">Method</span> <span class="op">==</span> <span class="st">"lhs"</span> <span class="op">&amp;</span> <span class="va">results</span><span class="op">$</span><span class="va">n_grid</span> <span class="op">==</span> <span class="fl">50</span><span class="op">)</span> <span class="op">|</span></span>
-<span>                  <span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">Method</span> <span class="op">==</span> <span class="st">"regular"</span> <span class="op">&amp;</span> <span class="va">results</span><span class="op">$</span><span class="va">n_grid</span> <span class="op">==</span> <span class="fl">10</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>NDE_lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">wide</span><span class="op">$</span><span class="va">NDE_lower</span><span class="op">)</span>, NDE_upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">wide</span><span class="op">$</span><span class="va">NDE_upper</span><span class="op">)</span>,</span>
-<span>  NIE_lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">wide</span><span class="op">$</span><span class="va">NIE_lower</span><span class="op">)</span>, NIE_upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">wide</span><span class="op">$</span><span class="va">NIE_upper</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; NDE_lower NDE_upper NIE_lower NIE_upper </span></span>
-<span><span class="co">#&gt; 0.7759693 4.9772469 1.0500390 1.0988446</span></span></code></pre></div>
-</div>
-<p>Here the denser regular grid still raises the upper NDE limit, to 5.78. The conclusion is the same: the bounds on the direct effect include 1.</p>
-<p><a href="introduction.html#check-the-search">Getting started</a> shows both calls in full.</p>
-</section><section class="level2"><h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
-</h2>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead><tr class="header">
-<th>Method</th>
-<th>Same bounds on every run?</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>
-<code>"regular"</code>, <code>"adaptive"</code>
-</td>
-<td>yes</td>
-</tr>
-<tr class="even">
-<td><code>"lhs"</code></td>
-<td>yes; the design uses a fixed internal seed and restores your random stream</td>
-</tr>
-<tr class="odd">
-<td><code>"sobol"</code></td>
-<td>yes</td>
-</tr>
-<tr class="even">
-<td><code>"binary"</code></td>
-<td>only if you call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first</td>
-</tr>
-</tbody>
-</table></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+<ul>
+<li>The bounds, and the parameter set behind each (<code>@extremes</code>). Ask whether those values are believable: a region that is too wide gives bounds that are too wide.</li>
+<li>If <code>@data_limits</code> is inside your region, say so: there the data, and not your region, set the bound.</li>
+<li>If you used another search than the default, name it and its <code>n_grid</code>, and say that the bounds may be too narrow.</li>
+</ul></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>McKay, M. D., Beckman, R. J., &amp; Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. <em>Technometrics</em>, 21(2), 239-245. <a href="https://doi.org/10.1080/00401706.1979.10489755" class="external-link">https://doi.org/10.1080/00401706.1979.10489755</a></p>
 </section><script id="quarto-html-after-body" type="application/javascript">

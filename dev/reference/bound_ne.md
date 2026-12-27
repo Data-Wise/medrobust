@@ -31,7 +31,7 @@ bound_ne(
   verbose = TRUE,
   stratify_by = NULL,
   use_adaptive_grid = TRUE,
-  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary", "edges"),
+  grid_method = c("edges", "lhs", "auto", "regular", "adaptive", "sobol", "binary"),
   min_cell_size = 5
 )
 ```
@@ -77,12 +77,13 @@ bound_ne(
 
 - n_grid:
 
-  Integer from 10 to 200. Sets how many parameter sets are evaluated:
-  `ceiling(n_grid^2)` in all for `grid_method = "lhs"` (the default) and
-  `"sobol"`, and `n_grid` values per parameter, so `n_grid^4` sets, for
-  `"regular"`. For `"edges"` it does not affect the bounds: it sets the
-  size of the sample that shows how much of the region the data
-  contradict. See `grid_method` for the others. Default is 50.
+  Integer from 10 to 200. With the default search, `"edges"`, it does
+  not affect the bounds: it sets the size, `ceiling(n_grid^2)`, of the
+  sample that shows how much of the region the data contradict. For the
+  other searches it sets how many parameter sets are evaluated:
+  `ceiling(n_grid^2)` in all for `"lhs"` and `"sobol"`, and `n_grid`
+  values per parameter, so `n_grid^4` sets, for `"regular"`. See
+  `grid_method` for the others. Default is 50.
 
 - effect_scale:
 
@@ -128,7 +129,8 @@ bound_ne(
 
   Logical. Whether to use parallel processing. It applies to
   `grid_method = "regular"` and to the bootstrap with 100 or more
-  replicates. Default is FALSE.
+  replicates. The default search does not need it and ignores it.
+  Default is FALSE.
 
 - n_cores:
 
@@ -160,23 +162,25 @@ bound_ne(
 
   Character string specifying which points of the sensitivity region are
   evaluated. The lowest and highest effects usually lie on an edge of
-  the region, or where the data begin to contradict it. Only `"edges"`
-  searches there, and we recommend it. The other methods report the
-  minimum and maximum over the compatible points they evaluate, which
-  can be much too narrow. Every one of them except `"binary"` tends to
-  report wider bounds as `n_grid` grows, but that `"lhs"` gives the same
-  bounds at a larger `n_grid` does not show that they are wide enough.
+  the region, or where the data begin to contradict it. Only `"edges"`,
+  the default, searches there. The other methods report the minimum and
+  maximum over the compatible points they evaluate, which can be much
+  too narrow. Use them to reproduce an analysis made with version 0.5.0
+  or earlier, where `"lhs"` was the default. Every one of them except
+  `"binary"` tends to report wider bounds as `n_grid` grows, but that
+  `"lhs"` gives the same bounds at a larger `n_grid` does not show that
+  they are wide enough.
 
-  - `"edges"`: works out which parameter sets the data allow, evaluates
-    8,625 fixed points of that part of the region, many of them on or
-    near its edges, and improves the best ones with an optimizer.
-    Deterministic. See the section on this search.
+  - `"edges"` (default): works out which parameter sets the data allow,
+    evaluates 8,625 fixed points of that part of the region, many of
+    them on or near its edges, and improves the best ones with an
+    optimizer. Deterministic. See the section on this search.
 
-  - `"lhs"` (default): Latin hypercube sample of `ceiling(n_grid^2)`
-    points (McKay et al., 1979; 2,500 at the default `n_grid = 50`),
-    from a fixed internal design, so the bounds are reproducible. It
-    evaluates no corners, and with few points (small `n_grid`) its
-    bounds can be much narrower than a denser search's.
+  - `"lhs"`: Latin hypercube sample of `ceiling(n_grid^2)` points (McKay
+    et al., 1979; 2,500 at the default `n_grid = 50`), from a fixed
+    internal design, so the bounds are reproducible. It evaluates no
+    corners, and with few points (small `n_grid`) its bounds can be much
+    narrower than a denser search's.
 
   - `"regular"`: every combination of `n_grid` equally spaced values per
     parameter (`n_grid^4` points, including all corners). The only
@@ -487,75 +491,26 @@ bounds <- bound_ne(
   confounders = "C1",
   misclassified_variable = "mediator",
   sensitivity_region = sens_region,
-  n_grid = 10,
   ci_method = "analytic", ci_n_boot = 50
 )
 #> Validating inputs...
 #> Preparing data...
 #> 
 #> Computing bounds for mediator misclassification...
-#> Search method: lhs 
-#> Parameter sets to evaluate: 100 
+#> Search method: edges 
+#> Parameter sets to sample besides the search: 2500 
 #> 
-#> Using advanced grid search method: lhs 
-#> 
-#> === Latin Hypercube Sampling ===
-#> Samples: 100 
-#> 
-  |                                                                            
-  |                                                                      |   0%
-  |                                                                            
-  |====                                                                  |   5%
-  |                                                                            
-  |=======                                                               |  10%
-  |                                                                            
-  |==========                                                            |  15%
-  |                                                                            
-  |==============                                                        |  20%
-  |                                                                            
-  |==================                                                    |  25%
-  |                                                                            
-  |=====================                                                 |  30%
-  |                                                                            
-  |========================                                              |  35%
-  |                                                                            
-  |============================                                          |  40%
-  |                                                                            
-  |================================                                      |  45%
-  |                                                                            
-  |===================================                                   |  50%
-  |                                                                            
-  |======================================                                |  55%
-  |                                                                            
-  |==========================================                            |  60%
-  |                                                                            
-  |==============================================                        |  65%
-  |                                                                            
-  |=================================================                     |  70%
-  |                                                                            
-  |====================================================                  |  75%
-  |                                                                            
-  |========================================================              |  80%
-  |                                                                            
-  |============================================================          |  85%
-  |                                                                            
-  |===============================================================       |  90%
-  |                                                                            
-  |==================================================================    |  95%
-  |                                                                            
-  |======================================================================| 100%
-#> Compatible: 100/100 (100.0%)
 #> 
 #> Computing analytic (Imbens-Manski) confidence intervals...
 #> 
 #>  ============================================================ 
 #> COMPUTATION COMPLETE
 #> ============================================================ 
-#> Time elapsed: 3.28 seconds
-#> Compatible parameter sets: 100 / 100 (100.0%)
+#> Time elapsed: 0.24 seconds
+#> Compatible parameter sets: 2500 / 2500 (100.0%)
 #> 
-#> NIE Bounds (OR scale): [1.148, 1.457]
-#> NDE Bounds (OR scale): [1.271, 1.613]
+#> NIE Bounds (OR scale): [1.132, 1.631]
+#> NDE Bounds (OR scale): [1.136, 1.637]
 #> ============================================================ 
 #> 
 
@@ -572,22 +527,24 @@ print(bounds)
 #> ---------------------------------------------------------------------- 
 #> NATURAL INDIRECT EFFECT (NIE)
 #> ---------------------------------------------------------------------- 
-#>   Lower Bound: 1.1483
-#>   Upper Bound: 1.4575
-#>   Width:       0.3092
+#>   Lower Bound: 1.1316
+#>   Upper Bound: 1.6310
+#>   Width:       0.4993
 #> 
 #> ---------------------------------------------------------------------- 
 #> NATURAL DIRECT EFFECT (NDE)
 #> ---------------------------------------------------------------------- 
-#>   Lower Bound: 1.2709
-#>   Upper Bound: 1.6130
-#>   Width:       0.3421
+#>   Lower Bound: 1.1357
+#>   Upper Bound: 1.6369
+#>   Width:       0.5011
 #> 
 #> ---------------------------------------------------------------------- 
 #> SENSITIVITY ANALYSIS
 #> ---------------------------------------------------------------------- 
-#>   Parameter sets evaluated: 100
-#>   Compatible sets:          100 (100.0%)
+#>   The bounds come from a search of the edges. The counts describe a separate
+#>   even sample of the region.
+#>   Parameter sets sampled:   2500
+#>   Compatible sets:          2500 (100.0%)
 #>   Falsified sets:           0 (0.0%)
 #> 
 #> ====================================================================== 
@@ -606,22 +563,24 @@ summary(bounds)
 #> ---------------------------------------------------------------------- 
 #> NATURAL INDIRECT EFFECT (NIE)
 #> ---------------------------------------------------------------------- 
-#>   Lower Bound: 1.1483
-#>   Upper Bound: 1.4575
-#>   Width:       0.3092
+#>   Lower Bound: 1.1316
+#>   Upper Bound: 1.6310
+#>   Width:       0.4993
 #> 
 #> ---------------------------------------------------------------------- 
 #> NATURAL DIRECT EFFECT (NDE)
 #> ---------------------------------------------------------------------- 
-#>   Lower Bound: 1.2709
-#>   Upper Bound: 1.6130
-#>   Width:       0.3421
+#>   Lower Bound: 1.1357
+#>   Upper Bound: 1.6369
+#>   Width:       0.5011
 #> 
 #> ---------------------------------------------------------------------- 
 #> SENSITIVITY ANALYSIS
 #> ---------------------------------------------------------------------- 
-#>   Parameter sets evaluated: 100
-#>   Compatible sets:          100 (100.0%)
+#>   The bounds come from a search of the edges. The counts describe a separate
+#>   even sample of the region.
+#>   Parameter sets sampled:   2500
+#>   Compatible sets:          2500 (100.0%)
 #>   Falsified sets:           0 (0.0%)
 #> 
 #> ====================================================================== 
@@ -646,17 +605,31 @@ summary(bounds)
 #> Data Summary:
 #>   Sample size: 8000
 #> 
+#> Parameter Sets Behind the Bounds:
+#>      bound  sn0  sp0 psi_sn psi_sp      NIE      NDE
+#>  NIE_lower 0.99 0.99    1.5    0.8 1.131628 1.636859
+#>  NIE_upper 0.80 0.80    0.8    1.5 1.630955 1.135724
+#>  NDE_lower 0.80 0.80    0.8    1.5 1.630955 1.135724
+#>  NDE_upper 0.99 0.99    1.5    0.8 1.131628 1.636859
+#> 
+#> Lower Limits Set by the Data:
+#>  parameter outcome lower_limit          cell
+#>        sn0       0   0.4060377 A = 1, C1 = 1
+#>        sn1       1   0.5914742 A = 1, C1 = 1
+#>        sp0       0   0.7831382 A = 0, C1 = 0
+#>        sp1       1   0.6288344 A = 0, C1 = 0
+#> 
 #> Compatible Parameter Sets (first 5):
 #>         sn0       sp0    psi_sn    psi_sp      NIE      NDE
-#> 1 0.9542000 0.9348607 1.3537490 0.9619354 1.160986 1.595467
-#> 2 0.8454987 0.8497896 1.4162717 1.0896619 1.265177 1.464075
-#> 3 0.8325232 0.9779831 0.9926369 1.0026117 1.201886 1.541173
-#> 4 0.9305171 0.8085158 0.8983405 1.0358055 1.313987 1.409690
-#> 5 0.9026740 0.9621810 0.9561360 0.9497378 1.177392 1.573235
+#> 1 0.9815320 0.9585506 0.8808358 0.9098073 1.148836 1.612340
+#> 2 0.9832783 0.9898728 1.4851147 1.0471658 1.133380 1.634327
+#> 3 0.9177752 0.9255008 0.8886549 1.2274103 1.203345 1.539304
+#> 4 0.9547766 0.9187892 1.4561644 1.0303258 1.170362 1.582684
+#> 5 0.9295343 0.9735714 1.2368344 1.0909767 1.151959 1.607969
 #> 
 bounds@analytic_ci$NDE   # raw [L, U] plus Imbens-Manski confidence interval
 #>        lower        upper     se_lower     se_upper     ci_lower     ci_upper 
-#>   1.27088581   1.61302492   0.08751905   0.10507136   1.12692987   1.78585183 
+#>   1.13572351   1.63685853   0.07117624   0.08686498   1.01864909   1.77973862 
 #> n_used_lower n_used_upper 
 #>  50.00000000  50.00000000 
 

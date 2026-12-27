@@ -54,7 +54,7 @@ the true effect."><meta property="og:image" content="https://data-wise.github.io
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -166,7 +166,7 @@ whole grid. Fits with <code>grid_method = "edges"</code> differ; see below.</p>
     <h2 id="resamples-that-cannot-be-used">Resamples that cannot be used<a class="anchor" aria-label="anchor" href="#resamples-that-cannot-be-used"></a></h2>
 
 
-<p>A resample gives no effect at the fixed parameter when it falsifies that parameter, or
+<p>For fits with the other searches, a resample gives no effect at the fixed parameter when it falsifies that parameter, or
 (under mediator misclassification) when one of its cells has too few rows. Such
 resamples are left out, so the standard error describes only the resamples in which
 the parameter is compatible. This is common, because the lowest and highest effects
@@ -179,7 +179,7 @@ does not remove the first problem.</p>
     <h2 id="fits-that-searched-the-edges">Fits that searched the edges<a class="anchor" aria-label="anchor" href="#fits-that-searched-the-edges"></a></h2>
 
 
-<p>For a fit with <code>grid_method = "edges"</code> the search is repeated in each resample, in a
+<p>For a fit with <code>grid_method = "edges"</code>, the default, the search is repeated in each resample, in a
 short form. A bound at a limit set by the data then moves with the data, and a resample is
 lost only when no parameter set in the region fits it, or a cell has too few rows. A bound
 of 0 or <code>Inf</code> that is marked as infinite has no standard error: the interval ends
@@ -224,7 +224,7 @@ for the bounds being too narrow on average with many groups or few rows
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ci</span><span class="op">$</span><span class="va">NDE</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        lower        upper     se_lower     se_upper     ci_lower     ci_upper </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    1.3592882    1.6583075    0.1735582    0.1731216    1.0731786    1.9436975 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.2249225    1.6774407    0.1842724    0.1968514    0.9217498    2.0013089 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> n_used_lower n_used_upper </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   50.0000000   50.0000000 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

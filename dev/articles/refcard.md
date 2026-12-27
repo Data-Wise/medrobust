@@ -39,21 +39,23 @@ fit
     ----------------------------------------------------------------------
     NATURAL INDIRECT EFFECT (NIE)
     ----------------------------------------------------------------------
-      Lower Bound: 1.2052
-      Upper Bound: 1.3055
-      Width:       0.1003
+      Lower Bound: 1.2043
+      Upper Bound: 1.3128
+      Width:       0.1085
 
     ----------------------------------------------------------------------
     NATURAL DIRECT EFFECT (NDE)
     ----------------------------------------------------------------------
-      Lower Bound: 1.1588
-      Upper Bound: 1.7299
-      Width:       0.5711
+      Lower Bound: 1.1453
+      Upper Bound: 1.8055
+      Width:       0.6601
 
     ----------------------------------------------------------------------
     SENSITIVITY ANALYSIS
     ----------------------------------------------------------------------
-      Parameter sets evaluated: 2500
+      The bounds come from a search of the edges. The counts describe a separate
+      even sample of the region.
+      Parameter sets sampled:   2500
       Compatible sets:          2500 (100.0%)
       Falsified sets:           0 (0.0%)
 
@@ -69,11 +71,10 @@ t(sapply(fit@analytic_ci[c("NDE", "NIE")], function(x) unlist(x[c("ci_lower", "c
 ```
 
          ci_lower ci_upper
-    NDE 0.9810102 2.106345
-    NIE 1.1544392 1.393550
+    NDE 0.9609596 2.212203
+    NIE 1.1518657 1.409600
 
-This is one search. Before you report, run a second one: see [Before you
-report](#before-you-report).
+For what to check next, see [Before you report](#before-you-report).
 
 ## Data
 
@@ -122,8 +123,8 @@ explains where the ranges come from.
 |----|----|----|
 | `misclassified_variable` | `"exposure"` | Always set it |
 | `effect_scale` | `"OR"` | Or `"RR"`, `"RD"` |
-| `grid_method` | `"lhs"` | `"regular"` covers the edges |
-| `n_grid` | 50 | 10 to 200. `"lhs"`: `n_grid`² parameter sets; `"regular"`: `n_grid`⁴ |
+| `grid_method` | `"edges"` | `"lhs"` reproduces analyses made up to version 0.5.0 |
+| `n_grid` | 50 | 10 to 200. Size of the sample behind `falsified_proportion`, not of the search |
 | `ci_method` | `"none"` | `"analytic"` adds Imbens–Manski intervals |
 | `ci_n_boot` | 200 | Resamples for the intervals |
 
@@ -135,8 +136,10 @@ explains where the ranges come from.
 | `fit@NIE_lower`, `fit@NIE_upper` | Bounds on the indirect effect |
 | `fit@analytic_ci$NDE`, `$NIE` | Intervals, with the resamples used |
 | `fit@naive_estimates` | Effects that ignore the error |
-| `fit@falsified_proportion` | Share of parameter sets the data contradict |
-| `fit@compatible_sets` | The parameter sets that remain, with their effects |
+| `fit@extremes` | The parameter set behind each bound |
+| `fit@data_limits` | Lowest sensitivity and specificity the data allow |
+| `fit@falsified_proportion` | Share of an even sample of the region that the data contradict |
+| `fit@compatible_sets` | The sampled parameter sets that remain, with their effects |
 | `fit@reason` | Why there are no bounds, or `NULL` |
 
 No effect is 1 on the OR and RR scales and 0 on the RD scale.
@@ -147,7 +150,9 @@ No effect is 1 on the OR and RR scales and 0 on the RD scale.
 | Bounds exclude it, interval includes it | Sampling error could account for the rest |
 | Bounds include it | Error within the region could account for the effect |
 | `NA`, `insufficient_stratum_support` | Nothing was tested: some cells are too small |
-| `NA`, `infeasible_no_compatible_sets` | The data contradict every parameter set tried |
+| `NA`, `infeasible_no_compatible_sets` | The data contradict every parameter set in the region |
+| `NA`, `no_defined_effect` | The effect cannot be computed, for example without events |
+| 0 or `Inf` | The region is too wide to limit the effect on that side, or a group has no events |
 
 ## Other tasks
 
@@ -169,12 +174,9 @@ No effect is 1 on the OR and RR scales and 0 on the RD scale.
 The region was chosen before looking at the bounds, with a source for
 each range.
 
-Two searches were run, `"lhs"` at `n_grid = 50` and `"regular"` at
-`n_grid = 10` or more, and the wider limits are reported
-([why](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md)).
+The parameter sets behind the bounds (`fit@extremes`) are believable.
 
-Intervals are given, from the lowest to the highest end of the two
-searches, and few resamples were lost.
+Intervals are given, and few resamples were lost.
 
 The share of contradicted parameter sets is given, as contradicted by
 the data, not ruled out.

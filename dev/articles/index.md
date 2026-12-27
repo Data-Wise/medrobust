@@ -6,8 +6,8 @@
   medrobust](https://data-wise.github.io/medrobust/dev/articles/introduction.md):
 
   From a data frame to bounds you can report: prepare the data, choose a
-  sensitivity region, compute the bounds, check the search, and read the
-  result.
+  sensitivity region, compute the bounds, see what gives them, and read
+  the result.
 
 - [Troubleshooting: No Bounds, NA and
   Warnings](https://data-wise.github.io/medrobust/dev/articles/troubleshooting.md):
@@ -56,9 +56,9 @@ Sensitivity region and worked examples
   from misclassified data, which error rates the data can contradict,
   and how the bounds and intervals are built.
 
-- [Grid Search: Which Parameter Sets Are
-  Tried](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md):
+- [How the Bounds Are
+  Searched](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md):
 
-  How bound_ne() searches the sensitivity region: what each grid_method
-  evaluates, how long it takes, and how to check that the bounds are
-  wide enough.
+  How bound_ne() finds the lowest and highest effect in the sensitivity
+  region, why the default search looks at the edges, and what the older
+  searches miss.

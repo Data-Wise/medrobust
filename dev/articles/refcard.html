@@ -79,7 +79,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
 <li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -165,21 +165,23 @@ Misclassified Variable: exposure
 ----------------------------------------------------------------------
 NATURAL INDIRECT EFFECT (NIE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.2052
-  Upper Bound: 1.3055
-  Width:       0.1003
+  Lower Bound: 1.2043
+  Upper Bound: 1.3128
+  Width:       0.1085
 
 ----------------------------------------------------------------------
 NATURAL DIRECT EFFECT (NDE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.1588
-  Upper Bound: 1.7299
-  Width:       0.5711
+  Lower Bound: 1.1453
+  Upper Bound: 1.8055
+  Width:       0.6601
 
 ----------------------------------------------------------------------
 SENSITIVITY ANALYSIS
 ----------------------------------------------------------------------
-  Parameter sets evaluated: 2500
+  The bounds come from a search of the edges. The counts describe a separate
+  even sample of the region.
+  Parameter sets sampled:   2500
   Compatible sets:          2500 (100.0%)
   Falsified sets:           0 (0.0%)
 
@@ -194,11 +196,11 @@ Use summary() for detailed diagnostics
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">fit</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE"</span>, <span class="st">"NIE"</span><span class="op">)</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     ci_lower ci_upper
-NDE 0.9810102 2.106345
-NIE 1.1544392 1.393550</code></pre>
+NDE 0.9609596 2.212203
+NIE 1.1518657 1.409600</code></pre>
 </div>
 </div>
-<p>This is one search. Before you report, run a second one: see <a href="#before-you-report">Before you report</a>.</p>
+<p>For what to check next, see <a href="#before-you-report">Before you report</a>.</p>
 </section><section class="level2"><h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
 <table class="table caption-top">
@@ -319,14 +321,14 @@ NIE 1.1544392 1.393550</code></pre>
 </tr>
 <tr class="odd">
 <td><code>grid_method</code></td>
-<td><code>"lhs"</code></td>
+<td><code>"edges"</code></td>
 <td>
-<code>"regular"</code> covers the edges</td>
+<code>"lhs"</code> reproduces analyses made up to version 0.5.0</td>
 </tr>
 <tr class="even">
 <td><code>n_grid</code></td>
 <td>50</td>
-<td>10 to 200. <code>"lhs"</code>: <code>n_grid</code>² parameter sets; <code>"regular"</code>: <code>n_grid</code>⁴</td>
+<td>10 to 200. Size of the sample behind <code>falsified_proportion</code>, not of the search</td>
 </tr>
 <tr class="odd">
 <td><code>ci_method</code></td>
@@ -375,12 +377,20 @@ NIE 1.1544392 1.393550</code></pre>
 <td>Effects that ignore the error</td>
 </tr>
 <tr class="odd">
+<td><code>fit@extremes</code></td>
+<td>The parameter set behind each bound</td>
+</tr>
+<tr class="even">
+<td><code>fit@data_limits</code></td>
+<td>Lowest sensitivity and specificity the data allow</td>
+</tr>
+<tr class="odd">
 <td><code>fit@falsified_proportion</code></td>
-<td>Share of parameter sets the data contradict</td>
+<td>Share of an even sample of the region that the data contradict</td>
 </tr>
 <tr class="even">
 <td><code>fit@compatible_sets</code></td>
-<td>The parameter sets that remain, with their effects</td>
+<td>The sampled parameter sets that remain, with their effects</td>
 </tr>
 <tr class="odd">
 <td><code>fit@reason</code></td>
@@ -422,7 +432,18 @@ NIE 1.1544392 1.393550</code></pre>
 <td>
 <code>NA</code>, <code>infeasible_no_compatible_sets</code>
 </td>
-<td>The data contradict every parameter set tried</td>
+<td>The data contradict every parameter set in the region</td>
+</tr>
+<tr class="even">
+<td>
+<code>NA</code>, <code>no_defined_effect</code>
+</td>
+<td>The effect cannot be computed, for example without events</td>
+</tr>
+<tr class="odd">
+<td>0 or <code>Inf</code>
+</td>
+<td>The region is too wide to limit the effect on that side, or a group has no events</td>
 </tr>
 </tbody>
 </table></section><section class="level2"><h2 id="other-tasks">Other tasks<a class="anchor" aria-label="anchor" href="#other-tasks"></a>
@@ -486,8 +507,8 @@ NIE 1.1544392 1.393550</code></pre>
 </h2>
 <ul class="task-list">
 <li><label><input type="checkbox">The region was chosen before looking at the bounds, with a source for each range.</label></li>
-<li><label><input type="checkbox">Two searches were run, <code>"lhs"</code> at <code>n_grid = 50</code> and <code>"regular"</code> at <code>n_grid = 10</code> or more, and the wider limits are reported (<a href="grid-search-algorithms.html">why</a>).</label></li>
-<li><label><input type="checkbox">Intervals are given, from the lowest to the highest end of the two searches, and few resamples were lost.</label></li>
+<li><label><input type="checkbox">The parameter sets behind the bounds (<code>fit@extremes</code>) are believable.</label></li>
+<li><label><input type="checkbox">Intervals are given, and few resamples were lost.</label></li>
 <li><label><input type="checkbox">The share of contradicted parameter sets is given, as contradicted by the data, not ruled out.</label></li>
 <li><label><input type="checkbox">The remaining <a href="identification-math.html#assumptions">assumptions</a> are stated.</label></li>
 </ul>

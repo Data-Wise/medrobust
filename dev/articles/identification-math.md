@@ -345,7 +345,7 @@ Two separate errors remain, and each needs its own remedy:
 | Cause | Only some points of the region are tried | The data are a sample |
 | Effect | The bounds are too narrow, never too wide | The bounds are too low or too high |
 | More data help? | No | Yes |
-| What to do | Compare searches, one of which covers the edges: [grid search](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md) | Add confidence intervals |
+| What to do | Use the default [search of the edges](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md) | Add confidence intervals |
 
 With more data, the bounds settle on an interval and in general not on
 one number, unless the region is a single parameter set.
@@ -376,11 +376,13 @@ For a 95% interval, $`k`$ lies between 1.645 (wide bounds) and 1.960
 - **Standard errors.**
   [`bound_ci()`](https://data-wise.github.io/medrobust/dev/reference/bound_ci.md),
   and `bound_ne(ci_method = "analytic")`, resample the data 200 times by
-  default. Each time they recompute the effect only at the two parameter
-  sets that gave the limits, without a new search.
-- **Lost resamples.** A resample that contradicts its parameter set
-  cannot be used. The result gives the number used, and a warning
-  appears when more than 10% are lost
+  default. Each time they repeat a short search. With the older searches
+  they recompute the effect only at the two parameter sets that gave the
+  limits.
+- **Lost resamples.** A resample that contradicts the whole region
+  cannot be used, nor, with the older searches, one that contradicts its
+  parameter set. The result gives the number used, and a warning appears
+  when more than 10% are lost
   ([Troubleshooting](https://data-wise.github.io/medrobust/dev/articles/troubleshooting.html#lost-resamples)).
 - **What it leaves out.** The interval does not allow for search error
   or for a wrong sensitivity region.

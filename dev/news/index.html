@@ -42,7 +42,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works"><li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
@@ -73,16 +73,29 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="medrobust-development-version">medrobust (development version)<a class="anchor" aria-label="anchor" href="#medrobust-development-version"></a></h2>
+<div class="section level3">
+<h3 id="results-that-change-development-version">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-development-version"></a></h3>
 <ul><li>
-<strong>A search that reaches the edges (<a href="https://github.com/data-wise/medrobust/issues/82" class="external-link">#82</a>).</strong> <code>bound_ne(grid_method = "edges")</code> works out which parameter sets the data allow and looks for the extremes there, on the edges of the sensitivity region and at the limits set by the data. The other searches do not reach these, so their bounds can be much too narrow. For <code>gesthtn</code> and the region of its article, the indirect effect (odds ratio) is [1.03, 1.58] instead of [1.04, 1.39] with the default search. We recommend <code>"edges"</code>; the default is still <code>"lhs"</code> in this version.
-<ul><li>The result has two new properties: <code>@extremes</code>, the parameter set behind each bound, and <code>@data_limits</code>, the lowest sensitivity and specificity that the data allow.</li>
+<strong>Bounds become wider (<a href="https://github.com/data-wise/medrobust/issues/82" class="external-link">#82</a>).</strong> <code><a href="../reference/bound_ne.html">bound_ne()</a></code> has a new default search, <code>grid_method = "edges"</code>. It works out which parameter sets the data allow and looks for the extremes there, on the edges of the sensitivity region and at the limits set by the data. The old default, <code>"lhs"</code>, never reached these, so its bounds were too narrow, sometimes by much. For <code>gesthtn</code> and the region of its article, the indirect effect (odds ratio) is [1.03, 1.58] instead of [1.04, 1.39]. Rerun your analyses. To reproduce an old result, use <code>grid_method = "lhs"</code>.</li>
+<li>
+<strong><code><a href="../reference/power_analysis.html">power_analysis()</a></code></strong> uses the new search too, so it describes the bounds that you will get.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
+<ul><li>The result of the new search has two new properties: <code>@extremes</code>, the parameter set behind each bound, and <code>@data_limits</code>, the lowest sensitivity and specificity that the data allow.</li>
 <li>A bound that is truly 0 or infinite is reported as such.</li>
 <li>
 <code><a href="../reference/bound_ci.html">bound_ci()</a></code> repeats a short search in each resample, so few or no resamples are lost at a limit set by the data. The bootstrap resamples the cell counts and takes seconds.</li>
-</ul></li>
-<li>
-<strong>BCa intervals.</strong> They no longer stop with an error when all or none of the bootstrap estimates are below the bound.</li>
+<li>With the new search, <code>n_grid</code> does not affect the bounds. It sets the size of the sample that shows how much of the region the data contradict.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="fixed-development-version">Fixed<a class="anchor" aria-label="anchor" href="#fixed-development-version"></a></h3>
+<ul><li>
+<strong>BCa intervals.</strong> They no longer stop with an error when all or none of the bootstrap estimates are below the bound.</li>
+<li>
+<strong>One undefined effect.</strong> When only one of the two effects can be computed, the bootstrap and <code><a href="../reference/sensitivity_plot.html">sensitivity_plot()</a></code> still give the other.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="medrobust-050-2026-12-26">medrobust 0.5.0 (2026-12-26)<a class="anchor" aria-label="anchor" href="#medrobust-050-2026-12-26"></a></h2>
 <div class="section level3">

@@ -79,7 +79,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
 <li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -300,9 +300,9 @@ Sn_1 = \frac{\psi_{sn}\, Sn_0}{1 - Sn_0 + \psi_{sn}\, Sn_0},
 <li>Which variable is misclassified, and why the error may depend on the outcome.</li>
 <li>The region, with a source or reason for each range.</li>
 <li>How continuous confounders were grouped, and the smallest cell.</li>
-<li>The search: <code>grid_method</code>, <code>n_grid</code>, the number of parameter sets evaluated, and the second search that covers the edges.</li>
+<li>The search, if it is not the default, and the parameter sets behind the bounds (<code>@extremes</code>).</li>
 <li>The share of parameter sets the data contradicted, and which values remained.</li>
-<li>The naive estimates, the bounds, and the Imbens–Manski intervals (the outer ends of both searches), with the number of resamples used if some were lost.</li>
+<li>The naive estimates, the bounds, and the Imbens–Manski intervals, with the number of resamples used if some were lost.</li>
 <li>The remaining assumptions: no unmeasured confounding, no confounder of mediator and outcome that the exposure affects, no other misclassified variable, and errors that depend only on the true value and the outcome. <code><a href="../reference/bound_ne.html">?bound_ne</a></code> has the full list.</li>
 <li>The package version and the seed.</li>
 </ol>

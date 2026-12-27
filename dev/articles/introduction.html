@@ -5,8 +5,8 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Getting Started with medrobust • medrobust</title>
-<meta name="description" content="From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result.">
-<meta property="og:description" content="From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, check the search, and read the result.">
+<meta name="description" content="From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, see what gives them, and read the result.">
+<meta property="og:description" content="From a data frame to bounds you can report: prepare the data, choose a sensitivity region, compute the bounds, see what gives them, and read the result.">
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -79,7 +79,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
 <li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -256,21 +256,23 @@ Misclassified Variable: exposure
 ----------------------------------------------------------------------
 NATURAL INDIRECT EFFECT (NIE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.1940
-  Upper Bound: 1.2780
-  Width:       0.0839
+  Lower Bound: 1.1932
+  Upper Bound: 1.2835
+  Width:       0.0903
 
 ----------------------------------------------------------------------
 NATURAL DIRECT EFFECT (NDE)
 ----------------------------------------------------------------------
-  Lower Bound: 1.2464
-  Upper Bound: 1.9004
-  Width:       0.6540
+  Lower Bound: 1.2320
+  Upper Bound: 1.9830
+  Width:       0.7510
 
 ----------------------------------------------------------------------
 SENSITIVITY ANALYSIS
 ----------------------------------------------------------------------
-  Parameter sets evaluated: 2500
+  The bounds come from a search of the edges. The counts describe a separate
+  even sample of the region.
+  Parameter sets sampled:   2500
   Compatible sets:          2500 (100.0%)
   Falsified sets:           0 (0.0%)
 
@@ -279,53 +281,32 @@ Use summary() for detailed diagnostics
 ====================================================================== </code></pre>
 </div>
 </div>
-<p><code><a href="../reference/bound_ne.html">bound_ne()</a></code> tried 2500 combinations of the four parameters. It dropped those that the data contradict (here 0) and computed both effects for the rest. The bounds are the lowest and highest effects found, by default as odds ratios.</p>
-</section><section class="level2"><h2 id="check-the-search">4. Check the search<a class="anchor" aria-label="anchor" href="#check-the-search"></a>
+<p>The bounds are the lowest and highest effects over all parameter sets in the region that fit the data, by default as odds ratios. <code><a href="../reference/bound_ne.html">bound_ne()</a></code> looks for them on the edges of the region and where the data begin to contradict it, because the extremes are usually there.</p>
+<p>The counts at the end describe something else: an even sample of 2500 parameter sets, which shows how much of the region the data contradict. Here they contradict 0 of them.</p>
+</section><section class="level2"><h2 id="see-what-gives-the-bounds">4. See what gives the bounds<a class="anchor" aria-label="anchor" href="#see-what-gives-the-bounds"></a>
 </h2>
-<p>The search samples the region, so it can only report bounds that are too narrow, never too wide. The default search does not visit the edges, where the extremes often are. Run a second search that does, and use the wider limits:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">study</span>,</span>
-<span>  exposure <span class="op">=</span> <span class="st">"A_star"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>, confounders <span class="op">=</span> <span class="st">"age5"</span>,</span>
-<span>  misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>  sensitivity_region <span class="op">=</span> <span class="va">region</span>,</span>
-<span>  grid_method <span class="op">=</span> <span class="st">"regular"</span>, n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  ci_method <span class="op">=</span> <span class="st">"analytic"</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Many resamples could not be used for the confidence intervals, because
-they falsify the parameter set of the bound or have too few rows in a cell.
-Used of 200: NIE lower 200, NIE upper 184, NDE lower 200, NDE upper 174. The
-intervals may be too narrow and can change with the seed; see ?bound_ci.</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">limits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>NDE_lower <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NDE_lower</span>, NDE_upper <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NDE_upper</span>,</span>
-<span>    NIE_lower <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NIE_lower</span>, NIE_upper <span class="op">=</span> <span class="va">fit</span><span class="op">@</span><span class="va">NIE_upper</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fu">limits</span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span>, regular <span class="op">=</span> <span class="fu">limits</span><span class="op">(</span><span class="va">edges</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">wider</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">both</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">]</span>, <span class="fl">2</span>, <span class="va">min</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">both</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">]</span>, <span class="fl">2</span>, <span class="va">max</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">both</span>, wider <span class="op">=</span> <span class="va">wider</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">bounds</span><span class="op">@</span><span class="va">extremes</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bound"</span>, <span class="st">"sn0"</span>, <span class="st">"sp0"</span>, <span class="st">"psi_sn"</span>, <span class="st">"NIE"</span>, <span class="st">"NDE"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>        NDE_lower NDE_upper NIE_lower NIE_upper
-default     1.246     1.900     1.194     1.278
-regular     1.232     1.983     1.193     1.284
-wider       1.232     1.983     1.193     1.284</code></pre>
+<pre><code>      bound  sn0  sp0 psi_sn      NIE      NDE
+1 NIE_lower 0.95 0.95      2 1.193248 1.455647
+2 NIE_upper 0.75 0.85      1 1.283539 1.982971
+3 NDE_lower 0.75 0.95      2 1.229952 1.231976
+4 NDE_upper 0.75 0.85      1 1.283539 1.982971</code></pre>
 </div>
 </div>
-<p>The warning is about the confidence intervals; section 5 comes back to it.</p>
-<p>If the two searches differ enough to change your conclusion, increase <code>n_grid</code> in both. The <a href="grid-search-algorithms.html">grid search article</a> explains the methods.</p>
+<p>Each row is the parameter set behind one bound. All of them are at an end of a range, so a wider region would give wider bounds. Ask whether these values are believable: the bounds are only as good as the region.</p>
+<p>The search is numerical and very accurate in our tests, but it is not a proof. The <a href="grid-search-algorithms.html">search article</a> explains it.</p>
 </section><section class="level2"><h2 id="read-the-result">5. Read the result<a class="anchor" aria-label="anchor" href="#read-the-result"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-bounds" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1.">
+<div id="fig-bounds" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 1.23 to 1.98 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="introduction_files/figure-html/fig-bounds-1.png" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 1.25 to 1.90 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1." width="672">
+<img src="introduction_files/figure-html/fig-bounds-1.png" alt="Bounds plot on the odds ratio scale. The direct effect bar runs from 1.23 to 1.98 with the naive estimate, 1.46, inside it. The indirect effect bar runs from 1.19 to 1.28 and the naive estimate, 1.17, lies just below it. Both bars are above 1." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bounds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 1: Bounds on the natural effects, as odds ratios
@@ -336,37 +317,32 @@ Figure 1: Bounds on the natural effects, as odds ratios
 <p>The bars are the bounds. The orange diamonds are the naive estimates, which ignore misclassification. The dashed line marks no effect.</p>
 <p><strong>The bounds allow for misclassification, not for chance.</strong> They are computed from the observed proportions as if the sample were the population. Because the data are simulated, we can see what that means:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">@</span><span class="va">true_effects</span></span>
-<span><span class="va">ends</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span></span>
-<span><span class="va">interval</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>  NDE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span>, <span class="va">edges</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  NIE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span>, <span class="va">edges</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">[</span><span class="va">ends</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">interval</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ends</span></span>
+<span><span class="va">interval</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>NDE <span class="op">=</span> <span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span>, NIE <span class="op">=</span> <span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NIE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  true <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">NDE</span>, <span class="va">truth</span><span class="op">$</span><span class="va">NIE</span><span class="op">)</span>,</span>
-<span>  bound_lower <span class="op">=</span> <span class="va">wider</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE_lower"</span>, <span class="st">"NIE_lower"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>  bound_upper <span class="op">=</span> <span class="va">wider</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE_upper"</span>, <span class="st">"NIE_upper"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  bound_lower <span class="op">=</span> <span class="va">interval</span><span class="op">[</span>, <span class="st">"lower"</span><span class="op">]</span>,</span>
+<span>  bound_upper <span class="op">=</span> <span class="va">interval</span><span class="op">[</span>, <span class="st">"upper"</span><span class="op">]</span>,</span>
 <span>  ci_lower <span class="op">=</span> <span class="va">interval</span><span class="op">[</span>, <span class="st">"ci_lower"</span><span class="op">]</span>,</span>
 <span>  ci_upper <span class="op">=</span> <span class="va">interval</span><span class="op">[</span>, <span class="st">"ci_upper"</span><span class="op">]</span>,</span>
 <span>  row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NDE"</span>, <span class="st">"NIE"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     true bound_lower bound_upper ci_lower ci_upper
-NDE 1.475       1.232       1.983     1.02    2.422
-NIE 1.189       1.193       1.284     1.14    1.382</code></pre>
+NDE 1.475       1.232       1.983    1.025    2.462
+NIE 1.189       1.193       1.284    1.141    1.375</code></pre>
 </div>
 </div>
-<p>The true NIE, 1.189, lies just outside its bounds. Nothing is wrong: the bounds move from sample to sample. The 95% Imbens–Manski interval (<code>ci_lower</code>, <code>ci_upper</code>; the outer ends of the two searches) adds this sampling error, and it covers the true value. So use the interval, not the bounds alone, before you say that an effect exists. It rests on 200 resamples of the data. <code><a href="../reference/bound_ne.html">bound_ne()</a></code> warns when more than 10% could not be used: the more are lost, the less reliable the interval. Here the loss is modest (174 of 200 were used at the upper limit of the NDE in the second search).</p>
+<p>The true NIE, 1.189, lies just outside its bounds. Nothing is wrong: the bounds move from sample to sample. The 95% Imbens–Manski interval (<code>ci_lower</code>, <code>ci_upper</code>) adds this sampling error, and it covers the true value. So use the interval, not the bounds alone, before you say that an effect exists. It rests on 200 resamples of the data. <code><a href="../reference/bound_ne.html">bound_ne()</a></code> warns when more than 10% could not be used: the more are lost, the less reliable the interval. Here all 200 were used.</p>
 <p>The next plot shows how the bounds depend on one parameter:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sensitivity_plot.html">sensitivity_plot</a></span><span class="op">(</span><span class="va">bounds</span>, param <span class="op">=</span> <span class="st">"psi_sn"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-sensitivity" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1.">
+<div id="fig-sensitivity" class="quarto-float quarto-figure quarto-figure-center" alt="Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1. Long-dashed lines mark the bounds over the whole region, wider than the bands: 1.23 and 1.98, and 1.19 and 1.28.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="introduction_files/figure-html/fig-sensitivity-1.png" alt="Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1." width="672">
+<img src="introduction_files/figure-html/fig-sensitivity-1.png" alt="Bounds along psi_sn from 1 to 2. The band of the direct effect falls from 1.54 to 1.90 at 1 to about 1.25 to 1.61 at 2. The band of the indirect effect stays near 1.20 to 1.28. Neither band reaches 1. Long-dashed lines mark the bounds over the whole region, wider than the bands: 1.23 and 1.98, and 1.19 and 1.28." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 2: Bounds along the differential sensitivity parameter
@@ -374,12 +350,12 @@ Figure 2: Bounds along the differential sensitivity parameter
 </div>
 </div>
 </div>
-<p>Each step shows the lowest and highest effect among parameter sets with similar <code>psi_sn</code>. Solid lines are the naive estimates.</p>
+<p>Each step shows the lowest and highest effect among sampled parameter sets with similar <code>psi_sn</code>. The long-dashed lines are the bounds over the whole region, and the solid lines the naive estimates.</p>
 </section><section class="level2"><h2 id="report-it">6. Report it<a class="anchor" aria-label="anchor" href="#report-it"></a>
 </h2>
 <p>For this example:</p>
 <blockquote>
-<p>We assessed how differential misclassification of the self-reported exposure could affect the results. We allowed sensitivity of 0.75 to 0.95 and specificity of 0.85 to 0.95 among people without the outcome, and odds of correctly reporting an exposure up to twice as high among people with it. Over this region the direct effect ranged from an odds ratio of 1.23 to 1.98 (95% Imbens–Manski interval 1.02 to 2.42) and the indirect effect from 1.19 to 1.28 (1.14 to 1.38).</p>
+<p>We assessed how differential misclassification of the self-reported exposure could affect the results. We allowed sensitivity of 0.75 to 0.95 and specificity of 0.85 to 0.95 among people without the outcome, and odds of correctly reporting an exposure up to twice as high among people with it. Over this region the direct effect ranged from an odds ratio of 1.23 to 1.98 (95% Imbens–Manski interval 1.03 to 2.46) and the indirect effect from 1.19 to 1.28 (1.14 to 1.38).</p>
 </blockquote>
 <p>The statement holds only if the true error lies in the region and there is no unmeasured confounding; <code><a href="../reference/bound_ne.html">?bound_ne</a></code> lists all the assumptions.</p>
 </section><section class="level2"><h2 id="if-you-get-no-bounds">If you get no bounds<a class="anchor" aria-label="anchor" href="#if-you-get-no-bounds"></a>

@@ -83,27 +83,27 @@ differ; see below.
 
 ## Resamples that cannot be used
 
-A resample gives no effect at the fixed parameter when it falsifies that
-parameter, or (under mediator misclassification) when one of its cells
-has too few rows. Such resamples are left out, so the standard error
-describes only the resamples in which the parameter is compatible. This
-is common, because the lowest and highest effects often lie at the edge
-of the compatible region. The elements `n_used_lower` and `n_used_upper`
-give the number used. If more than 10% are lost at any endpoint,
-`bound_ci()` warns: the interval may then be too narrow and can change
-with the seed. A larger `n_boot` makes it more stable but does not
-remove the first problem.
+For fits with the other searches, a resample gives no effect at the
+fixed parameter when it falsifies that parameter, or (under mediator
+misclassification) when one of its cells has too few rows. Such
+resamples are left out, so the standard error describes only the
+resamples in which the parameter is compatible. This is common, because
+the lowest and highest effects often lie at the edge of the compatible
+region. The elements `n_used_lower` and `n_used_upper` give the number
+used. If more than 10% are lost at any endpoint, `bound_ci()` warns: the
+interval may then be too narrow and can change with the seed. A larger
+`n_boot` makes it more stable but does not remove the first problem.
 
 ## Fits that searched the edges
 
-For a fit with `grid_method = "edges"` the search is repeated in each
-resample, in a short form. A bound at a limit set by the data then moves
-with the data, and a resample is lost only when no parameter set in the
-region fits it, or a cell has too few rows. A bound of 0 or `Inf` that
-is marked as infinite has no standard error: the interval ends there,
-and the other end uses the one-sided critical value. The interval does
-not correct for the bounds being too narrow on average with many groups
-or few rows (see
+For a fit with `grid_method = "edges"`, the default, the search is
+repeated in each resample, in a short form. A bound at a limit set by
+the data then moves with the data, and a resample is lost only when no
+parameter set in the region fits it, or a cell has too few rows. A bound
+of 0 or `Inf` that is marked as infinite has no standard error: the
+interval ends there, and the other end uses the one-sided critical
+value. The interval does not correct for the bounds being too narrow on
+average with many groups or few rows (see
 [`bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md)).
 
 ## References
@@ -143,7 +143,7 @@ ci <- bound_ci(
 )
 ci$NDE
 #>        lower        upper     se_lower     se_upper     ci_lower     ci_upper 
-#>    1.3592882    1.6583075    0.1735582    0.1731216    1.0731786    1.9436975 
+#>    1.2249225    1.6774407    0.1842724    0.1968514    0.9217498    2.0013089 
 #> n_used_lower n_used_upper 
 #>   50.0000000   50.0000000 
 # }

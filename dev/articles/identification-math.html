@@ -79,7 +79,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
 <li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -492,7 +492,7 @@ P(Y=1 \mid a, m, c) = \frac{P(a, m, 1 \mid c)}{\sum_y P(a, m, y \mid c)}.
 </tr>
 <tr class="even">
 <td>What to do</td>
-<td>Compare searches, one of which covers the edges: <a href="grid-search-algorithms.html">grid search</a>
+<td>Use the default <a href="grid-search-algorithms.html">search of the edges</a>
 </td>
 <td>Add confidence intervals</td>
 </tr>
@@ -514,9 +514,9 @@ P(Y=1 \mid a, m, c) = \frac{P(a, m, 1 \mid c)}{\sum_y P(a, m, y \mid c)}.
 <li>
 <strong>What it covers.</strong> The interval is for the true effect, which lies somewhere between the limits. It is not a 95% confidence set for the whole range between them.</li>
 <li>
-<strong>Standard errors.</strong> <code><a href="../reference/bound_ci.html">bound_ci()</a></code>, and <code>bound_ne(ci_method = "analytic")</code>, resample the data 200 times by default. Each time they recompute the effect only at the two parameter sets that gave the limits, without a new search.</li>
+<strong>Standard errors.</strong> <code><a href="../reference/bound_ci.html">bound_ci()</a></code>, and <code>bound_ne(ci_method = "analytic")</code>, resample the data 200 times by default. Each time they repeat a short search. With the older searches they recompute the effect only at the two parameter sets that gave the limits.</li>
 <li>
-<strong>Lost resamples.</strong> A resample that contradicts its parameter set cannot be used. The result gives the number used, and a warning appears when more than 10% are lost (<a href="troubleshooting.html#lost-resamples">Troubleshooting</a>).</li>
+<strong>Lost resamples.</strong> A resample that contradicts the whole region cannot be used, nor, with the older searches, one that contradicts its parameter set. The result gives the number used, and a warning appears when more than 10% are lost (<a href="troubleshooting.html#lost-resamples">Troubleshooting</a>).</li>
 <li>
 <strong>What it leaves out.</strong> The interval does not allow for search error or for a wrong sensitivity region.</li>
 </ul>

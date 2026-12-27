@@ -10,14 +10,16 @@ library(medrobust)
 | You see | It means | Go to |
 |----|----|----|
 | `NA` bounds, reason `insufficient_stratum_support` | Some cells have too few rows. **Nothing was tested.** | [Nothing was tested](#nothing-was-tested) |
-| `NA` bounds, reason `infeasible_no_compatible_sets` | The data contradict every parameter set tried. | [Everything is falsified](#everything-is-falsified) |
+| `NA` bounds, reason `infeasible_no_compatible_sets` | The data contradict every parameter set in the region. | [Everything is falsified](#everything-is-falsified) |
+| `NA` bounds, reason `no_defined_effect` | The effect cannot be computed, for example without events. | [The effect is not defined](#not-defined) |
 | [`check_compatibility()`](https://data-wise.github.io/medrobust/dev/reference/check_compatibility.md) returns `NA` | No tested cell contradicts the values, but some were too small to test. | [NA from check_compatibility](#na-from-check_compatibility) |
 | “Many resamples could not be used” | The confidence intervals rest on few resamples. | [Lost resamples](#lost-resamples) |
-| Bounds change with `n_grid` or `grid_method` | The search missed the extremes. | [The bounds move](#the-bounds-move) |
+| A bound is 0 or `Inf` | The region is too wide, or a group has no events. | [A bound of 0 or Inf](#infinite) |
+| Bounds are wider than in an older analysis | The old default search missed the extremes. | [Older analyses](#the-bounds-move) |
 | Bounds exclude 1, the interval includes it | The bounds ignore sampling error. | [Getting started](https://data-wise.github.io/medrobust/dev/articles/introduction.html#read-the-result) |
 
-Both kinds of `NA` bounds look the same in a table and mean opposite
-things. The reason tells them apart:
+The `NA` bounds look the same in a table and mean very different things.
+The reason tells them apart:
 
 ``` r
 
@@ -50,7 +52,7 @@ run <- function(confounder) {
   bound_ne(
     study, exposure = "A_star", mediator = "M", outcome = "Y",
     confounders = confounder, misclassified_variable = "exposure",
-    sensitivity_region = region, n_grid = 10,  # a coarse search, to be quick
+    sensitivity_region = region, n_grid = 10,
     verbose = FALSE
   )
 }
@@ -94,7 +96,7 @@ grouped <- run("age5")
 round(c(grouped@NDE_lower, grouped@NDE_upper), 2)
 ```
 
-    [1] 1.29 1.77
+    [1] 1.24 1.99
 
 If cells are still too small:
 
@@ -242,10 +244,9 @@ isTRUE(small@compatible)
 
 ## Lost resamples
 
-The confidence intervals re-evaluate each bound on resampled data. A
-resample is lost when it contradicts the parameter set of that bound, or
-leaves a cell with too few rows. The first is common because bounds
-often sit at the edge of what the data allow. Look at the numbers used:
+The confidence intervals repeat the search in resamples of the data. A
+resample is lost when it leaves a cell with too few rows, or when no
+parameter set in the region fits it. Look at the numbers used:
 
 ``` r
 
@@ -260,21 +261,44 @@ numbers used, and that sampling error could not be assessed well. The
 example](https://data-wise.github.io/medrobust/dev/articles/nhanes_pa-bounds.md)
 is such a case.
 
-## The bounds move
+## The effect is not defined
 
-Every search can only miss extremes, so different settings give
-different limits, and the wider ones are closer to the full bounds. Two
-runs of the default search that agree are not enough, because it never
-visits the edges. Compare it with `grid_method = "regular"` and use the
-wider limits, as in [Getting
-started](https://data-wise.github.io/medrobust/dev/articles/introduction.html#check-the-search).
+An odds ratio or risk ratio compares two mean outcomes. If both are 0,
+for example because nobody in an exposure group has the event, there is
+no ratio. The reason is then `no_defined_effect`. This says nothing
+about your region, so do not change it. Often only one of the two
+effects is missing, and the other is reported as usual. The risk
+difference (`effect_scale = "RD"`) is defined in these cases.
+
+## A bound of 0 or `Inf`
+
+On the odds ratio and risk ratio scales a bound can be 0 or `Inf`. This
+is not an error: at the edge of what the data allow, one of the mean
+outcomes reaches 0 or 1. It has two causes:
+
+- **The region is too wide** to limit the effect on that side. This
+  happens above all without confounders. See `bounds@extremes` for the
+  values that lead there, and ask whether they are believable.
+- **An exposure group has no events**, or only events.
+
+The risk difference (`effect_scale = "RD"`) stays finite.
+
+## The bounds differ from an older analysis
+
+Up to version 0.5.0 the default search, `"lhs"`, never visited the edges
+of the region, so its bounds were too narrow, sometimes by much. The new
+default finds wider bounds in the same data, and they are closer to the
+true limits. To reproduce an old result, use `grid_method = "lhs"`. With
+that and the other older searches the bounds also depend on `n_grid`;
+see [the search
+article](https://data-wise.github.io/medrobust/dev/articles/grid-search-algorithms.md).
 
 ## Other messages
 
 | Message | What to do |
 |----|----|
 | “must be binary (0/1)” | Recode the variable to 0 and 1. |
-| “‘n_grid’ must be a numeric value between 10 and 200” | Use 50, the default, unless you have a reason. |
+| “‘n_grid’ must be a numeric value between 10 and 200” | Use 50, the default. It does not affect the bounds of the default search. |
 | “sn0_range\[1\] must be \< sn0_range\[2\]” | Give `sn0` and `sp0` a range with different ends. |
 | “‘bounds’ was computed with …” from [`bound_ci()`](https://data-wise.github.io/medrobust/dev/reference/bound_ci.md) | Leave out `confounders` and `misclassified_variable`; they are read from the fit. |
 | “‘data’ or the column names differ” from [`bound_ci()`](https://data-wise.github.io/medrobust/dev/reference/bound_ci.md) | Pass the same data and names as in [`bound_ne()`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md). |

@@ -79,7 +79,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-it-works" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">How it works</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-how-it-works">
 <li><a class="dropdown-item" href="../articles/identification-math.html">Method and identification</a></li>
-    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">Grid search</a></li>
+    <li><a class="dropdown-item" href="../articles/grid-search-algorithms.html">How the bounds are searched</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -152,26 +152,38 @@
 <td>
 <code>NA</code> bounds, reason <code>infeasible_no_compatible_sets</code>
 </td>
-<td>The data contradict every parameter set tried.</td>
+<td>The data contradict every parameter set in the region.</td>
 <td><a href="#everything-is-falsified">Everything is falsified</a></td>
 </tr>
 <tr class="odd">
+<td>
+<code>NA</code> bounds, reason <code>no_defined_effect</code>
+</td>
+<td>The effect cannot be computed, for example without events.</td>
+<td><a href="#not-defined">The effect is not defined</a></td>
+</tr>
+<tr class="even">
 <td>
 <code><a href="../reference/check_compatibility.html">check_compatibility()</a></code> returns <code>NA</code>
 </td>
 <td>No tested cell contradicts the values, but some were too small to test.</td>
 <td><a href="#na-from-check_compatibility">NA from check_compatibility</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“Many resamples could not be used”</td>
 <td>The confidence intervals rest on few resamples.</td>
 <td><a href="#lost-resamples">Lost resamples</a></td>
 </tr>
-<tr class="odd">
-<td>Bounds change with <code>n_grid</code> or <code>grid_method</code>
+<tr class="even">
+<td>A bound is 0 or <code>Inf</code>
 </td>
-<td>The search missed the extremes.</td>
-<td><a href="#the-bounds-move">The bounds move</a></td>
+<td>The region is too wide, or a group has no events.</td>
+<td><a href="#infinite">A bound of 0 or Inf</a></td>
+</tr>
+<tr class="odd">
+<td>Bounds are wider than in an older analysis</td>
+<td>The old default search missed the extremes.</td>
+<td><a href="#the-bounds-move">Older analyses</a></td>
 </tr>
 <tr class="even">
 <td>Bounds exclude 1, the interval includes it</td>
@@ -180,7 +192,7 @@
 </tr>
 </tbody>
 </table>
-<p>Both kinds of <code>NA</code> bounds look the same in a table and mean opposite things. The reason tells them apart:</p>
+<p>The <code>NA</code> bounds look the same in a table and mean very different things. The reason tells them apart:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bounds</span><span class="op">@</span><span class="va">reason</span></span></code></pre></div>
@@ -209,7 +221,7 @@
 <span>  <span class="fu"><a href="../reference/bound_ne.html">bound_ne</a></span><span class="op">(</span></span>
 <span>    <span class="va">study</span>, exposure <span class="op">=</span> <span class="st">"A_star"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
 <span>    confounders <span class="op">=</span> <span class="va">confounder</span>, misclassified_variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
-<span>    sensitivity_region <span class="op">=</span> <span class="va">region</span>, n_grid <span class="op">=</span> <span class="fl">10</span>,  <span class="co"># a coarse search, to be quick</span></span>
+<span>    sensitivity_region <span class="op">=</span> <span class="va">region</span>, n_grid <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -247,7 +259,7 @@ Cells:
 <code class="sourceCode R"><span><span class="va">grouped</span> <span class="op">&lt;-</span> <span class="fu">run</span><span class="op">(</span><span class="st">"age5"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">grouped</span><span class="op">@</span><span class="va">NDE_lower</span>, <span class="va">grouped</span><span class="op">@</span><span class="va">NDE_upper</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1.29 1.77</code></pre>
+<pre><code>[1] 1.24 1.99</code></pre>
 </div>
 </div>
 <p>If cells are still too small:</p>
@@ -360,15 +372,29 @@ Cells:
 </div>
 </section><section class="level2"><h2 id="lost-resamples">Lost resamples<a class="anchor" aria-label="anchor" href="#lost-resamples"></a>
 </h2>
-<p>The confidence intervals re-evaluate each bound on resampled data. A resample is lost when it contradicts the parameter set of that bound, or leaves a cell with too few rows. The first is common because bounds often sit at the edge of what the data allow. Look at the numbers used:</p>
+<p>The confidence intervals repeat the search in resamples of the data. A resample is lost when it leaves a cell with too few rows, or when no parameter set in the region fits it. Look at the numbers used:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bounds</span><span class="op">@</span><span class="va">analytic_ci</span><span class="op">$</span><span class="va">NDE</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_used_lower"</span>, <span class="st">"n_used_upper"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 </div>
 <p>If most were lost, do not interpret the interval: it is probably too narrow, and it can change with the seed. More resamples (<code>ci_n_boot</code>) make it steadier but do not remove the problem. Report the bounds, the numbers used, and that sampling error could not be assessed well. The <a href="nhanes_pa-bounds.html">physical inactivity example</a> is such a case.</p>
-</section><section class="level2"><h2 id="the-bounds-move">The bounds move<a class="anchor" aria-label="anchor" href="#the-bounds-move"></a>
+</section><section class="level2"><h2 id="not-defined">The effect is not defined<a class="anchor" aria-label="anchor" href="#not-defined"></a>
 </h2>
-<p>Every search can only miss extremes, so different settings give different limits, and the wider ones are closer to the full bounds. Two runs of the default search that agree are not enough, because it never visits the edges. Compare it with <code>grid_method = "regular"</code> and use the wider limits, as in <a href="introduction.html#check-the-search">Getting started</a>.</p>
+<p>An odds ratio or risk ratio compares two mean outcomes. If both are 0, for example because nobody in an exposure group has the event, there is no ratio. The reason is then <code>no_defined_effect</code>. This says nothing about your region, so do not change it. Often only one of the two effects is missing, and the other is reported as usual. The risk difference (<code>effect_scale = "RD"</code>) is defined in these cases.</p>
+</section><section class="level2"><h2 id="infinite">A bound of 0 or <code>Inf</code>
+<a class="anchor" aria-label="anchor" href="#infinite"></a>
+</h2>
+<p>On the odds ratio and risk ratio scales a bound can be 0 or <code>Inf</code>. This is not an error: at the edge of what the data allow, one of the mean outcomes reaches 0 or 1. It has two causes:</p>
+<ul>
+<li>
+<strong>The region is too wide</strong> to limit the effect on that side. This happens above all without confounders. See <code>bounds@extremes</code> for the values that lead there, and ask whether they are believable.</li>
+<li>
+<strong>An exposure group has no events</strong>, or only events.</li>
+</ul>
+<p>The risk difference (<code>effect_scale = "RD"</code>) stays finite.</p>
+</section><section class="level2"><h2 id="the-bounds-move">The bounds differ from an older analysis<a class="anchor" aria-label="anchor" href="#the-bounds-move"></a>
+</h2>
+<p>Up to version 0.5.0 the default search, <code>"lhs"</code>, never visited the edges of the region, so its bounds were too narrow, sometimes by much. The new default finds wider bounds in the same data, and they are closer to the true limits. To reproduce an old result, use <code>grid_method = "lhs"</code>. With that and the other older searches the bounds also depend on <code>n_grid</code>; see <a href="grid-search-algorithms.html">the search article</a>.</p>
 </section><section class="level2"><h2 id="other-messages">Other messages<a class="anchor" aria-label="anchor" href="#other-messages"></a>
 </h2>
 <table class="table caption-top">
@@ -387,7 +413,7 @@ Cells:
 </tr>
 <tr class="even">
 <td>“‘n_grid’ must be a numeric value between 10 and 200”</td>
-<td>Use 50, the default, unless you have a reason.</td>
+<td>Use 50, the default. It does not affect the bounds of the default search.</td>
 </tr>
 <tr class="odd">
 <td>“sn0_range[1] must be &lt; sn0_range[2]”</td>

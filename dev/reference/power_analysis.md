@@ -82,7 +82,10 @@ power_analysis(
 
 - n_grid:
 
-  Integer. Grid resolution for bound_ne. Default is 30.
+  Integer. Passed to
+  [`bound_ne`](https://data-wise.github.io/medrobust/dev/reference/bound_ne.md),
+  which uses its default search, so it does not affect the bounds.
+  Default is 30.
 
 - confounders:
 
@@ -116,7 +119,8 @@ An S7 object of class `power_analysis_result` containing:
   samples, `excludes_null`, the share whose bounds do not contain 1;
   `coverage`, the share whose bounds contain the true effect;
   `mean_width`, `median_width` and `sd_width`; and `mean_lower` and
-  `mean_upper`
+  `mean_upper`. If a sample has an infinite bound, the means that use it
+  are infinite and `sd_width` is `NA`; use the median width
 
 - true_effect:
 
@@ -143,8 +147,8 @@ An S7 object of class `power_analysis_result` containing:
 
 ``` r
 # \donttest{
-# Exposure misclassification with moderate effects. Very few samples and a coarse
-# search, to run quickly; use n_sim = 100 or more and a larger n_grid.
+# Exposure misclassification with moderate effects. Very few samples,
+# to run quickly; use n_sim = 100 or more.
 result <- power_analysis(
   true_params = list(beta_AM = 0.405, theta_AY = 0.405, theta_MY = 0.405),
   dm_params = list(sn0 = 0.85, sp0 = 0.85, psi_sn = 1.5, psi_sp = 1.0),
@@ -175,11 +179,11 @@ print(result)
 #> ---------------------------------------------------------------------- 
 #> 
 #>     n n_usable excludes_null coverage mean_width median_width    sd_width
-#>   500        5           0.8        0 0.01355737  0.012719589 0.007685643
-#>  1000        5           1.0        0 0.01139962  0.008772863 0.005644974
+#>   500        5           0.6      0.2 0.01692191   0.01374774 0.010334515
+#>  1000        5           1.0      0.2 0.01583639   0.01293948 0.007891631
 #>  mean_lower mean_upper
-#>    1.020316   1.033873
-#>    1.048788   1.060188
+#>    1.019403   1.036325
+#>    1.047333   1.063170
 #> 
 #> n_usable:      samples that gave bounds; the other columns use only these
 #> excludes_null: share of samples whose bounds do not contain 1. It is
