@@ -84,6 +84,24 @@ stop_if_untested <- function(bounds_object) {
   }
 }
 
+#' Properties That an Object Saved by an Older Version Does Not Have
+#' @keywords internal
+#' @noRd
+.edge_property <- function(bounds_object, name) {
+  tryCatch(S7::prop(bounds_object, name), error = function(e) NULL)
+}
+
+#' Does a Bounds Object Hold No Bounds?
+#'
+#' The search of the edges can find bounds although no point of the sample of the
+#' region is compatible, so the number of compatible sets does not tell.
+#'
+#' @keywords internal
+#' @noRd
+.no_bounds <- function(bounds_object) {
+  is.na(bounds_object@NIE_lower) && is.na(bounds_object@NDE_lower)
+}
+
 #' Check min_cell_size
 #' @keywords internal
 #' @noRd

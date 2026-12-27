@@ -87,6 +87,11 @@ falsification_summary <- function(bounds_object,
   sens_region <- bounds_object@sensitivity_region
 
   if (is.null(compat) || nrow(compat) == 0) {
+    if (!.no_bounds(bounds_object)) {
+      stop("None of the ", bounds_object@n_evaluated, " sampled parameter sets is compatible, ",
+           "although compatible ones exist. Use a larger n_grid or a narrower region.",
+           call. = FALSE)
+    }
     stop("No compatible parameter sets found")
   }
 

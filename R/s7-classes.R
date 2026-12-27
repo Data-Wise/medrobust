@@ -217,6 +217,10 @@ bootstrap_results <- new_class(
 #'   logical \code{compatible} column; \code{NULL} when no search ran
 #' @param call The function call that created this object
 #' @param min_cell_size Smallest number of rows for a cell to be tested
+#' @param extremes For \code{grid_method = "edges"}, a data frame with the parameter set
+#'   behind each bound; otherwise \code{NULL}. See \code{\link{bound_ne}}
+#' @param data_limits For \code{grid_method = "edges"}, a data frame with the lower limits
+#'   that the data set for sensitivity and specificity; otherwise \code{NULL}
 #'
 #' @return An S7 object of class \code{medrobust_bounds} containing the partial
 #'   identification bounds for the natural direct and indirect effects, the
@@ -308,7 +312,9 @@ medrobust_bounds <- new_class(
     data_summary = new_property(class = class_list, default = NULL),
     evaluated_sets = new_property(class = class_any, default = NULL),
     call = new_property(class = class_any, default = NULL),
-    min_cell_size = new_property(class = class_integer, default = 5L)
+    min_cell_size = new_property(class = class_integer, default = 5L),
+    extremes = new_property(class = class_any, default = NULL),
+    data_limits = new_property(class = class_any, default = NULL)
   ),
   validator = function(self) {
     # Validate bound ordering. NA bounds are permitted: the graceful infeasible

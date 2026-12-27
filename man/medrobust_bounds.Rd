@@ -45,6 +45,12 @@ logical \code{compatible} column; \code{NULL} when no search ran}
 \item{call}{The function call that created this object}
 
 \item{min_cell_size}{Smallest number of rows for a cell to be tested}
+
+\item{extremes}{For \code{grid_method = "edges"}, a data frame with the parameter set
+behind each bound; otherwise \code{NULL}. See \code{\link{bound_ne}}}
+
+\item{data_limits}{For \code{grid_method = "edges"}, a data frame with the lower limits
+that the data set for sensitivity and specificity; otherwise \code{NULL}}
 }
 \value{
 An S7 object of class \code{medrobust_bounds} containing the partial

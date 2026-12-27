@@ -51,6 +51,12 @@ compute_bootstrap_ci <- function(data,
 
     # Compute bounds on bootstrap sample
     tryCatch({
+      if (grid_method == "edges") {
+        found <- .edge_bounds(boot_data, exposure, mediator, outcome, confounders,
+                              misclassified_variable, sensitivity_region, effect_scale,
+                              min_cell_size)
+        return(stats::setNames(found, tolower(names(found))))
+      }
       boot_bounds <- suppressWarnings(bound_ne(
         data = boot_data,
         exposure = exposure,
@@ -337,6 +343,13 @@ compute_bca_ci <- function(boot_estimates,
     jack_data <- data[-jackknife_indices[i], ]
 
     tryCatch({
+      if (grid_method == "edges") {
+        jack_estimates[i, ] <- .edge_bounds(
+          jack_data, exposure, mediator, outcome, confounders, misclassified_variable,
+          sensitivity_region, effect_scale, min_cell_size
+        )
+        next
+      }
       jack_bounds <- suppressWarnings(bound_ne(
         data = jack_data,
         exposure = exposure,

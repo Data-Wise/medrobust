@@ -57,7 +57,7 @@ the true effect.
 Endpoint standard errors are obtained by re-evaluating the effect at the fixed
 minimizing/maximizing sensitivity parameter on resampled data (one evaluation per
 resample, with no grid search), which is far cheaper than a full bootstrap of the
-whole grid.
+whole grid. Fits with \code{grid_method = "edges"} differ; see below.
 }
 \section{Resamples that cannot be used}{
 
@@ -69,6 +69,17 @@ often lie at the edge of the compatible region. The elements \code{n_used_lower}
 10\% are lost at any endpoint, \code{bound_ci()} warns: the interval may then be too
 narrow and can change with the seed. A larger \code{n_boot} makes it more stable but
 does not remove the first problem.
+}
+
+\section{Fits that searched the edges}{
+
+For a fit with \code{grid_method = "edges"} the search is repeated in each resample, in a
+short form. A bound at a limit set by the data then moves with the data, and a resample is
+lost only when no parameter set in the region fits it, or a cell has too few rows. A bound
+of 0 or \code{Inf} that is marked as infinite has no standard error: the interval ends
+there, and the other end uses the one-sided critical value. The interval does not correct
+for the bounds being too narrow on average with many groups or few rows
+(see \code{\link{bound_ne}}).
 }
 
 \examples{

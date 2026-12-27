@@ -35,6 +35,9 @@
 #' The band covers only the points evaluated, so the full bounds at a value can be
 #' wider. Use \code{grid_method = "regular"} for a band at exact values.
 #'
+#' With \code{grid_method = "edges"} the band shows the sample of the region, and
+#' long-dashed lines show the bounds, which are wider.
+#'
 #' @examples
 #' \donttest{
 #' # Compute bounds to plot (see ?bound_ne)
@@ -120,6 +123,11 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
 
   # Extract compatible sets data
   if (is.null(bounds_object@compatible_sets) || nrow(bounds_object@compatible_sets) == 0) {
+    if (!.no_bounds(bounds_object)) {
+      stop("None of the ", bounds_object@n_evaluated, " sampled parameter sets is compatible, ",
+           "although compatible ones exist. Use a larger n_grid or a narrower region.",
+           call. = FALSE)
+    }
     stop("No compatible parameter sets found in bounds_object. Cannot create sensitivity plot.")
   }
 
@@ -162,6 +170,14 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
     )
   }
 
+  # The band comes from the sample of the region, the bounds from the edges (#67)
+  extremes <- .edge_property(bounds_object, "extremes")
+  if (!is.null(extremes)) {
+    caption <- paste(c(
+      caption, "Long-dashed lines: the bounds over the whole region, from the search of its edges."
+    ), collapse = "\n")
+  }
+
   # Create parameter label
   param_label <- switch(param,
     "sn0" = "Sensitivity (Y=0)",
@@ -200,6 +216,16 @@ plot_bounds_line <- function(bounds_object, param, effect, show_naive, show_null
                         linewidth = 1, linetype = "dashed") +
       ggplot2::geom_line(ggplot2::aes(y = nde_upper), color = "coral",
                         linewidth = 1, linetype = "dashed")
+  }
+
+  if (!is.null(extremes)) {
+    values <- .edge_values(extremes)
+    values <- values[is.finite(values)]
+    shown <- effect == "both" | startsWith(names(values), effect)
+    p <- p + ggplot2::geom_hline(
+      yintercept = values[shown], linetype = "longdash", linewidth = 0.4,
+      color = ifelse(startsWith(names(values)[shown], "NIE"), "steelblue", "coral")
+    )
   }
 
   # Add null hypothesis line if requested

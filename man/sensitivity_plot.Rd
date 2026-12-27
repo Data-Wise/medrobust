@@ -60,6 +60,9 @@ parameters. The searches \code{"lhs"} (the default) and \code{"sobol"} of
 grouped (at most 20 groups) and the band is drawn in steps; the caption says so.
 The band covers only the points evaluated, so the full bounds at a value can be
 wider. Use \code{grid_method = "regular"} for a band at exact values.
+
+With \code{grid_method = "edges"} the band shows the sample of the region, and
+long-dashed lines show the bounds, which are wider.
 }
 \examples{
 \donttest{

@@ -27,7 +27,7 @@ bound_ne(
   verbose = TRUE,
   stratify_by = NULL,
   use_adaptive_grid = TRUE,
-  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary"),
+  grid_method = c("lhs", "auto", "regular", "adaptive", "sobol", "binary", "edges"),
   min_cell_size = 5
 )
 }
@@ -57,7 +57,9 @@ differential specificity.}
 \item{n_grid}{Integer from 10 to 200. Sets how many parameter sets are evaluated:
 \code{ceiling(n_grid^2)} in all for \code{grid_method = "lhs"} (the default) and
 \code{"sobol"}, and \code{n_grid} values per parameter, so \code{n_grid^4} sets, for
-\code{"regular"}. See \code{grid_method} for the others. Default is 50.}
+\code{"regular"}. For \code{"edges"} it does not affect the bounds: it sets the size of
+the sample that shows how much of the region the data contradict. See
+\code{grid_method} for the others. Default is 50.}
 
 \item{effect_scale}{Character string. Scale for reporting effects: "OR" (odds ratio),
 "RR" (risk ratio), or "RD" (risk difference). Default is "OR".}
@@ -102,15 +104,17 @@ Adaptive refinement does not reduce the number of evaluations (see
 \code{grid_method}). Default is TRUE.}
 
 \item{grid_method}{Character string specifying which points of the sensitivity
-region are evaluated. The bounds are the minimum and maximum over the compatible
-points evaluated, so they are an inner approximation of the identified set: a
-method that evaluates fewer points, or no corners, tends to report narrower bounds.
-Every method except \code{"binary"} tends to report wider bounds as
-\code{n_grid} grows. Before reporting, compare the default with a search that covers
-the edges, such as \code{"regular"} with \code{n_grid = 10}, and report the wider
-limits. That \code{"lhs"} gives the same bounds at a larger \code{n_grid} does not
-show that they are wide enough.
+region are evaluated. The lowest and highest effects usually lie on an edge of the
+region, or where the data begin to contradict it. Only \code{"edges"} searches there,
+and we recommend it. The other methods report the minimum and maximum over the
+compatible points they evaluate, which can be much too narrow.
+Every one of them except \code{"binary"} tends to report wider bounds as
+\code{n_grid} grows, but that \code{"lhs"} gives the same bounds at a larger
+\code{n_grid} does not show that they are wide enough.
 \itemize{
+  \item \code{"edges"}: works out which parameter sets the data allow, evaluates 8,625
+    fixed points of that part of the region, many of them on or near its edges, and
+    improves the best ones with an optimizer. Deterministic. See the section on this search.
   \item \code{"lhs"} (default): Latin hypercube sample of \code{ceiling(n_grid^2)}
     points (McKay et al., 1979; 2,500 at the default \code{n_grid = 50}), from a
     fixed internal design, so the bounds are reproducible. It evaluates no corners,
@@ -165,13 +169,22 @@ An S7 object of class \code{medrobust_bounds}. Read its properties with
   \item{n_compatible}{Number of compatible parameter sets}
   \item{reason}{\code{NULL}, or why there are no bounds:
     \code{"insufficient_stratum_support"} (some cells have too few rows, so nothing
-    was tested) or \code{"infeasible_no_compatible_sets"} (every parameter set
-    evaluated was falsified)}
+    was tested), \code{"infeasible_no_compatible_sets"} (every parameter set
+    evaluated was falsified; with \code{"edges"}, no set in the region fits the observed
+    proportions) or \code{"no_defined_effect"} (only with \code{"edges"}: the effects
+    are not defined at any set that fits)}
   \item{call}{Original function call}
   \item{data_summary}{Summary statistics of the data, and the
     \code{computation_time} in seconds}
   \item{bootstrap_results}{Bootstrap results if bootstrap=TRUE}
   \item{min_cell_size}{The limit used for the size of a cell}
+  \item{extremes}{For \code{grid_method = "edges"}, a data frame with one row per bound:
+    the parameter set that attains it, both effects there, its position between the lowest
+    (0) and highest (1) value allowed, and whether the bound is \code{infinite}. Otherwise
+    \code{NULL}}
+  \item{data_limits}{For \code{grid_method = "edges"}, a data frame with the lowest
+    sensitivity and specificity that the data allow at each outcome, and the cell that
+    sets each limit. Otherwise \code{NULL}}
 }
 \description{
 Computes partial identification bounds for the Natural Direct Effect (NDE) and
@@ -231,6 +244,29 @@ The bounds describe these effects only if, within levels of the confounders:
   \item only one of exposure and mediator is misclassified, its error depends on its
     true value and the outcome alone, and its sensitivity and specificity lie in
     \code{sensitivity_region}.
+}
+}
+
+\section{The search of the edges}{
+
+Among the cells with outcome \code{y}, let \code{q} be the share recorded as 1. The data
+allow a parameter set exactly when the specificity at \code{y} is at least 1 minus the
+smallest share, and the sensitivity at least the largest. \code{grid_method = "edges"}
+uses these limits, which are in \code{bounds@data_limits}.
+\itemize{
+  \item The search is numerical. It is not a proof that no lower or higher effect exists.
+  \item A bound of 0 or \code{Inf} on the OR or RR scale is the true limit: the region is
+    too wide for the data to bound the effect on that side. This happens above all
+    without confounders.
+  \item The limits are the smallest and largest of several shares that vary by chance. With
+    many groups or few rows the bounds are therefore too narrow on average, and the region
+    can be reported as falsified although it contains the truth.
+  \item \code{compatible_sets}, \code{evaluated_sets}, \code{n_compatible},
+    \code{n_evaluated} and \code{falsified_proportion} describe a separate Latin hypercube
+    sample of \code{ceiling(n_grid^2)} points of the region, not the search. There can be
+    bounds although no point of the sample is compatible.
+  \item Points where sensitivity and specificity add up to 1.01 or less are left out, as by
+    the other methods, with a warning.
 }
 }
 
